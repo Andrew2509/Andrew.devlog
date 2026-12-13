@@ -1,150 +1,238 @@
 @extends('layouts.app')
 
-@section('title', 'Minta Penawaran Kustom - ' . setting('site_name', 'Andrew.Devlog'))
+@section('title', 'Minta Penawaran Kustom — ' . setting('site_name', 'Andrew.DevLog'))
+@section('meta_description', 'Kirim brief kebutuhan website, aplikasi web, mobile app, atau layanan koding kustom kepada tim Andrew.DevLog.')
 
 @section('content')
-    <main class="pt-32 pb-24 px-6">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
-            <!-- Hero Content Section -->
-            <div class="lg:col-span-5 space-y-8">
+<section class="bg-[#FAFAFA] py-14 sm:py-20 border-b border-zinc-200/80 relative overflow-hidden">
+    <div class="absolute inset-0 bg-architectural-grid opacity-50 pointer-events-none"></div>
+    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary/8 blur-3xl animate-mesh-drift pointer-events-none"></div>
+    <canvas data-canvas-waves aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-60"></canvas>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+            <!-- Left Column: Brief Guidance & Studio Promise -->
+            <div class="lg:col-span-5 space-y-7">
                 <div class="space-y-4">
-                    <span class="text-primary font-bold tracking-widest text-xs uppercase">Konsultasi Gratis</span>
-                    <h1 class="text-5xl md:text-6xl font-extrabold tracking-tighter text-gray-900 leading-tight">
-                        Minta Penawaran <span class="text-primary">Kustom</span>
+                    <p data-hero-enter class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">Konsultasi &amp; Penawaran</p>
+                    <h1 data-hero-enter class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950 leading-[1.1]">
+                        Ajukan penawaran kustom untuk proyek Anda.
                     </h1>
-                    <p class="text-lg text-gray-600 leading-relaxed max-w-md">
-                        Ayo mulai bangun solusi digital Anda bersama saya hari ini. Saya sebagai arsitek digital siap mewujudkan visi Anda menjadi realitas.
+                    <p data-hero-enter class="text-base text-zinc-600 leading-relaxed">
+                        Isi formulir brief di samping untuk mendapatkan estimasi biaya, arsitektur teknis yang tepat, dan jadwal pengerjaan yang transparan.
                     </p>
                 </div>
 
-                <!-- Trust Indicators (Bento Style) -->
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-white p-6 rounded-2xl shadow-xl shadow-cyan-900/5 border border-cyan-100/50">
-                        <i class="fas fa-check-circle text-primary text-2xl mb-3"></i>
-                        <h3 class="font-bold text-gray-900">Presisi</h3>
-                        <p class="text-sm text-gray-500">Rekayasa piksel sempurna di setiap proyek.</p>
+                <!-- Two Crisp Indicators -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="studio-card p-5 space-y-2">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-primary"></i>
+                        <h2 class="font-display font-bold text-zinc-950 text-sm">Presisi Teknis</h2>
+                        <p class="text-xs text-zinc-600 leading-relaxed">Rekomendasi tech stack dan struktur sesuai tujuan bisnis Anda.</p>
                     </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-xl shadow-cyan-900/5 border border-cyan-100/50">
-                        <i class="fas fa-bolt text-primary text-2xl mb-3"></i>
-                        <h3 class="font-bold text-gray-900">Ketangkasan</h3>
-                        <p class="text-sm text-gray-500">Penyebaran cepat tanpa mengorbankan kualitas.</p>
+                    <div class="studio-card p-5 space-y-2">
+                        <i data-lucide="zap" class="w-5 h-5 text-primary"></i>
+                        <h2 class="font-display font-bold text-zinc-950 text-sm">Respon Cepat</h2>
+                        <p class="text-xs text-zinc-600 leading-relaxed">Notifikasi instan ke tim kami untuk tindak lanjut segera.</p>
                     </div>
                 </div>
 
-                <div class="relative rounded-3xl overflow-hidden aspect-video shadow-2xl group border-4 border-white">
-                    <img alt="Modern minimalist office space" class="object-cover w-full h-full transform group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAZtyPVlCQNapuAj0zoVM-oKc4d5TNKDdzJ10zlfU-_axtSic_TiV6ODMdPpJvtdxoIaq_2D6GoYiX71Agi3fQwN4WSrBZARLyec4J1Xt1IEthJ9_Ie9dHeSs_-yexe6Q99p8VvFVnax-Lr6Jz3jcTCyzPaBFFCQezoQLYmffajawNWwbYqhkjB9FaMEmOWqdIjne_WfEdF321XMltG4i25J2NJyxf64oMbvS9jyDYjDMG5UhJxCKDWZa64Z2aVTtDn396K-x0kxza"/>
-                    <div class="absolute inset-0 bg-gradient-to-t from-primary/30 to-transparent"></div>
+                <!-- Bespoke Studio Brief SLA Panel (with Particle Network Background) -->
+                <div data-tilt data-tilt-max="3.5" class="tilt-dark studio-animated-border rounded-2xl bg-zinc-950 text-white border border-zinc-800 p-6 space-y-4 relative overflow-hidden">
+                    <canvas data-canvas-particles data-particle-count="28" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+                    <div class="relative z-10 space-y-4">
+                        <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+                            <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Alur Penawaran</span>
+                            <span class="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-400">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                Aktif
+                            </span>
+                        </div>
+                        <ol class="space-y-2.5 text-xs text-zinc-300">
+                            <li class="flex items-start gap-2.5">
+                                <span class="font-mono text-primary-light font-semibold">01</span>
+                                <span>Kirim detail brief proyek atau nama paket yang diinginkan.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="font-mono text-primary-light font-semibold">02</span>
+                                <span>Kami review kebutuhan fitur dan ajukan estimasi biaya &amp; timeline.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="font-mono text-primary-light font-semibold">03</span>
+                                <span>Eksekusi proyek dimulai setelah kesepakatan scope disetujui.</span>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Direct WhatsApp Alternative -->
+                <div class="studio-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-zinc-950">Butuh respon lebih cepat?</p>
+                            <p class="text-xs text-zinc-500">Diskusi langsung via WhatsApp {{ whatsapp_display() }}</p>
+                        </div>
+                    </div>
+                    <a href="{{ whatsapp_url('Halo Andrew.DevLog, saya ingin diskusi penawaran proyek kustom.') }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors shrink-0">
+                        <span>Chat Sekarang</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
                 </div>
             </div>
 
-            <!-- Form Section -->
+            <!-- Right Column: Inquiry Form -->
             <div class="lg:col-span-7">
-                <div class="bg-white p-8 md:p-12 rounded-3xl shadow-2xl shadow-cyan-900/10 relative overflow-hidden border border-cyan-50">
-                    <!-- Subtle background accent -->
-                    <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
-
+                <div class="studio-card p-6 sm:p-10">
                     @if(session('success'))
-                        <div class="mb-8 p-6 bg-green-500/10 border border-green-500/20 text-green-600 rounded-2xl flex items-center gap-4 animate-bounce-soft">
-                            <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center text-white shadow-lg shadow-green-500/20">
-                                <i class="fas fa-check"></i>
+                        <div class="mb-7 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start gap-3">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <p class="text-sm font-bold">Permintaan Terkirim</p>
+                                <p class="text-xs text-emerald-700 mt-0.5">{{ session('success') }}</p>
                             </div>
-                            <p class="font-bold">{{ session('success') }}</p>
                         </div>
                     @endif
 
-                    <form action="{{ route('inquiry.store') }}" method="POST" class="space-y-8 relative z-10">
+                    @if($errors->any())
+                        <div class="mb-7 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800">
+                            <p class="text-sm font-bold mb-1">Periksa kembali data Anda:</p>
+                            <ul class="text-xs list-disc list-inside space-y-0.5">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form action="{{ route('inquiry.store') }}" method="POST" class="space-y-6">
                         @csrf
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <!-- Nama Lengkap -->
-                            <div class="space-y-2">
-                                <label class="text-xs font-bold uppercase tracking-wider text-gray-400" for="name">Nama Lengkap</label>
-                                <div class="relative">
-                                    <input name="name" class="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-xl py-4 px-4 text-gray-900 placeholder:text-gray-400 transition-all" id="name" placeholder="John Doe" type="text" required/>
-                                </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-zinc-700" for="name">Nama Lengkap <span class="text-red-500">*</span></label>
+                                <input id="name"
+                                       name="name"
+                                       type="text"
+                                       value="{{ old('name') }}"
+                                       placeholder="Nama lengkap Anda"
+                                       required
+                                       class="w-full px-4 py-3 rounded-xl bg-zinc-50 border {{ $errors->has('name') ? 'border-red-400' : 'border-zinc-200' }} focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 transition-all">
+                                @error('name')
+                                    <p class="text-xs text-red-600 font-medium">{{ $message }}</p>
+                                @enderror
                             </div>
-                            <!-- Email -->
-                            <div class="space-y-2">
-                                <label class="text-xs font-bold uppercase tracking-wider text-gray-400" for="email">Email Bisnis</label>
-                                <input name="email" class="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-xl py-4 px-4 text-gray-900 placeholder:text-gray-400 transition-all" id="email" placeholder="masbrightly@gmail.com" type="email" required/>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-zinc-700" for="email">Email <span class="text-red-500">*</span></label>
+                                <input id="email"
+                                       name="email"
+                                       type="email"
+                                       value="{{ old('email') }}"
+                                       placeholder="nama@perusahaan.com"
+                                       required
+                                       class="w-full px-4 py-3 rounded-xl bg-zinc-50 border {{ $errors->has('email') ? 'border-red-400' : 'border-zinc-200' }} focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 transition-all">
+                                @error('email')
+                                    <p class="text-xs text-red-600 font-medium">{{ $message }}</p>
+                                @enderror
                             </div>
-                            <!-- Nomor Telepon -->
-                            <div class="space-y-2">
-                                <label class="text-xs font-bold uppercase tracking-wider text-gray-400" for="phone">Nomor WhatsApp</label>
-                                <input name="phone" class="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-xl py-4 px-4 text-gray-900 placeholder:text-gray-400 transition-all" id="phone" placeholder="081234567890" type="tel" required/>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-zinc-700" for="phone">Nomor WhatsApp <span class="text-red-500">*</span></label>
+                                <input id="phone"
+                                       name="phone"
+                                       type="tel"
+                                       value="{{ old('phone') }}"
+                                       placeholder="0812xxxxxxxx"
+                                       required
+                                       class="w-full px-4 py-3 rounded-xl bg-zinc-50 border {{ $errors->has('phone') ? 'border-red-400' : 'border-zinc-200' }} focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 transition-all">
+                                @error('phone')
+                                    <p class="text-xs text-red-600 font-medium">{{ $message }}</p>
+                                @enderror
                             </div>
-                            <!-- Kategori Layanan -->
-                            <div class="space-y-2">
-                                <label class="text-xs font-bold uppercase tracking-wider text-gray-400" for="service_category_id">Layanan Utama</label>
-                                <select name="service_category_id" id="service_category_id" class="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-xl py-4 px-4 text-gray-900 transition-all cursor-pointer appearance-none">
-                                    <option value="">Pilih Layanan</option>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-semibold text-zinc-700" for="service_category_id">Kategori Layanan</label>
+                                <select name="service_category_id"
+                                        id="service_category_id"
+                                        class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 transition-all">
+                                    <option value="">Pilih Layanan Utama</option>
                                     @foreach($categories as $category)
-                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                        <option value="{{ $category->id }}" {{ old('service_category_id', request('category_id')) == $category->id ? 'selected' : '' }}>
+                                            {{ $category->name }}
+                                        </option>
                                     @endforeach
                                 </select>
                             </div>
-                            <!-- Nama Layanan / Paket -->
-                            <div class="space-y-2 md:col-span-2">
-                                <label class="text-xs font-bold uppercase tracking-wider text-gray-400" for="service_name">Nama Layanan / Paket</label>
-                                <input name="service_name" class="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-xl py-4 px-4 text-gray-900 placeholder:text-gray-400 transition-all" id="service_name" placeholder="Misal: Paket Bronze / Custom Website E-commerce" type="text"/>
+
+                            <div class="space-y-1.5 md:col-span-2">
+                                <label class="block text-xs font-semibold text-zinc-700" for="service_name">Nama Paket / Layanan (Opsional)</label>
+                                <input id="service_name"
+                                       name="service_name"
+                                       type="text"
+                                       value="{{ old('service_name', request('package')) }}"
+                                       placeholder="Contoh: Paket PRO / Website Company Profile / Sistem Kasir"
+                                       class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 transition-all">
                             </div>
                         </div>
 
-                        <!-- Deskripsi Proyek -->
-                        <div class="space-y-2">
-                            <label class="text-xs font-bold uppercase tracking-wider text-gray-400" for="message">Deskripsi Proyek</label>
-                            <textarea name="message" class="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-primary rounded-xl py-4 px-4 text-gray-900 placeholder:text-gray-400 transition-all resize-none" id="message" placeholder="Ceritakan tentang proyek Anda..." rows="5" required></textarea>
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-semibold text-zinc-700" for="message">Deskripsi Proyek <span class="text-red-500">*</span></label>
+                            <textarea id="message"
+                                      name="message"
+                                      rows="5"
+                                      required
+                                      placeholder="Jelaskan fitur utama, referensi tampilan, atau target waktu peluncuran..."
+                                      class="w-full px-4 py-3 rounded-xl bg-zinc-50 border {{ $errors->has('message') ? 'border-red-400' : 'border-zinc-200' }} focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 resize-y transition-all">{{ old('message') }}</textarea>
+                            @error('message')
+                                <p class="text-xs text-red-600 font-medium">{{ $message }}</p>
+                            @enderror
                         </div>
 
-                        <!-- Submit Button -->
-                        <div class="pt-4">
-                            <button class="w-full md:w-auto bg-primary text-white px-12 py-5 rounded-full font-bold text-lg hover:bg-primary-dark shadow-xl shadow-primary/20 transition-all flex items-center justify-center gap-3 active:scale-[0.98] group" type="submit">
-                                Kirim Permintaan
-                                <i class="fas fa-paper-plane text-sm group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+                        <div class="pt-2">
+                            <button type="submit"
+                                    data-magnetic
+                                    data-cursor="Kirim"
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-zinc-950 hover:bg-primary text-white text-sm font-semibold transition-colors cursor-pointer">
+                                <span>Kirim Permintaan Penawaran</span>
+                                <i data-lucide="send" class="w-4 h-4"></i>
                             </button>
                         </div>
                     </form>
                 </div>
-
-                <!-- Contact Secondary Option -->
-                <div class="mt-8 flex flex-col md:flex-row items-center justify-between p-6 bg-white rounded-3xl border border-cyan-100/50 shadow-xl shadow-cyan-900/5">
-                    <div class="flex items-center gap-4 mb-4 md:mb-0">
-                        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shadow-inner">
-                            <i class="fas fa-comment text-primary"></i>
-                        </div>
-                        <div>
-                            <p class="font-bold text-gray-900">Butuh bantuan cepat?</p>
-                            <p class="text-sm text-gray-500">Hubungi saya via WhatsApp Messenger</p>
-                        </div>
-                    </div>
-                    <a class="text-primary font-bold flex items-center gap-2 hover:underline underline-offset-4 group transition-all" href="https://wa.me/628123456789" target="_blank">
-                        Chat Sekarang
-                        <i class="fas fa-external-link-alt text-xs group-hover:translate-x-1 transition-transform"></i>
-                    </a>
-                </div>
             </div>
         </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const package = urlParams.get('package');
-            const categoryId = urlParams.get('category_id');
+    </div>
+</section>
+@endsection
 
-            if (categoryId) {
-                const categorySelect = document.getElementById('service_category_id');
-                if (categorySelect) categorySelect.value = categoryId;
-            }
+@section('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const pkg = urlParams.get('package');
+        const categoryId = urlParams.get('category_id');
 
-            if (package) {
-                const serviceNameInput = document.getElementById('service_name');
-                const messageArea = document.getElementById('message');
+        const categorySelect = document.getElementById('service_category_id');
+        if (categoryId && categorySelect && !categorySelect.value) {
+            categorySelect.value = categoryId;
+        }
 
-                if (serviceNameInput) serviceNameInput.value = package;
+        const serviceNameInput = document.getElementById('service_name');
+        const messageArea = document.getElementById('message');
 
-                if (messageArea && !messageArea.value) {
-                    messageArea.value = `Halo Andrew.Devlog,\n\nSaya tertarik untuk memesan paket: *${package}*.\n\nBerikut rincian kebutuhan saya:\n- \n\n(Silakan lengkapi detail di atas)`;
-                }
-            }
-        });
-    </script>
-</main>
+        if (pkg && serviceNameInput && !serviceNameInput.value) {
+            serviceNameInput.value = pkg;
+        }
+
+        if (pkg && messageArea && !messageArea.value) {
+            messageArea.value = `Halo Andrew.DevLog,\n\nSaya tertarik untuk memesan / berkonsultasi mengenai: ${pkg}.\n\nDetail kebutuhan saya:\n- `;
+        }
+    });
+</script>
 @endsection

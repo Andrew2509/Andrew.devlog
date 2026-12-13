@@ -1,73 +1,238 @@
 @extends('layouts.app')
 
-@section('title', 'Portofolio Karya - ' . setting('site_name', 'Andrew.Devlog'))
+@section('title', 'Portofolio Karya — ' . setting('site_name', 'Andrew.DevLog'))
+@section('meta_description', 'Koleksi proyek website, aplikasi web, sistem informasi, dan desain UI/UX yang telah dibangun oleh Andrew.DevLog.')
 
 @section('content')
-    <!-- Hero Section -->
-    <header class="pt-32 pb-20 bg-gradient-to-b from-primary-50 to-white overflow-hidden relative">
-        <div class="absolute top-20 right-[-10%] w-[40%] h-[40%] bg-primary-100/50 rounded-full blur-3xl -z-10 animate-pulse-soft"></div>
-        <div class="absolute bottom-[-10%] left-[-5%] w-[30%] h-[30%] bg-primary-100/30 rounded-full blur-3xl -z-10"></div>
-        
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 mb-6 tracking-tight fade-in-up-element">
-                Koleksi <span class="text-primary italic">Karya Terbaik</span> Saya
-            </h1>
-            <p class="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed fade-in-up-element" style="transition-delay: 0.1s;">
-                Jelajahi berbagai solusi digital yang telah saya bangun untuk membantu bisnis bertumbuh di era digital.
-            </p>
-        </div>
-    </header>
+@php
+    $categories = $portfolios->pluck('category')->filter()->unique()->values();
+@endphp
 
-    <!-- Portfolio Gallery -->
-    <section class="py-20 bg-white">
+<div x-data="{ selectedCategory: 'all', search: '', activeProject: null }">
+    <!-- Page Header -->
+    <section class="bg-[#FAFAFA] border-b border-zinc-200/80 relative overflow-hidden">
+        <div class="absolute inset-0 bg-architectural-grid opacity-60 pointer-events-none"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-primary/8 blur-3xl animate-mesh-drift pointer-events-none"></div>
+        <canvas data-canvas-waves aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-65"></canvas>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
+            <div class="max-w-3xl space-y-4">
+                <p data-hero-enter class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">Portofolio</p>
+                <h1 data-hero-enter class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950">
+                    Karya digital yang dibangun untuk performa dan skalabilitas.
+                </h1>
+                <p data-hero-enter class="text-base sm:text-lg text-zinc-600 leading-relaxed">
+                    Jelajahi berbagai aplikasi web, platform e-commerce, dashboard bisnis, dan perancangan UI/UX yang pernah kami selesaikan.
+                </p>
+            </div>
+
+            <!-- Filter & Search Controls -->
+            <div class="mt-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button"
+                            @click="selectedCategory = 'all'"
+                            :class="selectedCategory === 'all' ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300 hover:text-zinc-950'"
+                            class="px-4 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer">
+                        Semua ({{ $portfolios->count() }})
+                    </button>
+                    @foreach($categories as $cat)
+                        <button type="button"
+                                @click="selectedCategory = @js(strtolower($cat))"
+                                :class="selectedCategory === @js(strtolower($cat)) ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300 hover:text-zinc-950'"
+                                class="px-4 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer">
+                            {{ $cat }}
+                        </button>
+                    @endforeach
+                </div>
+
+                <div class="relative w-full lg:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <label for="portfolio-search" class="sr-only">Cari proyek</label>
+                    <input id="portfolio-search"
+                           type="text"
+                           x-model="search"
+                           placeholder="Cari judul atau teknologi..."
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Grid -->
+    <section class="py-16 sm:py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Full Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-                @forelse($portfolios as $portfolio)
-                <div id="project-{{ $portfolio->id }}" class="portfolio-item group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:shadow-2xl transition-all duration-500">
-                    <div class="relative overflow-hidden aspect-video">
-                        <img src="{{ $portfolio->image_url }}" alt="{{ $portfolio->title }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
-                             <a href="{{ $portfolio->link ?? '#' }}" target="{{ $portfolio->link ? '_blank' : '_self' }}" class="bg-white text-gray-900 px-6 py-2 rounded-full font-bold shadow-lg hover:bg-primary hover:text-white transition-colors">Lihat Website</a>
-                        </div>
-                    </div>
-                    <div class="p-8">
-                        <div class="flex justify-between items-start mb-4">
-                            <span class="bg-primary/10 text-primary text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">{{ $portfolio->category }}</span>
-                        </div>
-                        <h4 class="text-xl font-bold text-gray-900 mb-2">{{ $portfolio->title }}</h4>
-                        <p class="text-gray-500 text-sm mb-6 line-clamp-2">{{ $portfolio->description }}</p>
-                        <hr class="border-gray-50 mb-6">
-                        <div class="flex items-center text-gray-400 text-xs gap-4">
-                            <span><i class="fas fa-calendar-alt mr-1"></i> {{ $portfolio->created_at->format('M Y') }}</span>
-                            <span><i class="fas fa-tag mr-1"></i> {{ $portfolio->category }}</span>
-                        </div>
-                    </div>
+            @if($portfolios->isNotEmpty())
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                    @foreach($portfolios as $portfolio)
+                        @php
+                            $catName = $portfolio->category ?: 'Aplikasi Web';
+                            $payload = [
+                                'title' => $portfolio->title,
+                                'category' => $catName,
+                                'description' => $portfolio->description,
+                                'image_url' => $portfolio->image_url,
+                                'link' => $portfolio->resolved_link,
+                                'date' => $portfolio->created_at ? $portfolio->created_at->format('M Y') : '',
+                            ];
+                        @endphp
+                        <article id="project-{{ $portfolio->id }}"
+                                 data-tilt
+                                 data-tilt-max="4.5"
+                                 data-cursor="Detail"
+                                 x-show="(selectedCategory === 'all' || selectedCategory === @js(strtolower($catName))) && (@js(strtolower($portfolio->title . ' ' . $catName . ' ' . $portfolio->description)).includes(search.toLowerCase().trim()))"
+                                 x-transition
+                                 class="studio-card studio-card-hover overflow-hidden flex flex-col group">
+
+                            <div class="relative aspect-[16/10] bg-zinc-100 border-b border-zinc-200/80 overflow-hidden">
+                                @if($portfolio->image_url)
+                                    <img src="{{ $portfolio->image_url }}"
+                                         alt="{{ $portfolio->title }}"
+                                         loading="lazy"
+                                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
+                                @else
+                                    @include('component.project-preview', [
+                                        'title' => $portfolio->title,
+                                        'category' => $catName,
+                                        'slug' => $portfolio->slug ?: $portfolio->title,
+                                    ])
+                                @endif
+
+                            </div>
+
+                            <div class="p-6 flex-1 flex flex-col">
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="px-2.5 py-1 rounded-md bg-primary-50 text-primary font-mono text-[11px] font-medium">
+                                            {{ $catName }}
+                                        </span>
+                                        @if($portfolio->is_featured)
+                                            <span class="px-2 py-1 rounded-md bg-zinc-950 text-white font-mono text-[10px] font-medium uppercase tracking-wider">
+                                                Featured
+                                            </span>
+                                        @endif
+                                    </div>
+                                    @if($portfolio->created_at)
+                                        <span class="font-mono text-[11px] text-zinc-400">{{ $portfolio->created_at->format('M Y') }}</span>
+                                    @endif
+                                </div>
+
+                                <h2 class="font-display text-lg font-bold text-zinc-950 tracking-tight mb-2 group-hover:text-primary transition-colors">
+                                    {{ $portfolio->title }}
+                                </h2>
+                                <p class="text-sm text-zinc-600 line-clamp-2 mb-5 flex-1">
+                                    {{ $portfolio->description }}
+                                </p>
+
+                                <div class="pt-4 border-t border-zinc-100 flex items-center justify-between gap-3">
+                                    <button type="button"
+                                            @click='activeProject = @json($payload)'
+                                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 hover:text-primary transition-colors cursor-pointer">
+                                        <span>Detail Proyek</span>
+                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                    </button>
+
+                                    @if($portfolio->resolved_link)
+                                        <a href="{{ $portfolio->resolved_link }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+                                            <span>Live Website</span>
+                                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                        </a>
+                                    @else
+                                        <a href="{{ route('pesan', ['package' => 'Proyek Serupa: ' . $portfolio->title]) }}"
+                                           class="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-colors">
+                                            <span>Buat Serupa</span>
+                                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
                 </div>
-                @empty
-                <div class="col-span-full py-20 text-center border-2 border-dashed border-gray-100 rounded-[40px]">
-                    <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-300 text-3xl">
-                        <i class="fas fa-folder-open"></i>
+            @else
+                <div class="studio-card p-14 text-center max-w-xl mx-auto">
+                    <div class="w-12 h-12 rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center mx-auto mb-4 text-zinc-500">
+                        <i data-lucide="folder-open" class="w-5 h-5"></i>
                     </div>
-                    <p class="text-gray-500 font-bold uppercase tracking-widest italic">Belum ada karya yang ditampilkan.</p>
+                    <h2 class="font-display text-xl font-bold text-zinc-950 mb-2">Portofolio Sedang Diperbarui</h2>
+                    <p class="text-sm text-zinc-600 mb-6">Karya terbaru sedang disiapkan untuk dipublikasikan. Anda dapat melihat katalog template atau menghubungi kami untuk studi kasus spesifik.</p>
+                    <a href="{{ route('pesan') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-primary text-white text-sm font-semibold transition-colors">
+                        <span>Konsultasi Proyek</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
                 </div>
-                @endforelse
+            @endif
+        </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="py-16 bg-[#FAFAFA] border-t border-zinc-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl bg-zinc-950 text-white p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8 border border-zinc-800 relative overflow-hidden">
+                <canvas data-canvas-particles data-particle-count="36" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+                <div class="max-w-2xl space-y-2.5 relative z-10">
+                    <p class="font-mono text-xs uppercase tracking-widest text-primary-light">Kolaborasi</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight">Siap membangun produk digital berikutnya?</h2>
+                    <p class="text-sm sm:text-base text-zinc-400">Ceritakan kebutuhan website atau sistem Anda untuk mendapatkan rancangan solusi dan penawaran terbaik.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 shrink-0 relative z-10">
+                    <a href="{{ route('pesan') }}" data-magnetic data-cursor="Mulai" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors">
+                        <span>Mulai Proyek Sekarang</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="{{ whatsapp_url('Halo Andrew.DevLog, saya tertarik membuat proyek baru.') }}" data-magnetic data-cursor="Chat" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors">
+                        <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                        <span>Konsultasi WhatsApp</span>
+                    </a>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Footer CTA -->
-    <section class="py-24 bg-gray-900 overflow-hidden relative">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(14,165,233,0.1)_0%,transparent_70%)] animate-pulse-soft"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <h2 class="text-3xl md:text-5xl font-extrabold text-white mb-8">Siap Memulai <span class="text-primary italic">Karya Besar</span> Anda?</h2>
-            <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-                Mari diskusikan visi Anda dan biarkan saya mengubahnya menjadi kenyataan digital yang luar biasa.
-            </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('contact_phone', '+628...')) }}" class="bg-primary hover:bg-primary-dark text-white px-10 py-5 rounded-2xl font-bold text-lg transition-all shadow-xl shadow-primary/20">Mulai Proyek Sekarang</a>
-                <a href="https://wa.me/628123456789" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md px-10 py-5 rounded-2xl font-bold text-lg transition-all">Konsultasi Gratis</a>
+    <!-- Detail Modal -->
+    <div x-show="activeProject"
+         x-cloak
+         @keydown.escape.window="activeProject = null"
+         @click.self="activeProject = null"
+         class="fixed inset-0 z-[105] bg-zinc-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div x-show="activeProject"
+             x-transition
+             class="bg-white border border-zinc-200 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary" x-text="activeProject?.category"></p>
+                    <h3 class="font-display text-lg font-bold text-zinc-950 truncate" x-text="activeProject?.title"></h3>
+                </div>
+                <button type="button" @click="activeProject = null" aria-label="Tutup modal" class="w-8 h-8 rounded-lg border border-zinc-200 flex items-center justify-center text-zinc-500 hover:text-zinc-950 cursor-pointer shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <template x-if="activeProject?.image_url">
+                    <div class="aspect-video rounded-xl overflow-hidden border border-zinc-200 bg-zinc-100">
+                        <img :src="activeProject.image_url" :alt="activeProject.title" class="w-full h-full object-cover">
+                    </div>
+                </template>
+                <p class="text-sm text-zinc-600 leading-relaxed" x-text="activeProject?.description"></p>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-zinc-100">
+                    <span class="font-mono text-xs text-zinc-400" x-text="activeProject?.date"></span>
+                    <div class="flex items-center gap-3">
+                        <template x-if="activeProject?.link">
+                            <a :href="activeProject.link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-950 hover:bg-primary text-white text-xs font-semibold transition-colors">
+                                <span>Buka Live Website</span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            </a>
+                        </template>
+                        <a :href="'{{ route('pesan') }}?package=' + encodeURIComponent('Proyek Serupa: ' + (activeProject?.title || ''))"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-200 hover:bg-zinc-50 text-zinc-900 text-xs font-semibold transition-colors">
+                            <span>Pesan Proyek Serupa</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
-    </section>
+    </div>
+</div>
 @endsection

@@ -1,87 +1,155 @@
-<!-- Navbar -->
-<nav id="main-nav"
+@php
+    $navLinks = [
+        ['label' => 'Beranda', 'url' => route('home'), 'active' => Request::is('/')],
+        ['label' => 'Portofolio', 'url' => route('portfolio'), 'active' => Request::is('portofolio*')],
+        ['label' => 'Template', 'url' => route('templates'), 'active' => Request::is('templates*')],
+        ['label' => 'Harga', 'url' => route('harga'), 'active' => Request::is('harga*')],
+        ['label' => 'Joki', 'url' => route('joki'), 'active' => Request::is('joki*')],
+        ['label' => 'Blog', 'url' => route('blog'), 'active' => Request::is('blog*')],
+    ];
+    $siteName = setting('site_name', 'Andrew.DevLog');
+@endphp
+
+<header id="main-nav"
      x-data="{ mobileMenuOpen: false }"
      x-init="$watch('mobileMenuOpen', value => {
-         if (value) {
-             document.body.classList.add('mobile-menu-open');
-         } else {
-             document.body.classList.remove('mobile-menu-open');
-         }
-     });
-     document.body.classList.remove('mobile-menu-open');"
-     class="gsap-nav relative z-50 flex items-center justify-between px-6 py-5 max-w-7xl mx-auto w-full">
-    
-    <!-- Logo Section -->
-    <a href="{{ url('/') }}" class="flex items-center gap-3 font-bold text-xl tracking-tighter cursor-pointer group">
-        @if(setting('site_logo'))
-            <img src="{{ setting('site_logo') }}" alt="{{ setting('site_name', 'Andrew.Devlog') }}" class="h-14 md:h-16 w-auto object-contain">
-        @else
-            <div class="w-14 h-14 md:w-16 md:h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center transform -rotate-6 group-hover:rotate-0 transition-transform shadow-md">
-                <span class="transform rotate-6 group-hover:rotate-0 transition-transform font-bold text-2xl md:text-3xl">{{ substr(setting('site_name', 'Andrew'), 0, 1) }}</span>
+         document.body.classList.toggle('mobile-menu-open', value);
+     })"
+     @keydown.escape.window="mobileMenuOpen = false"
+     class="sticky top-0 z-50 w-full border-b border-zinc-200/80 bg-white/85 backdrop-blur-md transition-shadow duration-200 [&.is-scrolled]:shadow-[0_1px_12px_rgba(9,9,11,0.06)]">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <!-- Brand Lockup -->
+        <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0 focus:outline-none">
+            <div class="w-9 h-9 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center p-1.5 shadow-xs group-hover:border-primary/60 transition-colors">
+                <img src="{{ site_logo_url() }}" alt="{{ $siteName }} Logo" class="w-full h-full object-contain {{ setting('site_logo') ? '' : 'invert' }}">
             </div>
-            <span class="text-slate-800 text-2xl md:text-3xl">{{ setting('site_name', 'Andrew.Devlog') }}</span>
-        @endif
-    </a>
-
-    <!-- Desktop Navigation Links -->
-    <div class="hidden lg:flex items-center bg-white/60 backdrop-blur-md rounded-full shadow-sm border border-slate-200/50 p-1.5">
-        @php
-            $links = [
-                ['label' => 'Beranda', 'url' => url('/'), 'active' => Request::is('/')],
-                ['label' => 'Template', 'url' => route('templates'), 'active' => Request::is('templates*')],
-                ['label' => 'Portofolio', 'url' => url('/#portofolio'), 'active' => false],
-                ['label' => 'Harga', 'url' => route('harga'), 'active' => Request::is('harga*')],
-                ['label' => 'Joki', 'url' => route('joki'), 'active' => Request::is('joki*')],
-                ['label' => 'Blog', 'url' => route('blog'), 'active' => Request::is('blog*')],
-            ];
-        @endphp
-        @foreach($links as $link)
-            <a href="{{ $link['url'] }}" class="px-6 py-2.5 text-sm font-semibold rounded-full transition-all duration-300 {{ $link['active'] ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-900' }}">
-                {{ $link['label'] }}
-            </a>
-        @endforeach
-    </div>
-
-    <!-- Desktop Actions -->
-    <div class="flex items-center gap-4">
-        <button onclick="openSearch()" class="w-10 h-10 flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:text-slate-900 hover:border-slate-300 transition-all active:scale-95">
-            <i data-lucide="search" class="w-[18px] h-[18px]"></i>
-        </button>
-        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('contact_phone', '+628...')) }}" class="hidden sm:flex items-center gap-2 bg-slate-900 text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-blue-600 transition-colors duration-300 shadow-lg shadow-slate-900/20 hover:shadow-blue-600/30">
-            KONSULTASI GRATIS
+            <div class="flex items-baseline gap-1.5">
+                <span class="font-display font-bold text-lg tracking-tight text-zinc-950">{{ $siteName }}</span>
+                <span class="hidden xl:inline-block font-mono text-[10px] font-medium text-zinc-400 border border-zinc-200 rounded px-1.5 py-0.5">STUDIO</span>
+            </div>
         </a>
 
-        <!-- Mobile Toggle Button -->
-        <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5 rounded-full bg-slate-900 text-white transition-all active:scale-95">
-            <span class="block w-5 h-0.5 bg-white transition-transform" :class="mobileMenuOpen ? 'rotate-45 translate-y-2' : ''"></span>
-            <span class="block w-5 h-0.5 bg-white transition-transform" :class="mobileMenuOpen ? '-rotate-45 -translate-y-0' : ''"></span>
-        </button>
-    </div>
-
-    <!-- Mobile Menu Overlay -->
-    <div id="mobile-overlay"
-         class="fixed inset-0 bg-white z-[90] transition-all duration-700 lg:hidden flex flex-col p-10 pt-32"
-         :class="mobileMenuOpen ? 'translate-x-0 opacity-100 pointer-events-auto' : 'translate-x-full opacity-0 pointer-events-none'"
-         x-cloak>
-        
-        <div class="flex flex-col space-y-4">
-            <span class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-4">Navigasi Utama</span>
-            @foreach($links as $index => $link)
+        <!-- Desktop Navigation -->
+        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1 bg-zinc-100/75 border border-zinc-200/70 rounded-full p-1">
+            @foreach($navLinks as $link)
                 <a href="{{ $link['url'] }}"
-                   @click="mobileMenuOpen = false"
-                   class="flex items-center justify-between text-4xl sm:text-5xl font-black text-slate-900 hover:text-blue-600 transition-all">
-                    <span>{{ $link['label'] }}</span>
-                    <i data-lucide="arrow-right" class="w-6 h-6 text-slate-400"></i>
+                   class="px-4 py-1.5 text-[13px] font-semibold rounded-full transition-all duration-150 {{ $link['active'] ? 'bg-white text-zinc-950 shadow-xs ring-1 ring-zinc-200/70' : 'text-zinc-600 hover:text-zinc-950 hover:bg-white/50' }}">
+                    {{ $link['label'] }}
                 </a>
             @endforeach
-        </div>
+        </nav>
 
-        <div class="mt-auto pt-16 space-y-10">
-            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('contact_phone', '+628...')) }}"
-               @click="mobileMenuOpen = false"
-               class="block w-full text-center bg-slate-900 text-white py-6 rounded-[2rem] font-bold text-sm uppercase tracking-[0.2em] shadow-xl hover:bg-blue-600 transition-colors">
-                Konsultasi Gratis
+        <!-- Actions -->
+        <div class="flex items-center gap-2.5">
+            <!-- Command Search Trigger -->
+            <button type="button"
+                    onclick="openSearch()"
+                    aria-label="Cari layanan, portofolio, atau artikel"
+                    class="h-9 px-2.5 sm:px-3 flex items-center gap-2 rounded-xl border border-zinc-200 bg-white text-zinc-500 hover:text-zinc-950 hover:border-zinc-300 transition-colors text-xs font-medium cursor-pointer">
+                <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
+                <span class="hidden sm:inline text-zinc-400">Cari</span>
+                <kbd class="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-zinc-400 bg-zinc-50 border border-zinc-200 rounded">⌘K</kbd>
+            </button>
+
+            <!-- Primary CTA -->
+            <a href="{{ route('pesan') }}"
+               data-magnetic
+               data-cursor="Mulai"
+               class="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-zinc-950 hover:bg-primary text-white text-[13px] font-semibold transition-colors shadow-xs">
+                <span>Mulai Proyek</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </a>
+
+            <!-- Mobile Hamburger Button -->
+            <button type="button"
+                    @click="mobileMenuOpen = !mobileMenuOpen"
+                    :aria-expanded="mobileMenuOpen.toString()"
+                    aria-controls="mobile-overlay"
+                    aria-label="Buka menu navigasi"
+                    class="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 transition-colors cursor-pointer">
+                <i data-lucide="menu" class="w-4.5 h-4.5"></i>
+            </button>
         </div>
     </div>
-</nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <template x-teleport="body">
+        <div id="mobile-overlay"
+             x-show="mobileMenuOpen"
+             x-cloak
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             class="fixed inset-0 z-[100] lg:hidden bg-zinc-950/35 backdrop-blur-xs"
+             @click.self="mobileMenuOpen = false">
+
+            <div x-show="mobileMenuOpen"
+                 x-transition:enter="transition ease-out duration-250"
+                 x-transition:enter-start="translate-x-full"
+                 x-transition:enter-end="translate-x-0"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="translate-x-0"
+                 x-transition:leave-end="translate-x-full"
+                 class="ml-auto w-full max-w-sm h-full bg-white border-l border-zinc-200 flex flex-col shadow-2xl overflow-y-auto">
+
+                <!-- Drawer Header with Dedicated Close Button -->
+                <div class="h-16 px-5 border-b border-zinc-200 flex items-center justify-between shrink-0">
+                    <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-zinc-950 flex items-center justify-center p-1.5">
+                            <img src="{{ site_logo_url() }}" alt="{{ $siteName }}" class="w-full h-full object-contain {{ setting('site_logo') ? '' : 'invert' }}">
+                        </div>
+                        <span class="font-display font-bold text-base text-zinc-950">{{ $siteName }}</span>
+                    </a>
+                    <button type="button"
+                            @click="mobileMenuOpen = false"
+                            aria-label="Tutup menu navigasi"
+                            class="w-9 h-9 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 flex items-center justify-center text-zinc-700 cursor-pointer">
+                        <i data-lucide="x" class="w-4.5 h-4.5"></i>
+                    </button>
+                </div>
+
+                <!-- Drawer Links -->
+                <div class="p-5 flex-1 flex flex-col justify-between gap-8">
+                    <div class="space-y-1.5">
+                        <p class="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-400 px-3 mb-3">Navigasi</p>
+                        @foreach($navLinks as $link)
+                            <a href="{{ $link['url'] }}"
+                               @click="mobileMenuOpen = false"
+                               class="flex items-center justify-between px-3.5 py-3 rounded-xl text-base font-semibold transition-colors {{ $link['active'] ? 'bg-primary-50 text-primary' : 'text-zinc-800 hover:bg-zinc-100' }}">
+                                <span>{{ $link['label'] }}</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 {{ $link['active'] ? 'text-primary' : 'text-zinc-400' }}"></i>
+                            </a>
+                        @endforeach
+                        <a href="{{ route('sosmed') }}"
+                           @click="mobileMenuOpen = false"
+                           class="flex items-center justify-between px-3.5 py-3 rounded-xl text-base font-semibold {{ Request::is('me*') ? 'bg-primary-50 text-primary' : 'text-zinc-800 hover:bg-zinc-100' }}">
+                            <span>Profil &amp; Tautan</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400"></i>
+                        </a>
+                    </div>
+
+                    <div class="pt-5 border-t border-zinc-200 space-y-3">
+                        <a href="{{ route('pesan') }}"
+                           @click="mobileMenuOpen = false"
+                           class="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-zinc-950 hover:bg-primary text-white text-sm font-semibold transition-colors">
+                            <span>Ajukan Penawaran Proyek</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="{{ whatsapp_url('Halo Andrew.DevLog, saya ingin konsultasi mengenai proyek saya.') }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           @click="mobileMenuOpen = false"
+                           class="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-900 text-sm font-semibold transition-colors">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Chat WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+</header>

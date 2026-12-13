@@ -1,122 +1,126 @@
-<!-- Step 2: Form Detail -->
-<div x-show="step === 2" x-transition class="max-w-4xl mx-auto">
-    <div class="bg-white rounded-[3rem] p-8 md:p-16 shadow-2xl shadow-slate-200/50 border border-slate-100">
-        <div class="mb-12">
-            <h2 class="text-3xl font-black text-slate-900 mb-2">Ceritakan Proyekmu</h2>
-            <p class="text-slate-500">Berikan detail sebanyak mungkin agar kami bisa memberikan estimasi terbaik.</p>
+<!-- Step 2: Detail Proyek -->
+<div x-show="step === 2" x-transition class="max-w-3xl mx-auto">
+    <div class="studio-card p-7 sm:p-10 space-y-7">
+        <div class="border-b border-zinc-100 pb-5">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary mb-1" x-text="getSelectedServiceTitle()"></p>
+            <h2 class="font-display text-2xl font-bold text-zinc-950">Ceritakan detail proyek Anda</h2>
+            <p class="text-sm text-zinc-600 mt-1">Berikan spesifikasi sejelas mungkin agar kami bisa memberi estimasi waktu dan biaya yang akurat.</p>
         </div>
 
-        <div class="space-y-8">
-            <!-- Judul Proyek -->
-            <div class="space-y-3">
-                <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Judul Proyek / Aplikasi</label>
-                <input type="text" x-model="formData.title" placeholder="Misal: Aplikasi Marketplace Sampah"
-                    class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900">
+        <div class="space-y-5">
+            <!-- Judul -->
+            <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-zinc-700" for="joki-title">Judul Proyek / Tugas <span class="text-red-500">*</span></label>
+                <input id="joki-title" type="text" x-model="formData.title" placeholder="Contoh: Sistem Manajemen Inventaris Gudang Berbasis Web"
+                       class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 transition-all">
             </div>
 
-            <!-- Input Khusus Berdasarkan Layanan -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Deadline (Semua kecuali tugas mendadak) -->
-                <div x-show="selectedServiceSlug !== 'bantuan-tugas-koding'" class="space-y-3">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Kapan Harus Selesai?</label>
-                    <input type="date" x-model="formData.deadline"
-                        class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Deadline -->
+                <div x-show="selectedServiceSlug !== 'bantuan-tugas-koding'" class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-zinc-700" for="joki-deadline">Target Selesai (Deadline) <span class="text-red-500">*</span></label>
+                    <input id="joki-deadline" type="date" x-model="formData.deadline"
+                           class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 transition-all">
                 </div>
 
                 <!-- Urgensi (Tugas Kuliah) -->
-                <div x-show="selectedServiceSlug === 'bantuan-tugas-koding'" class="space-y-3">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Seberapa Mendesak?</label>
-                    <select x-model="formData.urgency" class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900 appearance-none bg-no-repeat bg-[right_1.5rem_center]">
+                <div x-show="selectedServiceSlug === 'bantuan-tugas-koding'" class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-zinc-700" for="joki-urgency">Tingkat Urgensi <span class="text-red-500">*</span></label>
+                    <select id="joki-urgency" x-model="formData.urgency"
+                            class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 transition-all">
                         <option value="">Pilih Tingkat Urgensi</option>
-                        <option value="Sangat Mendesak (Hari Ini)">⚡ Sangat Mendesak (Hari Ini)</option>
-                        <option value="Mendesak (1-2 Hari)">⏳ Mendesak (1-2 Hari)</option>
-                        <option value="Santai (>3 Hari)">🌱 Santai (>3 Hari)</option>
+                        <option value="Sangat Mendesak (Hari Ini)">Sangat Mendesak (Hari Ini)</option>
+                        <option value="Mendesak (1-2 Hari)">Mendesak (1-2 Hari)</option>
+                        <option value="Santai (>3 Hari)">Normal (&gt;3 Hari)</option>
                     </select>
                 </div>
 
-                <!-- Tech Stack Preference -->
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Pilihan Teknologi (Opsional)</label>
-                    <input type="text" x-model="formData.tech" placeholder="Misal: Laravel, React, Flutter"
-                        class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900">
+                <!-- Tech Stack -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-zinc-700" for="joki-tech">Teknologi / Bahasa (Opsional)</label>
+                    <input id="joki-tech" type="text" x-model="formData.tech" placeholder="Contoh: Laravel, React, Python, Flutter"
+                           class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 transition-all">
                 </div>
             </div>
 
-            <!-- Desain UI/UX Fields -->
-            <div x-show="selectedServiceSlug === 'desain-uiux-aplikasi'" class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Tipe Desain</label>
-                    <select x-model="formData.designType" class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900">
+            <!-- UI/UX Specific -->
+            <div x-show="selectedServiceSlug === 'desain-uiux-aplikasi'" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-zinc-700">Tipe Desain <span class="text-red-500">*</span></label>
+                    <select x-model="formData.designType" class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary outline-none text-sm font-medium text-zinc-900">
                         <option value="">Pilih Tipe</option>
                         <option value="Redesign (Existing)">Redesign (Aplikasi Lama)</option>
                         <option value="Brand New (Dari Nol)">Brand New (Dari Nol)</option>
                     </select>
                 </div>
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Jumlah Screen (Estimasi)</label>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-zinc-700">Estimasi Jumlah Screen <span class="text-red-500">*</span></label>
                     <input type="number" x-model="formData.designScope" placeholder="Misal: 10"
-                        class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900">
+                           class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary outline-none text-sm font-medium text-zinc-900">
                 </div>
             </div>
 
-            <!-- API Backend Fields -->
-            <div x-show="selectedServiceSlug === 'pengembangan-api-backend'" class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Tipe API</label>
-                    <select x-model="formData.apiType" class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900">
+            <!-- API Backend Specific -->
+            <div x-show="selectedServiceSlug === 'pengembangan-api-backend'" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-zinc-700">Tipe API <span class="text-red-500">*</span></label>
+                    <select x-model="formData.apiType" class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary outline-none text-sm font-medium text-zinc-900">
                         <option value="">Pilih Tipe</option>
                         <option value="RESTful API">RESTful API</option>
                         <option value="GraphQL">GraphQL</option>
                     </select>
                 </div>
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Estimasi Endpoint</label>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-zinc-700">Estimasi Endpoint <span class="text-red-500">*</span></label>
                     <input type="number" x-model="formData.endpointCount" placeholder="Misal: 15"
-                        class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900">
+                           class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary outline-none text-sm font-medium text-zinc-900">
                 </div>
             </div>
 
-            <!-- Mobile App Fields -->
-            <div x-show="selectedServiceSlug === 'pembuatan-aplikasi-mobile'" class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Platform</label>
-                    <select x-model="formData.mobilePlatform" class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900">
+            <!-- Mobile App Specific -->
+            <div x-show="selectedServiceSlug === 'pembuatan-aplikasi-mobile'" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-zinc-700">Platform <span class="text-red-500">*</span></label>
+                    <select x-model="formData.mobilePlatform" class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary outline-none text-sm font-medium text-zinc-900">
                         <option value="">Pilih Platform</option>
                         <option value="Android Only">Android Only</option>
                         <option value="iOS Only">iOS Only</option>
-                        <option value="Cross-Platform (Android & iOS)">Cross-Platform (Android & iOS)</option>
+                        <option value="Cross-Platform (Android & iOS)">Cross-Platform (Android &amp; iOS)</option>
                     </select>
                 </div>
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Estimasi Jumlah Screen</label>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-zinc-700">Estimasi Jumlah Screen <span class="text-red-500">*</span></label>
                     <input type="number" x-model="formData.screenCount" placeholder="Misal: 20"
-                        class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900">
+                           class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary outline-none text-sm font-medium text-zinc-900">
                 </div>
             </div>
 
-            <!-- Deskripsi Lengkap -->
-            <div class="space-y-3">
-                <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Deskripsi & Fitur Utama</label>
-                <textarea x-model="formData.description" rows="6" placeholder="Jelaskan alur aplikasi atau fitur apa saja yang wajib ada..."
-                    class="w-full px-6 py-5 rounded-3xl glass-input outline-none font-bold text-slate-900 resize-none"></textarea>
+            <!-- Deskripsi -->
+            <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-zinc-700" for="joki-desc">Deskripsi &amp; Fitur Utama <span class="text-red-500">*</span></label>
+                <textarea id="joki-desc" x-model="formData.description" rows="5" placeholder="Jelaskan alur aplikasi, modul wajib, atau detail tugas yang perlu dikerjakan..."
+                          class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 resize-y transition-all"></textarea>
             </div>
 
-            <!-- Budget Range -->
-            <div class="space-y-3">
-                <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Estimasi Budget (Opsional)</label>
-                <input type="text" x-model="formData.budget" placeholder="Misal: Rp 2jt - 5jt"
-                    class="w-full px-6 py-5 rounded-2xl glass-input outline-none font-bold text-slate-900">
+            <!-- Budget -->
+            <div class="space-y-1.5">
+                <label class="block text-xs font-semibold text-zinc-700" for="joki-budget">Estimasi Budget (Opsional)</label>
+                <input id="joki-budget" type="text" x-model="formData.budget" placeholder="Misal: Rp 500rb - 1,5jt"
+                       class="w-full px-4 py-3 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none text-sm font-medium text-zinc-900 transition-all">
             </div>
         </div>
 
-        <div class="flex items-center gap-4 pt-12">
-            <button @click="step = 1; window.scrollTo(0,0);" class="px-8 py-5 rounded-2xl bg-slate-50 text-slate-400 font-black text-xs uppercase tracking-widest hover:bg-slate-100 transition-all">Kembali</button>
-            <button
-                @click="if(isStep2Valid()) { step = 3; window.scrollTo(0,0); }"
-                :disabled="!isStep2Valid()"
-                :class="isStep2Valid() ? 'bg-primary hover:bg-primary-dark shadow-xl shadow-primary/20' : 'bg-slate-200 cursor-not-allowed'"
-                class="flex-1 py-5 rounded-3xl text-white font-black text-sm uppercase tracking-widest transition-all">
-                Lanjut ke Konfirmasi
+        <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-zinc-100">
+            <button type="button" @click="step = 1; window.scrollTo({ top: 0, behavior: 'smooth' });"
+                    class="px-6 py-3 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-sm font-semibold transition-colors cursor-pointer">
+                ← Kembali
+            </button>
+            <button type="button"
+                    @click="if (isStep2Valid()) { step = 3; window.scrollTo({ top: 0, behavior: 'smooth' }); }"
+                    :disabled="!isStep2Valid()"
+                    :class="isStep2Valid() ? 'bg-zinc-950 hover:bg-primary text-white cursor-pointer' : 'bg-zinc-200 text-zinc-500 cursor-not-allowed'"
+                    class="flex-1 py-3 px-6 rounded-xl text-sm font-semibold transition-colors">
+                Lanjut ke Konfirmasi →
             </button>
         </div>
     </div>

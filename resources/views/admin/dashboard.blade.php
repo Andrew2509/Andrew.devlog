@@ -103,18 +103,22 @@
                     <tr class="group/item hover:bg-white/2 transition-colors">
                         <td class="py-4">
                             <div class="flex items-center gap-4">
-                                <div class="w-12 h-12 rounded-2xl overflow-hidden bg-white/5 flex-shrink-0 animate-pulse">
-                                    <img src="{{ $portfolio->thumbnail_url }}" alt="" class="w-full h-full object-cover group-hover/item:scale-110 transition-transform duration-500" onload="this.parentElement.classList.remove('animate-pulse')">
+                                <div class="w-12 h-12 rounded-2xl overflow-hidden bg-white/5 flex-shrink-0 flex items-center justify-center">
+                                    @if($portfolio->image_url)
+                                        <img src="{{ $portfolio->image_url }}" alt="{{ $portfolio->title }}" class="w-full h-full object-cover group-hover/item:scale-110 transition-transform duration-500">
+                                    @else
+                                        <i class="fas fa-image text-gray-600 text-sm"></i>
+                                    @endif
                                 </div>
                                 <div class="overflow-hidden">
                                     <p class="text-sm font-bold text-white truncate">{{ $portfolio->title }}</p>
-                                    <p class="text-[10px] text-gray-500 font-medium uppercase mt-0.5">{{ $portfolio->client_name ?? 'Personal Project' }}</p>
+                                    <p class="text-[10px] text-gray-500 font-medium uppercase mt-0.5">{{ $portfolio->created_at?->format('d M Y') ?? 'Portfolio' }}</p>
                                 </div>
                             </div>
                         </td>
                         <td class="py-4">
                             <span class="px-3 py-1 bg-primary/10 text-primary text-[9px] font-black uppercase tracking-widest rounded-full border border-primary/20">
-                                {{ $portfolio->category->name ?? 'Uncategorized' }}
+                                {{ $portfolio->category ?: 'Uncategorized' }}
                             </span>
                         </td>
                         <td class="py-4 text-right">

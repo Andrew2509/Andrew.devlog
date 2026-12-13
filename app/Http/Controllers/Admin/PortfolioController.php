@@ -47,7 +47,7 @@ class PortfolioController extends Controller
 
         Portfolio::create([
             'title' => $request->title,
-            'slug' => Str::slug($request->title),
+            'slug' => $this->uniqueSlug($request->title),
             'category' => $request->category,
             'image' => $imagePath,
             'description' => $request->description,
@@ -77,7 +77,7 @@ class PortfolioController extends Controller
 
         $data = [
             'title' => $request->title,
-            'slug' => Str::slug($request->title),
+            'slug' => $this->uniqueSlug($request->title, $portfolio->id),
             'category' => $request->category,
             'description' => $request->description,
             'link' => $request->link,
@@ -123,5 +123,22 @@ class PortfolioController extends Controller
         $portfolio->delete();
 
         return redirect()->route('admin.portfolio.index')->with('success', 'Project berhasil dihapus.');
+    }
+
+    private function uniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'project';
+        $slug = $base;
+        $counter = 2;
+
+        while (
+            Portfolio::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = $base . '-' . $counter++;
+        }
+
+        return $slug;
     }
 }

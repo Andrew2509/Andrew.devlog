@@ -51,7 +51,7 @@
                                 </div>
                             @endif
                             <div class="flex flex-col">
-                                <span class="text-sm font-bold text-white uppercase tracking-tight">{{ $price->service_name }}</span>
+                                <span class="text-sm font-bold text-white uppercase tracking-tight">{{ $price->display_name }}</span>
                                 <span class="text-[9px] font-black text-primary uppercase tracking-widest mt-0.5 opacity-70">{{ $price->category->name ?? 'Tanpa Kategori' }}</span>
                             </div>
                         </div>

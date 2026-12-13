@@ -1,1081 +1,903 @@
 @extends('layouts.app')
 
-@section('title', setting('site_name', 'Andrew.Devlog') . ' - Jasa Pembuatan Website Profesional & Joki Coding')
+@section('title', setting('site_name', 'Andrew.DevLog') . ' — Jasa Pembuatan Website Profesional, Aplikasi & Joki Coding')
+@section('meta_description', setting('site_description', setting('meta_description', 'Andrew.DevLog melayani jasa pembuatan website profesional, aplikasi web & mobile, template siap pakai, optimasi SEO, dan joki coding terpercaya.')))
 
 @section('head')
-<!-- Schema Markup -->
 <script type="application/ld+json">
 {
   "@@context": "https://schema.org",
   "@@type": "ProfessionalService",
-  "name": "{{ setting('site_name', 'Andrew.Devlog') }}",
-  "image": "{{ setting('site_logo') ?: asset('assets/image/logo.png') }}",
+  "name": "{{ setting('site_name', 'Andrew.DevLog') }}",
+  "image": "{{ site_logo_url() }}",
   "@@id": "{{ url('/') }}",
   "url": "{{ url('/') }}",
-  "telephone": "{{ setting('contact_phone', '') }}",
+  "telephone": "{{ whatsapp_number() }}",
+  "email": "{{ site_email() }}",
   "address": {
     "@@type": "PostalAddress",
-    "streetAddress": "Surabaya",
+    "streetAddress": "{{ setting('contact_address', 'Surabaya') }}",
     "addressLocality": "Surabaya",
     "addressRegion": "Jawa Timur",
     "postalCode": "60000",
     "addressCountry": "ID"
   },
-  "geo": {
-    "@@type": "GeoCoordinates",
-    "latitude": -7.2575,
-    "longitude": 112.7521
-  },
-  "openingHoursSpecification": {
-    "@@type": "OpeningHoursSpecification",
-    "dayOfWeek": [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-      "Sunday"
-    ],
-    "opens": "00:00",
-    "closes": "23:59"
-  },
   "sameAs": [
-    "{{ setting('social_instagram', '#') }}",
-    "{{ setting('social_linkedin', '#') }}"
+    "{{ setting('social_instagram', '') }}",
+    "{{ setting('social_github', '') }}",
+    "{{ setting('social_linkedin', '') }}"
   ],
   "priceRange": "$$",
-  "description": "{{ setting('meta_description', 'Andrew.DevLog melayani jasa pembuatan website profesional, aplikasi web, dan optimasi SEO untuk meningkatkan visibilitas bisnis Anda di Google.') }}"
+  "description": "{{ setting('site_description', setting('meta_description', 'Andrew.DevLog melayani jasa pembuatan website profesional, aplikasi web, dan optimasi SEO.')) }}"
 }
 </script>
-
-<!-- CDNs & Premium Stylings -->
-<style>
-  /* Custom Cursor styles */
-  #custom-cursor {
-    transition: transform 0.15s ease-out, background-color 0.25s ease;
-  }
-
-  /* GSAP ScrollSmoother CSS fallback and safety styles */
-  #smooth-wrapper {
-    overflow: hidden;
-    position: fixed;
-    height: 100%;
-    width: 100%;
-    top: 0;
-    left: 0;
-  }
-  #smooth-content {
-    overflow: visible;
-    width: 100%;
-    will-change: transform;
-  }
-
-  /* Seamless Marquee Animations */
-  @keyframes scrollLeft {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-
-  @keyframes scrollRight {
-    0% { transform: translateX(-50%); }
-    100% { transform: translateX(0); }
-  }
-
-  .animate-scroll-left {
-    animation: scrollLeft 30s linear infinite;
-  }
-
-  .animate-scroll-right {
-    animation: scrollRight 30s linear infinite;
-  }
-
-  .portfolio-marquee-track {
-    display: flex;
-    width: max-content;
-    animation: scrollLeft 45s linear infinite;
-  }
-</style>
 @endsection
 
 @section('content')
-<div class="relative bg-slate-50 overflow-hidden min-h-screen text-slate-800">
-    
-    <!-- Custom Cursor -->
-    <div id="custom-cursor" class="hidden md:block fixed top-0 left-0 w-8 h-8 rounded-full border border-blue-600 pointer-events-none z-[999] -translate-x-1/2 -translate-y-1/2"></div>
-    <div id="custom-cursor-dot" class="hidden md:block fixed top-0 left-0 w-2 h-2 bg-blue-600 rounded-full pointer-events-none z-[999] -translate-x-1/2 -translate-y-1/2"></div>
+@php
+    $partnersList = $partners->isNotEmpty() ? $partners : collect([
+        (object)['name' => 'Midtrans', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'Duitku', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'iPaymu', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'Firebase', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'Vercel', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'GitHub', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'Hostinger', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'RajaOngkir', 'logo' => null, 'logo_url' => null, 'url' => null],
+    ]);
 
-    <!-- Background Grid Pattern -->
-    <div class="absolute inset-0 z-0">
-        <div class="absolute inset-0 opacity-[0.03]" style="background-image: linear-gradient(#2563eb 1px, transparent 1px), linear-gradient(90deg, #2563eb 1px, transparent 1px); background-size: 40px 40px;"></div>
-        <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-blue-400/10 blur-[120px] pointer-events-none"></div>
-        <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-400/10 blur-[120px] pointer-events-none"></div>
+    $techList = $techs->isNotEmpty() ? $techs : collect([
+        (object)['name' => 'Laravel', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'Next.js', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'React', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'Node.js', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'PHP', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'JavaScript', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'MySQL', 'logo' => null, 'logo_url' => null, 'url' => null],
+        (object)['name' => 'Tailwind CSS', 'logo' => null, 'logo_url' => null, 'url' => null],
+    ]);
+@endphp
+
+<!-- 1. HERO SECTION (IMMERSIVE 3D + INTERACTIVE WORKSPACE) -->
+<section id="hero-section" data-cursor="Drag 3D" class="relative bg-[#FAFAFA] border-b border-zinc-200/80 overflow-hidden">
+    <!-- Subtle Architectural Grid & Moving Ambient Depth Aura -->
+    <div class="absolute inset-0 bg-architectural-grid opacity-70 pointer-events-none"></div>
+    <div class="absolute -top-24 -right-24 w-[460px] h-[460px] rounded-full bg-primary/8 blur-3xl animate-mesh-drift pointer-events-none"></div>
+    <div class="absolute -bottom-32 left-1/4 w-[380px] h-[380px] rounded-full bg-indigo-500/6 blur-3xl pointer-events-none"></div>
+
+    <!-- Real-Time Interactive Three.js 3D WebGL Stage -->
+    <canvas id="hero-3d-canvas" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-[1]"></canvas>
+
+    <!-- Progressive CSS 3D Isometric Fallback (displayed automatically if WebGL disabled or reduced-motion) -->
+    <div id="hero-3d-fallback" aria-hidden="true" class="hidden absolute inset-0 overflow-hidden pointer-events-none z-[1]">
+        <div class="hidden lg:flex items-center justify-end max-w-7xl mx-auto h-full px-8">
+            <div class="w-80 h-80 rounded-full border border-primary/20 iso-stage-3d flex items-center justify-center bg-gradient-to-br from-primary/5 to-transparent">
+                <div class="w-52 h-52 rounded-2xl border border-zinc-300/80 bg-white/40 backdrop-blur-xs flex items-center justify-center font-mono text-xs text-primary/70">
+                    &lt;studio-3d-core /&gt;
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- --- HERO SECTION --- -->
-    <section class="relative z-10 pt-20 pb-32 px-6 max-w-7xl mx-auto flex flex-col items-center text-center">
-        <!-- Floating Badge -->
-        <div class="gsap-badge inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white shadow-sm border border-slate-200/60 mb-8 transform">
-            <span class="flex h-2 w-2 rounded-full bg-blue-600 animate-pulse"></span>
-            <span class="text-xs font-bold text-slate-500 tracking-wider uppercase">{{ setting('hero_badge', 'Arsitek Digital Terbaik 2026') }}</span>
-        </div>
+    <!-- Protective Readability Scrim on Left Editorial Column -->
+    <div class="absolute inset-y-0 left-0 w-full lg:w-[64%] bg-gradient-to-r from-[#FAFAFA]/94 via-[#FAFAFA]/80 to-transparent pointer-events-none z-[2]"></div>
+    <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-white/90 to-transparent pointer-events-none z-[2]"></div>
 
-        <!-- Animated Hero Title -->
-        <h1 class="gsap-title text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1] text-slate-900 max-w-5xl mb-8">
-            {{ setting('hero_title_1', 'Jasa Pembuatan') }} <br />
-            <span class="inline-flex items-center font-normal mt-4 text-slate-800 flex-wrap justify-center gap-4">
-                {{ setting('hero_title_2', 'Website & Aplikasi') }}
-                <div class="px-5 py-2.5 bg-slate-900 text-white rounded-full flex items-center gap-3 transition-transform hover:scale-105 cursor-default shadow-lg shadow-slate-900/30">
-                    <div class="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center">
-                        <i data-lucide="terminal" class="w-3.5 h-3.5 text-white"></i>
-                    </div>
-                    <span class="font-extrabold tracking-wide text-xl">Joki & SEO</span>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+            <!-- Left Editorial Copy -->
+            <div class="lg:col-span-7 space-y-7">
+                <div data-hero-enter class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-zinc-200 shadow-2xs backdrop-blur-xs">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-700">
+                        {{ setting('hero_badge', 'Arsitek Digital Terbaik 2026') }}
+                    </span>
                 </div>
-            </span>
-        </h1>
 
-        <!-- Subtitle -->
-        <p class="gsap-subtitle text-slate-500 max-w-2xl text-lg leading-relaxed mb-12">
-            {{ setting('hero_subtitle', 'Tingkatkan konversi dan visibilitas online bisnis Anda dengan website berkinerja tinggi dan solusi joki coding profesional yang terpercaya.') }}
-        </p>
+                <h1 data-hero-enter class="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-zinc-950 leading-[1.08]">
+                    {{ setting('hero_title_1', 'Jasa Pembuatan') }}
+                    <span class="text-primary">{{ setting('hero_title_2', 'Website & Aplikasi') }}</span>
+                    <span class="block mt-1 text-zinc-800">{{ setting('hero_title_3', 'Joki Coding & SEO') }}</span>
+                </h1>
 
-        <!-- Dynamic Circular Interactive Parallax Container -->
-        <div class="gsap-visual relative w-full max-w-5xl h-[400px] sm:h-[500px] flex items-center justify-center mt-12">
-            <div class="absolute inset-0 opacity-[0.02]" style="background-image: linear-gradient(#2563eb 1px, transparent 1px), linear-gradient(90deg, #2563eb 1px, transparent 1px); background-size: 50px 50px;"></div>
-            
-            <svg viewBox="0 0 1000 500" class="absolute w-full h-full opacity-[0.07] pointer-events-none">
-                <path d="M 50 450 C 150 100, 850 100, 950 450" fill="none" stroke="#2563eb" stroke-width="1.5"/>
-            </svg>
+                <p data-hero-enter class="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-2xl">
+                    {{ setting('hero_subtitle', 'Tingkatkan konversi dan visibilitas online bisnis Anda dengan website berkinerja tinggi, arsitektur kode rapi, dan solusi pengembangan perangkat lunak yang terpercaya.') }}
+                </p>
 
-            <!-- Rotating Central Ring Mockup -->
-            <div class="relative z-10 w-52 h-52 sm:w-64 sm:h-64 flex items-center justify-center rounded-full bg-white/40 shadow-inner backdrop-blur-sm border border-slate-200/50">
-                <div class="absolute inset-0 border border-dashed border-blue-600/30 rounded-full animate-spin-slow"></div>
-                <div class="absolute inset-4 border border-dashed border-slate-300 rounded-full animate-spin-reverse"></div>
-                
-                <div class="relative hover:scale-110 transition-transform duration-500 group cursor-pointer">
-                    <img src="https://img.icons8.com/?size=160&id=ezj3zaVtImPg&format=png" alt="VS Code Logo" class="w-28 h-28 sm:w-36 sm:h-36 object-contain filter drop-shadow-xl group-hover:rotate-12 transition-transform duration-500">
-                </div>
-            </div>
-
-            <!-- Floating Element: Github Logo -->
-            <div class="layer-1 absolute top-[30%] left-[8%] sm:left-[12%] flex items-center justify-center transform -rotate-12 hover:rotate-0 transition-all duration-500 cursor-pointer z-20" data-lag="0.3">
-                <div class="w-14 h-14 bg-white rounded-2xl shadow-lg border border-slate-100 flex items-center justify-center">
-                    <i data-lucide="github" class="w-8 h-8 text-slate-800"></i>
-                </div>
-            </div>
-
-            <!-- Floating Element: Code Tag -->
-            <div class="layer-2 absolute bottom-[20%] left-[20%] sm:left-[30%] flex items-center justify-center transform rotate-6 hover:scale-110 transition-all duration-500 cursor-pointer z-20" data-lag="0.5">
-                <div class="w-12 h-12 bg-white rounded-2xl shadow-lg border border-slate-100 flex items-center justify-center">
-                    <i data-lucide="code" class="w-6 h-6 text-blue-600"></i>
-                </div>
-            </div>
-
-            <!-- Floating Element: Hexagon -->
-            <div class="layer-3 absolute bottom-[20%] right-[20%] sm:right-[30%] flex items-center justify-center transform rotate-12 hover:rotate-0 transition-all duration-500 cursor-pointer z-20" data-lag="0.7">
-                <div class="w-12 h-12 bg-white rounded-2xl shadow-lg border border-slate-100 flex items-center justify-center">
-                    <i data-lucide="hexagon" class="w-6 h-6 text-indigo-500"></i>
-                </div>
-            </div>
-
-            <!-- Floating Element: Terminal Icon -->
-            <div class="layer-2 absolute top-[30%] right-[8%] sm:right-[12%] flex items-center justify-center transform hover:scale-110 transition-all duration-500 cursor-pointer z-20" data-lag="0.4">
-                <div class="w-14 h-14 bg-white rounded-2xl shadow-lg border border-slate-100 flex items-center justify-center">
-                    <i data-lucide="terminal" class="w-7 h-7 text-indigo-600"></i>
-                </div>
-            </div>
-
-            <!-- Floating Element: WhatsApp Contact Card (Top Right) -->
-            <div class="layer-4 absolute top-[5%] right-[1%] sm:right-[10%] bg-white/90 backdrop-blur-md border border-slate-200/50 p-4 sm:p-5 rounded-[2rem] shadow-2xl flex items-center gap-4 z-30 transform hover:-translate-y-2 transition-transform duration-300" data-lag="0.2">
-                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('contact_phone', '+628...')) }}" class="flex items-center gap-4">
-                    <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-400/30 text-white">
-                        <i data-lucide="message-circle" class="w-6 h-6"></i>
-                    </div>
-                    <div class="text-left">
-                        <p class="text-sm sm:text-base font-extrabold text-slate-800 leading-none mb-1">Punya Project?</p>
-                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">WhatsApp Sekarang</p>
-                    </div>
-                </a>
-            </div>
-
-            <!-- Floating Element: CTA Button (Top Left) -->
-            <div class="layer-1 absolute top-[10%] left-[1%] sm:left-[12%] z-30" data-lag="0.25">
-                <div class="flex items-center gap-3">
-                    <span class="text-xs sm:text-sm font-extrabold text-blue-600 uppercase tracking-widest">Konsultasi</span>
-                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('contact_phone', '+628...')) }}" class="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-600/30 group hover:scale-110 transition-transform duration-300">
-                        <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                <!-- Clear Primary & Secondary CTAs (with Magnetic Micro-Interaction) -->
+                <div data-hero-enter class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+                    <a href="{{ route('pesan') }}"
+                       data-magnetic
+                       data-cursor="Mulai"
+                       class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-zinc-950 hover:bg-primary text-white text-sm font-semibold transition-colors shadow-sm">
+                        <span>Mulai Konsultasi Proyek</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="{{ route('portfolio') }}"
+                       data-magnetic
+                       data-cursor="Karya"
+                       class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/95 border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-900 text-sm font-semibold transition-colors backdrop-blur-xs">
+                        <i data-lucide="briefcase" class="w-4 h-4 text-zinc-500"></i>
+                        <span>Lihat Portofolio</span>
+                    </a>
+                    <a href="{{ route('joki') }}"
+                       data-cursor="Joki"
+                       class="inline-flex items-center justify-center gap-1.5 px-4 py-3.5 text-sm font-semibold text-zinc-600 hover:text-primary transition-colors">
+                        <i data-lucide="terminal" class="w-4 h-4"></i>
+                        <span>Joki Coding</span>
                     </a>
                 </div>
+
+                <!-- Concise Trust Capability Bar -->
+                <div data-hero-enter class="pt-4 border-t border-zinc-200/80 grid grid-cols-3 gap-4 max-w-lg">
+                    <div>
+                        <p class="font-mono text-xs text-zinc-400 uppercase tracking-wider">Arsitektur</p>
+                        <p class="text-sm font-semibold text-zinc-900 mt-0.5">Clean &amp; Scalable</p>
+                    </div>
+                    <div>
+                        <p class="font-mono text-xs text-zinc-400 uppercase tracking-wider">Responsif</p>
+                        <p class="text-sm font-semibold text-zinc-900 mt-0.5">Mobile-First UI</p>
+                    </div>
+                    <div>
+                        <p class="font-mono text-xs text-zinc-400 uppercase tracking-wider">Dukungan</p>
+                        <p class="text-sm font-semibold text-zinc-900 mt-0.5">Revisi &amp; Handover</p>
+                    </div>
+                </div>
             </div>
 
+            <!-- Right Interactive Studio Workspace Preview (3D Tilt + Synchronized with Three.js Stage) -->
+            <div data-hero-enter class="lg:col-span-5 relative" x-data="{ activeTab: 'web', switchTab(t) { this.activeTab = t; window.dispatchEvent(new CustomEvent('hero:tab-change', { detail: t })); } }">
+                <div data-tilt
+                     data-tilt-max="4.5"
+                     data-cursor="Explore"
+                     class="tilt-dark studio-animated-border bg-zinc-950/95 backdrop-blur-md text-zinc-100 rounded-2xl border border-zinc-800 shadow-[0_24px_60px_-20px_rgba(9,9,11,0.45)] overflow-hidden">
+                    <!-- Window Header -->
+                    <div class="px-4 py-3 border-b border-zinc-800/90 bg-zinc-900/75 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                        </div>
+                        <span class="font-mono text-[11px] text-zinc-400 truncate">andrew-devlog.studio — 3D workspace</span>
+                        <span class="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            WEBGL
+                        </span>
+                    </div>
+
+                    <!-- Mode Switcher Tabs (drives live Three.js accent & camera focus) -->
+                    <div class="px-4 pt-4 flex items-center gap-1.5">
+                        <button type="button"
+                                @click="switchTab('web')"
+                                :class="activeTab === 'web' ? 'bg-zinc-800 text-white border-zinc-700' : 'text-zinc-400 border-transparent hover:text-zinc-200'"
+                                class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer">
+                            Web &amp; SaaS
+                        </button>
+                        <button type="button"
+                                @click="switchTab('joki')"
+                                :class="activeTab === 'joki' ? 'bg-zinc-800 text-white border-zinc-700' : 'text-zinc-400 border-transparent hover:text-zinc-200'"
+                                class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer">
+                            Joki &amp; Tugas
+                        </button>
+                        <button type="button"
+                                @click="switchTab('seo')"
+                                :class="activeTab === 'seo' ? 'bg-zinc-800 text-white border-zinc-700' : 'text-zinc-400 border-transparent hover:text-zinc-200'"
+                                class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer">
+                            Template &amp; SEO
+                        </button>
+                    </div>
+
+                    <!-- Tab Content Panels -->
+                    <div class="p-5 space-y-5">
+                        <div x-show="activeTab === 'web'" class="space-y-4">
+                            <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-4 font-mono text-xs space-y-2">
+                                <div class="flex items-center justify-between text-zinc-500">
+                                    <span>stack.config.ts</span>
+                                    <span class="text-primary-light">production</span>
+                                </div>
+                                <p class="text-zinc-300"><span class="text-zinc-500">01</span> framework: <span class="text-emerald-400">'Laravel / Next.js'</span>,</p>
+                                <p class="text-zinc-300"><span class="text-zinc-500">02</span> uiSystem: <span class="text-emerald-400">'Responsive + Accessible'</span>,</p>
+                                <p class="text-zinc-300"><span class="text-zinc-500">03</span> integration: <span class="text-emerald-400">'Payment · WA · REST API'</span></p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
+                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Deliverable</p>
+                                    <p class="text-sm font-semibold text-white mt-1">Source Code + Deploy</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
+                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Target</p>
+                                    <p class="text-sm font-semibold text-white mt-1">Bisnis &amp; Startup</p>
+                                </div>
+                            </div>
+                            <a href="{{ route('harga') }}" class="flex items-center justify-between px-4 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors">
+                                <span>Lihat Kategori &amp; Paket Website</span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+
+                        <div x-show="activeTab === 'joki'" x-cloak class="space-y-4">
+                            <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-4 font-mono text-xs space-y-2">
+                                <div class="flex items-center justify-between text-zinc-500">
+                                    <span>joki-pipeline.sh</span>
+                                    <span class="text-amber-400">confidential</span>
+                                </div>
+                                <p class="text-zinc-300"><span class="text-zinc-500">$</span> scope: Web, Mobile, API, UI/UX, Tugas IT</p>
+                                <p class="text-zinc-300"><span class="text-zinc-500">$</span> output: Clean Repo + Video Demo + Docs</p>
+                                <p class="text-emerald-400"><span class="text-zinc-500">✓</span> Privasi identitas &amp; revisi terjamin</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
+                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Alur Order</p>
+                                    <p class="text-sm font-semibold text-white mt-1">3 Step Wizard</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
+                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Timeline</p>
+                                    <p class="text-sm font-semibold text-white mt-1">Fleksibel / Kilat</p>
+                                </div>
+                            </div>
+                            <a href="{{ route('joki') }}" class="flex items-center justify-between px-4 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors">
+                                <span>Mulai Order Joki Coding</span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+
+                        <div x-show="activeTab === 'seo'" x-cloak class="space-y-4">
+                            <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-4 font-mono text-xs space-y-2">
+                                <div class="flex items-center justify-between text-zinc-500">
+                                    <span>templates-audit.json</span>
+                                    <span class="text-emerald-400">ready-to-ship</span>
+                                </div>
+                                <p class="text-zinc-300"><span class="text-zinc-500">01</span> catalog: Company, E-Commerce, Landing</p>
+                                <p class="text-zinc-300"><span class="text-zinc-500">02</span> seo: Semantic HTML + Schema + Sitemap</p>
+                                <p class="text-zinc-300"><span class="text-zinc-500">03</span> launch: Siap kustomisasi sesuai brand</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
+                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Desain</p>
+                                    <p class="text-sm font-semibold text-white mt-1">Live Preview</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
+                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Optimasi</p>
+                                    <p class="text-sm font-semibold text-white mt-1">Core Web Vitals</p>
+                                </div>
+                            </div>
+                            <a href="{{ route('templates') }}" class="flex items-center justify-between px-4 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors">
+                                <span>Jelajahi Katalog Template</span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Live Interactive Orbit Hint -->
+                <div class="hidden sm:flex items-center justify-between px-4 py-2 mt-3 rounded-xl bg-white/80 border border-zinc-200/80 backdrop-blur-xs text-[11px] font-mono text-zinc-500">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                        <span>3D Stage Interaktif</span>
+                    </span>
+                    <span class="text-zinc-400">Gerakkan kursor / drag untuk rotasi objek</span>
+                </div>
+            </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- --- SEAMLESS PARTNERS & TECH MARQUEE --- -->
-    <section class="gsap-marquee border-y border-slate-200/60 bg-white/60 backdrop-blur-md py-14 overflow-hidden relative z-10 flex flex-col gap-10">
+<!-- 2. TRUSTED TECHNOLOGY & PARTNERS -->
+<section class="relative bg-white border-b border-zinc-200/80 py-11 overflow-hidden">
+    <!-- Subtle Floating Programming Symbols in Parallax -->
+    <div aria-hidden="true" data-parallax="-14" class="hidden lg:flex items-center justify-between max-w-7xl mx-auto px-8 absolute inset-0 pointer-events-none font-mono text-xs text-zinc-300/60">
+        <span class="-translate-y-8">&lt;architecture /&gt;</span>
+        <span class="translate-y-7">{ deploy: "production" }</span>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7 relative z-10">
+        <!-- Row 1: Partners / Ecosystem -->
+        <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
+            <div class="shrink-0 md:w-44">
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-400">Ekosistem</p>
+                <p class="text-sm font-bold text-zinc-900">Mitra &amp; Integrasi</p>
+            </div>
+            <div class="flex-1 marquee-viewport">
+                <div class="marquee-track animate-[marquee_38s_linear_infinite] items-center gap-10">
+                    @foreach($partnersList as $partner)
+                        <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-zinc-200/70 bg-zinc-50/60 text-zinc-700 hover:border-zinc-300 hover:bg-white transition-colors shrink-0">
+                            @if(!empty($partner->logo) && !empty($partner->logo_url))
+                                <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}" class="h-5 w-auto max-w-[88px] object-contain" loading="lazy">
+                            @else
+                                @include('component.tech-mark', ['name' => $partner->name])
+                            @endif
+                            <span class="text-sm font-semibold tracking-tight text-zinc-800 whitespace-nowrap">{{ $partner->name }}</span>
+                        </div>
+                    @endforeach
+                    @foreach($partnersList as $partner)
+                        <div aria-hidden="true" class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-zinc-200/70 bg-zinc-50/60 text-zinc-700 hover:border-zinc-300 hover:bg-white transition-colors shrink-0">
+                            @if(!empty($partner->logo) && !empty($partner->logo_url))
+                                <img src="{{ $partner->logo_url }}" alt="" class="h-5 w-auto max-w-[88px] object-contain" loading="lazy">
+                            @else
+                                @include('component.tech-mark', ['name' => $partner->name])
+                            @endif
+                            <span class="text-sm font-semibold tracking-tight text-zinc-800 whitespace-nowrap">{{ $partner->name }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        <div class="h-px bg-zinc-100"></div>
+
+        <!-- Row 2: Core Tech Stack -->
+        <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
+            <div class="shrink-0 md:w-44">
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-400">Teknologi</p>
+                <p class="text-sm font-bold text-zinc-900">Tech Stack Modern</p>
+            </div>
+            <div class="flex-1 marquee-viewport">
+                <div class="marquee-track animate-[marquee-reverse_42s_linear_infinite] items-center gap-10">
+                    @foreach($techList as $tech)
+                        <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-zinc-200/70 bg-zinc-50/60 text-zinc-700 hover:border-zinc-300 hover:bg-white transition-colors shrink-0">
+                            @if(!empty($tech->logo) && !empty($tech->logo_url))
+                                <img src="{{ $tech->logo_url }}" alt="{{ $tech->name }}" class="h-5 w-auto max-w-[88px] object-contain" loading="lazy">
+                            @else
+                                @include('component.tech-mark', ['name' => $tech->name])
+                            @endif
+                            <span class="text-sm font-semibold tracking-tight text-zinc-800 whitespace-nowrap">{{ $tech->name }}</span>
+                        </div>
+                    @endforeach
+                    @foreach($techList as $tech)
+                        <div aria-hidden="true" class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-zinc-200/70 bg-zinc-50/60 text-zinc-700 hover:border-zinc-300 hover:bg-white transition-colors shrink-0">
+                            @if(!empty($tech->logo) && !empty($tech->logo_url))
+                                <img src="{{ $tech->logo_url }}" alt="" class="h-5 w-auto max-w-[88px] object-contain" loading="lazy">
+                            @else
+                                @include('component.tech-mark', ['name' => $tech->name])
+                            @endif
+                            <span class="text-sm font-semibold tracking-tight text-zinc-800 whitespace-nowrap">{{ $tech->name }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. WORKFLOW / CONNECTED 3D PIPELINE -->
+<section id="proses" class="relative py-20 sm:py-28 bg-[#FAFAFA] border-b border-zinc-200/80 overflow-hidden">
+    <canvas data-canvas-waves aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-75"></canvas>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14" data-reveal>
+            <div class="max-w-2xl space-y-3">
+                <p class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">01 / Alur Pengerjaan</p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950">
+                    Proses terstruktur, transparan dari awal hingga rilis.
+                </h2>
+            </div>
+            <p class="text-sm sm:text-base text-zinc-600 max-w-md">
+                Mulai dari diskusi kebutuhan hingga demo dan serah terima source code — tanpa proses berbelit.
+            </p>
+        </div>
+
         @php
-            $partnersList = $partners->isNotEmpty() ? $partners : collect([
-                (object)['name' => 'Duitku', 'logo_url' => null],
-                (object)['name' => 'Firebase', 'logo_url' => null],
-                (object)['name' => 'Github', 'logo_url' => null],
-                (object)['name' => 'Hostinger', 'logo_url' => null],
-                (object)['name' => 'Ipaymu', 'logo_url' => null],
-                (object)['name' => 'Midtrans', 'logo_url' => null],
-                (object)['name' => 'RajaOngkir', 'logo_url' => null],
-                (object)['name' => 'Vercel', 'logo_url' => null],
-            ]);
-
-            $techList = $techs->isNotEmpty() ? $techs : collect([
-                (object)['name' => 'JavaScript', 'logo_url' => null],
-                (object)['name' => 'Laravel', 'logo_url' => null],
-                (object)['name' => 'MySQL', 'logo_url' => null],
-                (object)['name' => 'Node.js', 'logo_url' => null],
-                (object)['name' => 'PHP', 'logo_url' => null],
-                (object)['name' => 'phpMyAdmin', 'logo_url' => null],
-                (object)['name' => 'CSS', 'logo_url' => null],
-                (object)['name' => 'React', 'logo_url' => null],
-                (object)['name' => 'Next.js', 'logo_url' => null],
-            ]);
+            $steps = [
+                [
+                    'num' => '01',
+                    'icon' => 'message-circle',
+                    'tag' => 'Konsultasi Awal',
+                    'title' => 'Diskusi Kebutuhan & Scope',
+                    'desc' => 'Ceritakan tujuan website, aplikasi, atau spesifikasi tugas koding Anda. Kami bantu petakan fitur, tech stack, dan estimasi waktu yang realistis.',
+                    'meta' => 'Gratis konsultasi teknis via WhatsApp / Form',
+                ],
+                [
+                    'num' => '02',
+                    'icon' => 'file-text',
+                    'tag' => 'Kesepakatan',
+                    'title' => 'Penawaran Jelas & Mulai Eksekusi',
+                    'desc' => 'Setelah scope dan biaya disepakati dengan DP ringan, tim langsung membangun arsitektur dan UI/UX dengan update progres berkala.',
+                    'meta' => 'Timeline terukur & milestone transparan',
+                ],
+                [
+                    'num' => '03',
+                    'icon' => 'rocket',
+                    'tag' => 'Serah Terima',
+                    'title' => 'Review, Demo & Final Handover',
+                    'desc' => 'Anda menguji hasil melalui demo langsung. Setelah sesuai dan direvisi bila perlu, seluruh source code dan panduan instalasi kami serahkan.',
+                    'meta' => 'Termasuk video demo & garansi revisi',
+                ],
+            ];
         @endphp
 
-        <!-- Partner Marquee Row (Left) -->
-        <div class="flex items-center gap-8 pl-6 md:pl-20">
-            <div class="shrink-0 text-left">
-                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-0.5">Dipercaya Oleh</p>
-                <h4 class="text-base font-bold text-slate-800 leading-tight">Mitra<br/>Global</h4>
-            </div>
-            <div class="flex-1 overflow-hidden relative">
-                <div class="flex items-center gap-16 w-max animate-scroll-left">
-                    @foreach($partnersList->merge($partnersList) as $partner)
-                        <div class="flex items-center gap-3 grayscale hover:grayscale-0 opacity-40 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                            @if(isset($partner->logo) && $partner->logo)
-                                <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}" class="h-6 w-auto object-contain">
-                            @else
-                                <div class="w-8 h-8 bg-blue-600/10 text-blue-600 rounded-xl flex items-center justify-center font-bold text-sm">
-                                    {{ substr($partner->name, 0, 1) }}
-                                </div>
-                            @endif
-                            <span class="text-xl font-bold tracking-tight text-slate-700">{{ $partner->name }}</span>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
+        <!-- Connected Motion Pipeline Nodes SVG (Desktop) -->
+        <div class="hidden md:block mb-5 px-6" aria-hidden="true">
+            <svg viewBox="0 0 900 44" fill="none" class="w-full h-10 overflow-visible">
+                <defs>
+                    <linearGradient id="workflow-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#2563EB" />
+                        <stop offset="50%" stop-color="#38BDF8" />
+                        <stop offset="100%" stop-color="#10B981" />
+                    </linearGradient>
+                </defs>
+                <!-- Base track centered over card columns (150, 450, 750) -->
+                <path d="M 150 22 C 260 4, 340 40, 450 22 C 560 4, 640 40, 750 22" stroke="#E4E4E7" stroke-width="2" stroke-dasharray="5 5" />
+                <!-- Animated SVG Progress Beam -->
+                <path id="workflow-beam-path" d="M 150 22 C 260 4, 340 40, 450 22 C 560 4, 640 40, 750 22" stroke="url(#workflow-grad)" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Connected Glowing Nodes -->
+                <circle cx="150" cy="22" r="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.5" />
+                <circle cx="450" cy="22" r="6" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2.5" />
+                <circle cx="750" cy="22" r="6" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5" />
+            </svg>
         </div>
 
-        <!-- Tech Marquee Row (Right) -->
-        <div class="flex items-center gap-8 pl-6 md:pl-20">
-            <div class="flex-1 overflow-hidden relative">
-                <div class="flex items-center gap-16 w-max animate-scroll-right">
-                    @foreach($techList->merge($techList) as $tech)
-                        <div class="flex items-center gap-3 grayscale hover:grayscale-0 opacity-40 hover:opacity-100 transition-all duration-300 cursor-pointer">
-                            @if(isset($tech->logo) && $tech->logo)
-                                <img src="{{ $tech->logo_url }}" alt="{{ $tech->name }}" class="h-6 w-auto object-contain">
-                            @else
-                                <div class="w-8 h-8 bg-slate-900/10 text-slate-900 rounded-xl flex items-center justify-center font-bold text-sm">
-                                    {{ substr($tech->name, 0, 1) }}
-                                </div>
-                            @endif
-                            <span class="text-xl font-bold tracking-tight text-slate-700">{{ $tech->name }}</span>
+        <div data-stagger-group class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+            @foreach($steps as $step)
+                <div data-stagger-item
+                     data-tilt
+                     data-tilt-max="4"
+                     data-cursor="Step {{ $step['num'] }}"
+                     class="studio-card studio-card-hover p-7 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="w-11 h-11 rounded-xl bg-primary-50 border border-primary-100 text-primary flex items-center justify-center shadow-2xs">
+                                <i data-lucide="{{ $step['icon'] }}" class="w-5 h-5"></i>
+                            </div>
+                            <span class="font-mono text-xs font-semibold text-zinc-400 border border-zinc-200 rounded-md px-2.5 py-1">
+                                STEP {{ $step['num'] }}
+                            </span>
                         </div>
-                    @endforeach
+                        <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-primary mb-2">{{ $step['tag'] }}</p>
+                        <h3 class="font-display text-xl font-bold text-zinc-950 tracking-tight mb-3">{{ $step['title'] }}</h3>
+                        <p class="text-sm text-zinc-600 leading-relaxed">{{ $step['desc'] }}</p>
+                    </div>
+
+                    <div class="mt-7 pt-4 border-t border-zinc-100 flex items-center gap-2 text-xs font-medium text-zinc-700">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                        <span>{{ $step['meta'] }}</span>
+                    </div>
                 </div>
-            </div>
-            <div class="shrink-0 text-right pr-6 md:pr-20">
-                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-0.5">Tech Stack</p>
-                <h4 class="text-base font-bold text-slate-800 leading-tight">Solusi<br/>Modern</h4>
-            </div>
+            @endforeach
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- --- 3-STEP PROCESS SECTION --- -->
-    <section class="gsap-step-section py-32 bg-white relative z-10 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6">
-            <!-- For Desktop: Horizontal Scroll Panel -->
-            <div class="hidden md:flex flex-row items-center justify-between gap-12 min-h-[60vh] gsap-step-horizontal-wrapper relative">
-                <!-- Left Sticky Side Column -->
-                <div class="w-1/3 flex flex-col justify-center text-left py-12 gsap-step-left-sticky">
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-100 mb-6 w-max">
-                        <span class="flex h-2 w-2 rounded-full bg-blue-600 animate-pulse"></span>
-                        <span class="text-[10px] font-black text-blue-600 tracking-wider uppercase">Proses Kerja</span>
-                    </div>
-                    <h2 class="text-4xl md:text-5xl font-black text-slate-900 mb-6 tracking-tight leading-tight">
-                        Gampang Banget,<br/>Cuma <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">3 Step!</span>
-                    </h2>
-                    <p class="text-slate-500 text-base leading-relaxed max-w-sm">
-                        Dari sekadar tanya, tugas beres sampai di depan mata dengan proses yang super transparan dan efisien.
-                    </p>
-                    
-                    <!-- Interactive step progress bar -->
-                    <div class="mt-8 flex items-center gap-4 max-w-[240px]">
-                        <div class="h-1 flex-1 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-blue-600 w-0 gsap-step-progress-bar"></div>
+<!-- 4. WHY CHOOSE US (3D BENTO ARCHITECTURE & CUSTOM SVG GRAPHICS) -->
+<section id="keunggulan" class="py-20 sm:py-28 bg-white border-b border-zinc-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl space-y-3 mb-14" data-reveal>
+            <p class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">02 / Standar Kualitas</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950">
+                Dibangun untuk performa, keamanan, dan kemudahan maintenance.
+            </h2>
+            <p class="text-sm sm:text-base text-zinc-600">
+                Setiap proyek ditangani dengan standar rekayasa perangkat lunak modern — bukan hasil copy-paste template mentah.
+            </p>
+        </div>
+
+        <div data-stagger-group class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Bento Card 1 (Wide 7 cols with Inline Isometric SVG Blueprint) -->
+            <div data-stagger-item data-tilt data-tilt-max="3.5" class="lg:col-span-7 studio-card studio-card-hover p-7 sm:p-9 flex flex-col justify-between gap-6 overflow-hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+                    <div class="sm:col-span-8 space-y-4">
+                        <div class="w-11 h-11 rounded-xl bg-zinc-100 border border-zinc-200 text-zinc-900 flex items-center justify-center">
+                            <i data-lucide="code" class="w-5 h-5"></i>
                         </div>
-                        <span class="text-xs font-bold text-slate-400 gsap-step-progress-text shrink-0">Step 1 of 3</span>
+                        <h3 class="font-display text-2xl font-bold text-zinc-950 tracking-tight">Kode Bersih, Modular &amp; Terstruktur</h3>
+                        <p class="text-sm sm:text-base text-zinc-600 leading-relaxed">
+                            Struktur proyek mengikuti konvensi industri terbaru sehingga mudah dikembangkan ulang, aman untuk jangka panjang, dan siap dideploy ke server produksi Anda.
+                        </p>
+                    </div>
+                    <!-- Custom Isometric SVG Layer Illustration -->
+                    <div class="hidden sm:flex sm:col-span-4 justify-center" aria-hidden="true">
+                        <svg viewBox="0 0 140 120" fill="none" class="w-32 h-28 animate-float-slow">
+                            <polygon points="70,12 124,38 70,64 16,38" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+                            <polygon points="70,38 124,64 70,90 16,64" fill="#FFFFFF" stroke="#18181B" stroke-width="1.5" />
+                            <polygon points="70,64 124,90 70,116 16,90" fill="#FAFAFA" stroke="#D4D4D8" stroke-width="1.5" />
+                            <circle cx="70" cy="38" r="4" fill="#2563EB" />
+                        </svg>
                     </div>
                 </div>
 
-                <!-- Right Scrolling Cards Container -->
-                <div class="w-2/3 flex items-center overflow-x-hidden py-10 relative gsap-step-cards-scroll-container">
-                    <div class="flex flex-row gap-8 pl-12 pr-32 w-max gsap-step-horizontal-track">
-                        
-                        <!-- Step 1 Card -->
-                        <div class="gsap-step-card-horizontal w-[380px] bg-slate-50 rounded-[2.5rem] p-10 border border-slate-200/50 hover:shadow-2xl hover:shadow-blue-600/5 hover:bg-white transition-[box-shadow,border-color,background-color] duration-500 relative flex flex-col justify-between h-[360px] group">
-                            <div>
-                                <div class="flex items-center justify-between mb-8">
-                                    <div class="w-16 h-16 bg-green-500/10 rounded-2xl flex items-center justify-center text-green-500 transition-transform group-hover:scale-110 duration-500">
-                                        <i data-lucide="message-circle" class="w-8 h-8"></i>
-                                    </div>
-                                    <span class="text-5xl font-black text-slate-200/80 group-hover:text-green-500/20 transition-colors duration-500">01</span>
-                                </div>
-                                <h3 class="text-2xl font-extrabold text-slate-900 mb-4 tracking-tight">Chat & Cerita</h3>
-                                <p class="text-slate-500 text-sm leading-relaxed">
-                                    Beri tahu apa yang kamu butuhkan. Joki kami sudah standby menunggu cerita kamu. Ceritakan keluh kesah kodinganmu sekarang juga!
-                                </p>
-                            </div>
-                            <div class="flex items-center gap-2 text-xs font-bold text-green-600 mt-6">
-                                <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
-                                <span>Konsultasi Gratis via WhatsApp</span>
-                            </div>
-                        </div>
-
-                        <!-- Step 2 Card -->
-                        <div class="gsap-step-card-horizontal w-[380px] bg-slate-50 rounded-[2.5rem] p-10 border border-slate-200/50 hover:shadow-2xl hover:shadow-blue-600/5 hover:bg-white transition-[box-shadow,border-color,background-color] duration-500 relative flex flex-col justify-between h-[360px] group">
-                            <div>
-                                <div class="flex items-center justify-between mb-8">
-                                    <div class="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-600 transition-transform group-hover:scale-110 duration-500">
-                                        <i data-lucide="file-text" class="w-8 h-8"></i>
-                                    </div>
-                                    <span class="text-5xl font-black text-slate-200/80 group-hover:text-blue-600/20 transition-colors duration-500">02</span>
-                                </div>
-                                <h3 class="text-2xl font-extrabold text-slate-900 mb-4 tracking-tight">Deal & Bayar</h3>
-                                <p class="text-slate-500 text-sm leading-relaxed">
-                                    Deal untuk harga dan bayar. Tim kami siap langsung eksekusi tanpa tapi-tapi. Mendukung berbagai metode pembayaran instan dan aman.
-                                </p>
-                            </div>
-                            <div class="flex items-center gap-2 text-xs font-bold text-blue-600 mt-6">
-                                <span>DP Ringan & Pembayaran Aman</span>
-                            </div>
-                        </div>
-
-                        <!-- Step 3 Card -->
-                        <div class="gsap-step-card-horizontal w-[380px] bg-slate-50 rounded-[2.5rem] p-10 border border-slate-200/50 hover:shadow-2xl hover:shadow-indigo-600/5 hover:bg-white transition-[box-shadow,border-color,background-color] duration-500 relative flex flex-col justify-between h-[360px] group">
-                            <div>
-                                <div class="flex items-center justify-between mb-8">
-                                    <div class="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center text-indigo-500 transition-transform group-hover:scale-110 duration-500">
-                                        <i data-lucide="coffee" class="w-8 h-8"></i>
-                                    </div>
-                                    <span class="text-5xl font-black text-slate-200/80 group-hover:text-indigo-600/20 transition-colors duration-500">03</span>
-                                </div>
-                                <h3 class="text-2xl font-extrabold text-slate-900 mb-4 tracking-tight">Santai & Terima</h3>
-                                <p class="text-slate-500 text-sm leading-relaxed">
-                                    Duduk santai, minum kopi, tugasmu tahu-tahu beres sesuai target yang disepakati. Lengkap dengan video demo dan instruksi instalasi.
-                                </p>
-                            </div>
-                            <div class="flex items-center gap-2 text-xs font-bold text-indigo-600 mt-6">
-                                <span>Source Code & Demo Siap Kirim</span>
-                            </div>
-                        </div>
-
-                    </div>
+                <div class="rounded-xl bg-zinc-50 border border-zinc-200/80 p-4 font-mono text-xs text-zinc-600 flex flex-wrap items-center justify-between gap-3">
+                    <span>PSR-12 · Modular Components · Zero Dead Code</span>
+                    <span class="px-2.5 py-1 rounded bg-white border border-zinc-200 text-zinc-900 font-semibold">Maintainable</span>
                 </div>
             </div>
 
-            <!-- For Mobile / Tablet: Clean Vertical Stack with Pinning Reveal -->
-            <div class="flex md:hidden flex-col gap-8 gsap-step-mobile-container">
-                <div class="text-center mb-6">
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-100 mb-4 mx-auto">
-                        <span class="flex h-2 w-2 rounded-full bg-blue-600 animate-pulse"></span>
-                        <span class="text-[10px] font-black text-blue-600 tracking-wider uppercase">Proses Kerja</span>
+            <!-- Bento Card 2 (Dark Contrast 5 cols + Custom SVG Performance Pulse) -->
+            <div data-stagger-item data-tilt data-tilt-max="4" class="tilt-dark lg:col-span-5 rounded-2xl bg-zinc-950 text-white border border-zinc-800 p-7 sm:p-9 flex flex-col justify-between gap-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="w-11 h-11 rounded-xl bg-zinc-900 border border-zinc-800 text-primary-light flex items-center justify-center">
+                            <i data-lucide="zap" class="w-5 h-5"></i>
+                        </div>
+                        <svg viewBox="0 0 120 32" fill="none" class="w-28 h-8 opacity-80" aria-hidden="true">
+                            <path d="M2 22 L28 22 L38 8 L48 26 L60 14 L74 14 L84 4 L96 20 L118 20" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
                     </div>
-                    <h2 class="text-3xl font-black text-slate-900 mb-4 tracking-tight leading-tight">
-                        Gampang Banget, Cuma <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">3 Step!</span>
-                    </h2>
-                    <p class="text-slate-500 text-sm max-w-sm mx-auto">
-                        Dari sekadar tanya, tugas beres sampai di depan mata dengan proses yang sangat mudah.
+                    <h3 class="font-display text-2xl font-bold tracking-tight">Eksekusi Cepat &amp; Tepat Deadline</h3>
+                    <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
+                        Untuk peluncuran bisnis maupun tenggat tugas yang ketat, alur kerja kami menjaga kecepatan pengerjaan tanpa mengorbankan pengujian dan stabilitas sistem.
                     </p>
                 </div>
 
-                <div class="flex flex-col gap-6">
-                    <!-- Step 1 Card Mobile -->
-                    <div class="gsap-step-card-mobile bg-slate-50 rounded-[2rem] p-8 border border-slate-200/50 flex flex-col gap-4">
-                        <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center text-green-500">
-                                <i data-lucide="message-circle" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-3xl font-black text-slate-200">01</span>
-                        </div>
-                        <h3 class="text-xl font-extrabold text-slate-900">Chat & Cerita</h3>
-                        <p class="text-slate-500 text-xs leading-relaxed">
-                            Beri tahu apa yang kamu butuhkan. Joki kami sudah standby menunggu cerita kamu. Ceritakan keluh kesah kodinganmu sekarang juga!
-                        </p>
-                    </div>
-
-                    <!-- Step 2 Card Mobile -->
-                    <div class="gsap-step-card-mobile bg-slate-50 rounded-[2rem] p-8 border border-slate-200/50 flex flex-col gap-4">
-                        <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-600">
-                                <i data-lucide="file-text" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-3xl font-black text-slate-200">02</span>
-                        </div>
-                        <h3 class="text-xl font-extrabold text-slate-900">Deal & Bayar</h3>
-                        <p class="text-slate-500 text-xs leading-relaxed">
-                            Deal untuk harga dan bayar. Tim kami siap langsung eksekusi tanpa tapi-tapi. Mendukung berbagai metode pembayaran instan dan aman.
-                        </p>
-                    </div>
-
-                    <!-- Step 3 Card Mobile -->
-                    <div class="gsap-step-card-mobile bg-slate-50 rounded-[2rem] p-8 border border-slate-200/50 flex flex-col gap-4">
-                        <div class="flex items-center justify-between">
-                            <div class="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-500">
-                                <i data-lucide="coffee" class="w-6 h-6"></i>
-                            </div>
-                            <span class="text-3xl font-black text-slate-200">03</span>
-                        </div>
-                        <h3 class="text-xl font-extrabold text-slate-900">Santai & Terima</h3>
-                        <p class="text-slate-500 text-xs leading-relaxed">
-                            Duduk santai, minum kopi, tugasmu tahu-tahu beres sesuai target yang disepakati. Lengkap dengan video demo dan instruksi instalasi.
-                        </p>
-                    </div>
+                <div class="pt-4 border-t border-zinc-800 flex items-center justify-between text-xs font-mono text-zinc-400">
+                    <span>Rapid Prototyping &amp; Delivery</span>
+                    <span class="text-emerald-400">On-Schedule</span>
                 </div>
             </div>
 
-        </div>
-    </section>
-
-    <!-- --- WHY CHOOSE US SECTION --- -->
-    <section class="gsap-feature-section py-32 bg-slate-50 relative z-10 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="gsap-feature-header text-center mb-20">
-                <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">Kenapa Pilih Kita?</h2>
-                <p class="text-slate-500 text-lg max-w-2xl mx-auto">Bukan cuma sekadar bayar doang. Ini alasan kamu bakal nikmatin joki dari tim kami.</p>
-            </div>
-
-            <div class="flex flex-col md:flex-row gap-8 items-start relative mt-16">
-                <!-- Floating background typography element with parallax effect -->
-                <div class="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 text-slate-200/40 font-black text-[12rem] select-none pointer-events-none opacity-40 hidden lg:block gsap-why-bg-text tracking-widest" data-speed="0.55" data-lag="0.8">
-                    BENEFITS
+            <!-- Bento Card 3 (5 cols) -->
+            <div data-stagger-item data-tilt data-tilt-max="4" class="lg:col-span-5 studio-card studio-card-hover p-7 sm:p-9 flex flex-col justify-between gap-6">
+                <div class="space-y-4">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-zinc-950 tracking-tight">Privasi &amp; Kerahasiaan 100%</h3>
+                    <p class="text-sm sm:text-base text-zinc-600 leading-relaxed">
+                        Data bisnis, kredensial, dokumen, hingga repositori source code Anda dijaga ketat dan tidak pernah dibagikan kepada pihak luar.
+                    </p>
                 </div>
 
-                <!-- Left Column (Standard Scroll speed) -->
-                <div class="w-full md:w-1/2 flex flex-col gap-8 gsap-why-col-left">
-                    <!-- Feature 1 Card -->
-                    <div class="gsap-feature-card bg-white p-10 rounded-[2.5rem] border border-slate-200/60 shadow-sm hover:shadow-2xl hover:shadow-blue-600/5 transition-[box-shadow,border-color,background-color] duration-500 group relative overflow-hidden" data-lag="0.1">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50/40 rounded-bl-[10rem] z-0 pointer-events-none group-hover:scale-110 transition-transform duration-500"></div>
-                        <div class="relative z-10">
-                            <div class="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center mb-6 text-blue-600 transition-transform group-hover:scale-110 duration-500">
-                                <i data-lucide="code" class="w-6 h-6"></i>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 mb-3 tracking-tight">Kode yang Rapi & Clean</h3>
-                            <p class="text-slate-500 text-sm leading-relaxed">
-                                Struktur coding rapi, mudah dibaca, dan pakai standar terbaru sehingga aman untuk jangka panjang. Sangat mudah dideploy dan disesuaikan untuk kebutuhan Anda kelak.
-                            </p>
-                        </div>
-                    </div>
+                <div class="pt-4 border-t border-zinc-100 flex items-center gap-2 text-xs font-medium text-zinc-700">
+                    <i data-lucide="lock" class="w-4 h-4 text-zinc-500"></i>
+                    <span>Perlindungan data &amp; non-disclosure terjaga</span>
+                </div>
+            </div>
 
-                    <!-- Feature 3 Card -->
-                    <div class="gsap-feature-card bg-white p-10 rounded-[2.5rem] border border-slate-200/60 shadow-sm hover:shadow-2xl hover:shadow-green-600/5 transition-[box-shadow,border-color,background-color] duration-500 group relative overflow-hidden" data-lag="0.15">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-green-50/40 rounded-bl-[10rem] z-0 pointer-events-none group-hover:scale-110 transition-transform duration-500"></div>
-                        <div class="relative z-10">
-                            <div class="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center mb-6 text-green-500 transition-transform group-hover:scale-110 duration-500">
-                                <i data-lucide="shield-check" class="w-6 h-6"></i>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 mb-3 tracking-tight">Dijamin Rahasia</h3>
-                            <p class="text-slate-500 text-sm leading-relaxed">
-                                Privasi data Anda aman 100%. Nama, dokumen, and source code Anda tidak akan bocor ke pihak luar, institusi, dosen, maupun kompetitor bisnis. Kepercayaan adalah komitmen utama kami.
-                            </p>
-                        </div>
+            <!-- Bento Card 4 (Wide 7 cols) -->
+            <div data-stagger-item data-tilt data-tilt-max="3.5" class="lg:col-span-7 studio-card studio-card-hover p-7 sm:p-9 flex flex-col justify-between gap-6">
+                <div class="space-y-4">
+                    <div class="w-11 h-11 rounded-xl bg-primary-50 border border-primary-100 text-primary flex items-center justify-center">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
                     </div>
+                    <h3 class="font-display text-2xl font-bold text-zinc-950 tracking-tight">Revisi Sesuai Scope &amp; Pendampingan Penuh</h3>
+                    <p class="text-sm sm:text-base text-zinc-600 leading-relaxed max-w-xl">
+                        Belum sesuai ekspektasi awal? Kami menyediakan revisi sesuai kesepakatan serta panduan instalasi, video demo, dan dukungan teknis agar Anda langsung siap pakai.
+                    </p>
                 </div>
 
-                <!-- Right Column (Offset Parallax Scroll speed - moves up faster) -->
-                <div class="w-full md:w-1/2 flex flex-col gap-8 md:mt-16 gsap-why-col-right" data-speed="1.2">
-                    <!-- Feature 2 Card -->
-                    <div class="gsap-feature-card bg-white p-10 rounded-[2.5rem] border border-slate-200/60 shadow-sm hover:shadow-2xl hover:shadow-indigo-600/5 transition-[box-shadow,border-color,background-color] duration-500 group relative overflow-hidden" data-lag="0.2">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-50/40 rounded-bl-[10rem] z-0 pointer-events-none group-hover:scale-110 transition-transform duration-500"></div>
-                        <div class="relative z-10">
-                            <div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center mb-6 text-indigo-500 transition-transform group-hover:scale-110 duration-500">
-                                <i data-lucide="zap" class="w-6 h-6"></i>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 mb-3 tracking-tight">Dikerjakan dengan Cepat</h3>
-                            <p class="text-slate-500 text-sm leading-relaxed">
-                                Deadline mepet? Tenang, tim kami terbiasa dengan jadwal yang super ngegas namun tetap mengutamakan kualitas code terbaik tanpa kompromi.
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Feature 4 Card -->
-                    <div class="gsap-feature-card bg-white p-10 rounded-[2.5rem] border border-slate-200/60 shadow-sm hover:shadow-2xl hover:shadow-orange-600/5 transition-[box-shadow,border-color,background-color] duration-500 group relative overflow-hidden" data-lag="0.25">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-50/40 rounded-bl-[10rem] z-0 pointer-events-none group-hover:scale-110 transition-transform duration-500"></div>
-                        <div class="relative z-10">
-                            <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center mb-6 text-orange-500 transition-transform group-hover:scale-110 duration-500">
-                                <i data-lucide="refresh-cw" class="w-6 h-6"></i>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 mb-3 tracking-tight">Revisi? Gratis Dong!</h3>
-                            <p class="text-slate-500 text-sm leading-relaxed">
-                                Belum pas dengan ekspektasi? Tenang, kami berikan revisi penuh sesuai kesepakatan awal untuk memastikan kepuasan Anda tanpa biaya tambahan sepeser pun.
-                            </p>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1 rounded-full bg-zinc-100 text-zinc-700 text-xs font-medium">Panduan Instalasi</span>
+                    <span class="px-3 py-1 rounded-full bg-zinc-100 text-zinc-700 text-xs font-medium">Video Demo</span>
+                    <span class="px-3 py-1 rounded-full bg-zinc-100 text-zinc-700 text-xs font-medium">Garansi Bug Fix</span>
                 </div>
-
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- --- PORTFOLIO SECTION --- -->
-    <section id="portofolio" class="gsap-portfolio-section py-32 bg-white relative z-10 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6 mb-20">
-            <div class="gsap-portfolio-header text-center">
-                <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">Penasaran Sama Hasilnya?</h2>
-                <p class="text-slate-500 text-lg max-w-2xl mx-auto">Cek project yang sudah kami selesaikan. Semua dibuat dengan penuh kasih sayang dan standar industri.</p>
+<!-- 5. PORTFOLIO SECTION -->
+<section id="portofolio"
+         class="py-20 sm:py-28 bg-[#FAFAFA] border-b border-zinc-200/80"
+         x-data="{ activeProject: null }">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14" data-reveal>
+            <div class="max-w-2xl space-y-3">
+                <p class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">03 / Karya Pilihan</p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950">
+                    Portofolio proyek yang dirancang untuk hasil nyata.
+                </h2>
+                <p class="text-sm sm:text-base text-zinc-600">
+                    Jelajahi aplikasi web, sistem informasi, hingga antarmuka produk yang telah kami bangun.
+                </p>
             </div>
-        </div>
-
-        <!-- Infinite Scrolling Horizontal Portfolio Marquee -->
-        <div class="relative w-full overflow-hidden py-4">
-            <div class="absolute left-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-r from-white to-transparent z-20 pointer-events-none"></div>
-            <div class="absolute right-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-l from-white to-transparent z-20 pointer-events-none"></div>
-
-            <div class="portfolio-marquee-track gap-8 hover:[animation-play-state:paused] cursor-pointer">
-                @php
-                    $colors = ['from-blue-500 to-indigo-600', 'from-emerald-400 to-teal-500', 'from-orange-400 to-red-500'];
-                @endphp
-                @forelse($portfolios as $portfolio)
-                    <a href="{{ $portfolio->url ?: '#' }}" class="group block shrink-0 w-[340px] md:w-[420px]" target="_blank" rel="noopener">
-                        <div class="relative aspect-[16/10] rounded-[2.5rem] overflow-hidden bg-slate-100 mb-6 shadow-xl border border-slate-100">
-                            @if($portfolio->image)
-                                <img src="{{ $portfolio->image_url }}" alt="{{ $portfolio->title }}" loading="lazy" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105">
-                            @else
-                                <div class="w-full h-full bg-gradient-to-br {{ $colors[$loop->index % 3] }} flex items-center justify-center">
-                                    <div class="w-3/4 h-3/4 bg-white/20 backdrop-blur-md rounded-2xl border border-white/30 flex items-center justify-center">
-                                        <i data-lucide="external-link" class="w-10 h-10 text-white opacity-60"></i>
-                                    </div>
-                                </div>
-                            @endif
-                            <!-- Hover Overlay -->
-                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-all duration-500 backdrop-blur-[2px] flex items-center justify-center">
-                                <div class="w-14 h-14 rounded-full bg-white text-slate-900 flex items-center justify-center text-lg transform translate-y-10 group-hover:translate-y-0 transition-all duration-500 shadow-2xl">
-                                    <i data-lucide="external-link" class="w-5 h-5"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="px-2">
-                            <div class="flex items-center gap-3 mb-3">
-                                <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-wider">{{ $portfolio->category->name ?? 'Aplikasi' }}</span>
-                                <span class="text-slate-300 text-xs">•</span>
-                                <span class="text-slate-400 text-xs font-bold">{{ $portfolio->client_name ?? 'Client Partner' }}</span>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-800 mb-1 tracking-tight group-hover:text-blue-600 transition-colors whitespace-nowrap overflow-hidden text-ellipsis">{{ $portfolio->title }}</h3>
-                        </div>
-                    </a>
-                @empty
-                    <!-- React Mockups Fallback -->
-                    @for($i = 1; $i <= 4; $i++)
-                        <div class="group shrink-0 w-[340px] md:w-[420px]">
-                            <div class="relative aspect-[16/10] rounded-[2.5rem] overflow-hidden bg-slate-100 mb-6 shadow-xl border border-slate-100">
-                                <div class="w-full h-full bg-gradient-to-br {{ $colors[$i % 3] }} flex items-center justify-center">
-                                    <div class="w-3/4 h-3/4 bg-white/20 backdrop-blur-md rounded-2xl border border-white/30 flex items-center justify-center">
-                                        <i data-lucide="code" class="w-10 h-10 text-white opacity-60"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="px-2">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-wider">Aplikasi Web</span>
-                                </div>
-                                <h3 class="text-xl font-extrabold text-slate-800 mb-1 tracking-tight">Karya Kreatif #{{ $i }}</h3>
-                            </div>
-                        </div>
-                    @endfor
-                @endforelse
-            </div>
-        </div>
-
-        <!-- View All Button -->
-        <div class="text-center mt-16">
-            <a href="{{ url('/portofolio') }}" class="inline-flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold tracking-wide hover:bg-blue-600 transition-all duration-300 shadow-xl hover:shadow-blue-600/30 hover:scale-105 active:scale-95">
-                <span>Lihat Semua Karya</span>
+            <a href="{{ route('portfolio') }}"
+               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-zinc-200 hover:border-zinc-300 text-sm font-semibold text-zinc-900 transition-colors shrink-0 w-fit">
+                <span>Semua Portofolio</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
         </div>
-    </section>
 
-    <!-- --- PRICING SECTION --- -->
-    <section id="harga" class="gsap-pricing-section py-32 bg-slate-50 relative z-10">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="gsap-pricing-header text-center mb-20">
-                <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">Harga yang Masuk Akal</h2>
-                <p class="text-slate-500 text-lg max-w-2xl mx-auto">Tenang, kantong mahasiswa bersahabat. Pilih paket yang paling cocok buat kebutuhan akademikmu.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-                @forelse($prices as $price)
+        @if($portfolios->isNotEmpty())
+            <div data-stagger-group class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach($portfolios as $portfolio)
                     @php
-                        $isPopular = $price->is_popular;
+                        $projectPayload = [
+                            'title' => $portfolio->title,
+                            'category' => $portfolio->category ?: 'Aplikasi Web',
+                            'description' => $portfolio->description,
+                            'image_url' => $portfolio->image_url,
+                            'link' => $portfolio->resolved_link,
+                            'date' => $portfolio->created_at ? $portfolio->created_at->format('M Y') : '',
+                        ];
                     @endphp
-                    <div class="gsap-pricing-card bg-white rounded-[2.5rem] p-10 {{ $isPopular ? 'relative shadow-xl border-2 border-blue-500 transform md:-translate-y-4' : 'shadow-sm border border-slate-200/60' }} flex flex-col text-left hover:shadow-xl transition-all duration-500">
-                        @if($isPopular)
-                            <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-blue-600 text-white px-5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl">
-                                Paling Laris
+                    <article data-stagger-item
+                             data-tilt
+                             data-tilt-max="4.5"
+                             data-cursor="Detail"
+                             class="studio-card studio-card-hover overflow-hidden flex flex-col group">
+                        <div class="relative aspect-[16/10] bg-zinc-100 border-b border-zinc-200/80 overflow-hidden">
+                            @if($portfolio->image_url)
+                                <img src="{{ $portfolio->image_url }}"
+                                     alt="{{ $portfolio->title }}"
+                                     loading="lazy"
+                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
+                            @else
+                                @include('component.project-preview', [
+                                    'title' => $portfolio->title,
+                                    'category' => $portfolio->category ?: 'Aplikasi Web',
+                                    'slug' => $portfolio->slug ?: $portfolio->title,
+                                ])
+                            @endif
+
+                        </div>
+
+                        <div class="p-6 flex-1 flex flex-col">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2.5 py-1 rounded-md bg-primary-50 text-primary font-mono text-[11px] font-medium">
+                                        {{ $portfolio->category ?: 'Aplikasi Web' }}
+                                    </span>
+                                    @if($portfolio->is_featured)
+                                        <span class="px-2 py-1 rounded-md bg-zinc-950 text-white font-mono text-[10px] font-medium uppercase tracking-wider">
+                                            Featured
+                                        </span>
+                                    @endif
+                                </div>
+                                @if($portfolio->created_at)
+                                    <span class="font-mono text-[11px] text-zinc-400">{{ $portfolio->created_at->format('M Y') }}</span>
+                                @endif
                             </div>
+
+                            <h3 class="font-display text-lg font-bold text-zinc-950 tracking-tight mb-2 group-hover:text-primary transition-colors">
+                                {{ $portfolio->title }}
+                            </h3>
+                            <p class="text-sm text-zinc-600 line-clamp-2 mb-5 flex-1">
+                                {{ $portfolio->description }}
+                            </p>
+
+                            <div class="pt-4 border-t border-zinc-100 flex items-center justify-between gap-3">
+                                <button type="button"
+                                        @click='activeProject = @json($projectPayload)'
+                                        class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 hover:text-primary transition-colors cursor-pointer">
+                                    <span>Detail Proyek</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </button>
+
+                                @if($portfolio->resolved_link)
+                                    <a href="{{ $portfolio->resolved_link }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+                                        <span>Live Site</span>
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                @else
+                                    <a href="{{ route('pesan', ['package' => 'Proyek Serupa: ' . $portfolio->title]) }}"
+                                       class="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-colors">
+                                        <span>Buat Serupa</span>
+                                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @else
+            <div class="studio-card p-12 text-center">
+                <p class="text-sm font-semibold text-zinc-900 mb-2">Portofolio Sedang Diperbarui</p>
+                <p class="text-sm text-zinc-500 mb-6">Lihat katalog template kami atau hubungi langsung untuk melihat studi kasus terbaru.</p>
+                <a href="{{ route('templates') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 text-white text-sm font-semibold hover:bg-primary transition-colors">
+                    <span>Lihat Katalog Template</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        @endif
+    </div>
+
+    <!-- Portfolio Detail Modal -->
+    <div x-show="activeProject"
+         x-cloak
+         @keydown.escape.window="activeProject = null"
+         @click.self="activeProject = null"
+         class="fixed inset-0 z-[105] bg-zinc-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div x-show="activeProject"
+             x-transition
+             class="bg-white border border-zinc-200 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary" x-text="activeProject?.category"></p>
+                    <h3 class="font-display text-lg font-bold text-zinc-950 truncate" x-text="activeProject?.title"></h3>
+                </div>
+                <button type="button" @click="activeProject = null" aria-label="Tutup detail proyek" class="w-8 h-8 rounded-lg border border-zinc-200 flex items-center justify-center text-zinc-500 hover:text-zinc-950 cursor-pointer shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <template x-if="activeProject?.image_url">
+                    <div class="aspect-video rounded-xl overflow-hidden border border-zinc-200 bg-zinc-100">
+                        <img :src="activeProject.image_url" :alt="activeProject.title" class="w-full h-full object-cover">
+                    </div>
+                </template>
+                <p class="text-sm text-zinc-600 leading-relaxed" x-text="activeProject?.description"></p>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-zinc-100">
+                    <span class="font-mono text-xs text-zinc-400" x-text="activeProject?.date"></span>
+                    <div class="flex items-center gap-3">
+                        <template x-if="activeProject?.link">
+                            <a :href="activeProject.link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-950 hover:bg-primary text-white text-xs font-semibold transition-colors">
+                                <span>Buka Live Website</span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            </a>
+                        </template>
+                        <a :href="'{{ route('pesan') }}?package=' + encodeURIComponent('Proyek Serupa: ' + (activeProject?.title || ''))"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-zinc-200 hover:bg-zinc-50 text-zinc-900 text-xs font-semibold transition-colors">
+                            <span>Pesan Proyek Serupa</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. PRICING SECTION -->
+<section id="harga" class="py-20 sm:py-28 bg-white border-b border-zinc-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14" data-reveal>
+            <div class="max-w-2xl space-y-3">
+                <p class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">04 / Investasi Transparan</p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950">
+                    Paket harga jelas sesuai skala kebutuhan Anda.
+                </h2>
+                <p class="text-sm sm:text-base text-zinc-600">
+                    Mulai dari landing page ringkas, sistem bisnis terintegrasi, hingga pendampingan tugas koding.
+                </p>
+            </div>
+            <a href="{{ route('harga') }}"
+               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-zinc-200 hover:border-zinc-300 text-sm font-semibold text-zinc-900 transition-colors shrink-0 w-fit">
+                <span>Semua Kategori Harga</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+        </div>
+
+        <div data-stagger-group class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            @forelse($prices as $price)
+                @php
+                    $isPopular = (bool) $price->is_popular;
+                @endphp
+                <div data-stagger-item
+                     data-tilt
+                     data-tilt-max="4"
+                     data-cursor="Pilih"
+                     class="rounded-2xl p-7 sm:p-8 flex flex-col justify-between transition-all {{ $isPopular ? 'tilt-dark studio-animated-border bg-zinc-950 text-white border border-zinc-800 shadow-[0_20px_50px_-20px_rgba(9,9,11,0.35)]' : 'bg-white text-zinc-900 border border-zinc-200 hover:border-zinc-300' }}">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-5">
+                            <span class="font-mono text-xs font-semibold uppercase tracking-widest {{ $isPopular ? 'text-primary-light' : 'text-zinc-500' }}">
+                                {{ $price->display_name }}
+                            </span>
+                            @if($isPopular)
+                                <span class="px-2.5 py-1 rounded-full bg-primary text-white font-mono text-[10px] font-semibold uppercase tracking-wider">
+                                    {{ $price->badge ?: 'Populer' }}
+                                </span>
+                            @elseif($price->badge)
+                                <span class="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 font-mono text-[10px] font-semibold uppercase tracking-wider">
+                                    {{ $price->badge }}
+                                </span>
+                            @endif
+                        </div>
+
+                        @if($price->subtitle)
+                            <p class="text-sm {{ $isPopular ? 'text-zinc-400' : 'text-zinc-600' }} mb-4">{{ $price->subtitle }}</p>
                         @endif
-                        <span class="text-xs font-black {{ $isPopular ? 'text-blue-600' : 'text-slate-400' }} uppercase tracking-[0.2em]">{{ $price->service_name }}</span>
-                        <div class="mt-4 mb-2 text-slate-400 text-sm">Mulai dari</div>
-                        <div class="text-4xl font-black text-slate-900 mb-8">Rp {{ number_format($price->price, 0, ',', '.') }}</div>
-                        
-                        <ul class="space-y-4 mb-8 flex-1">
+
+                        <div class="mb-7 pb-7 border-b {{ $isPopular ? 'border-zinc-800' : 'border-zinc-100' }}">
+                            <p class="font-mono text-[11px] uppercase tracking-wider {{ $isPopular ? 'text-zinc-400' : 'text-zinc-500' }} mb-1">Mulai dari</p>
+                            <div class="font-display text-3xl sm:text-4xl font-bold tracking-tight tabular-nums">
+                                Rp {{ number_format((float) $price->price, 0, ',', '.') }}
+                            </div>
+                        </div>
+
+                        <ul class="space-y-3 mb-8">
                             @if(is_array($price->features))
                                 @foreach($price->features as $feature)
-                                    @if(trim($feature))
-                                        <li class="flex items-start gap-3 {{ $isPopular ? 'text-slate-700 font-medium' : 'text-slate-500' }} text-sm leading-relaxed">
-                                            <i data-lucide="check" class="w-[18px] h-[18px] text-blue-600 shrink-0 mt-0.5"></i> 
+                                    @if(trim((string) $feature) !== '')
+                                        <li class="flex items-start gap-2.5 text-sm {{ $isPopular ? 'text-zinc-300' : 'text-zinc-600' }}">
+                                            <i data-lucide="check" class="w-4 h-4 {{ $isPopular ? 'text-primary-light' : 'text-primary' }} shrink-0 mt-0.5"></i>
                                             <span>{{ trim($feature) }}</span>
                                         </li>
                                     @endif
                                 @endforeach
                             @endif
                         </ul>
+                    </div>
 
-                        <a href="{{ $price->is_joki ? route('joki', ['service' => $price->joki_service_slug ?: \Illuminate\Support\Str::slug($price->service_name)]) : $price->button_link }}" 
-                           class="w-full py-4 rounded-2xl text-center font-bold text-sm tracking-wide {{ $isPopular ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/30' : 'bg-slate-50 border border-slate-200/60 text-slate-600 hover:border-slate-800 hover:text-slate-900' }} hover:scale-[1.03] transition-all duration-300">
-                            {{ $price->is_popular ? 'Mulai Konsultasi' : 'Pilih Paket Ini' }}
-                        </a>
-                    </div>
-                @empty
-                    <!-- React Fallback Packages -->
-                    <div class="gsap-pricing-card bg-white rounded-[2.5rem] p-10 shadow-sm border border-slate-200/60 flex flex-col text-left">
-                        <span class="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">Tugas Kuliah</span>
-                        <div class="mt-4 mb-2 text-slate-400 text-sm">Mulai dari</div>
-                        <div class="text-4xl font-black text-slate-900 mb-8">Rp 150.000</div>
-                        <ul class="space-y-4 mb-8 flex-1 text-sm text-slate-500">
-                            <li class="flex items-start gap-3"><i data-lucide="check" class="w-[18px] h-[18px] text-blue-600 shrink-0 mt-0.5"></i> Bahasa Bebas (C++, Java, Python)</li>
-                            <li class="flex items-start gap-3"><i data-lucide="check" class="w-[18px] h-[18px] text-blue-600 shrink-0 mt-0.5"></i> Flowchart & Laporan Lengkap</li>
-                            <li class="flex items-start gap-3"><i data-lucide="check" class="w-[18px] h-[18px] text-blue-600 shrink-0 mt-0.5"></i> Garansi Bebas Revisi</li>
-                        </ul>
-                        <a href="#" class="w-full py-4 rounded-2xl text-center font-bold text-sm tracking-wide bg-slate-50 border border-slate-200/60 text-slate-600 transition-all">Pilih Paket</a>
-                    </div>
-                @endforelse
+                    <a href="{{ $price->resolved_link }}"
+                       data-magnetic
+                       data-cursor="Pilih"
+                       class="inline-flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-xl text-sm font-semibold transition-colors {{ $isPopular ? 'bg-primary hover:bg-primary-dark text-white' : 'bg-zinc-950 hover:bg-primary text-white' }}">
+                        <span>{{ $price->button_text ?: ($isPopular ? 'Mulai Konsultasi' : 'Pilih Paket Ini') }}</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            @empty
+                <div class="col-span-full studio-card p-10 text-center">
+                    <p class="text-sm font-semibold text-zinc-900 mb-2">Paket Layanan Tersedia via Konsultasi</p>
+                    <p class="text-sm text-zinc-500 mb-5">Jelajahi kategori layanan atau kirim kebutuhan kustom Anda untuk mendapatkan estimasi harga transparan.</p>
+                    <a href="{{ route('harga') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 text-white text-sm font-semibold hover:bg-primary transition-colors">
+                        <span>Jelajahi Kategori Layanan</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            @endforelse
+        </div>
+    </div>
+</section>
+
+<!-- 7. VERIFIED TESTIMONIALS (REAL GOOGLE REVIEWS WIDGET — NO FAKE REVIEWS) -->
+<section id="testimoni" class="py-20 sm:py-28 bg-[#FAFAFA] border-b border-zinc-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12" data-reveal>
+            <div class="max-w-2xl space-y-3">
+                <p class="font-mono text-xs font-semibold uppercase tracking-widest text-primary">05 / Ulasan Terverifikasi</p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950">
+                    Ulasan asli dari klien di Google.
+                </h2>
+                <p class="text-sm sm:text-base text-zinc-600">
+                    Kami menampilkan ulasan yang tersinkronisasi langsung dari Google Reviews tanpa fabrikasi testimoni.
+                </p>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-semibold text-zinc-700 shrink-0 w-fit">
+                <i class="fa-brands fa-google text-primary"></i>
+                <span>Verified Google Reviews Feed</span>
             </div>
         </div>
-    </section>
 
-    <!-- --- TESTIMONIALS SECTION --- -->
-    <section id="testimoni" class="gsap-testi-section py-32 bg-white relative z-10">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="gsap-testi-header text-center mb-20">
-                <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">Apa Kata Mereka?</h2>
-                <p class="text-slate-500 text-lg">Kepercayaan kamu adalah segalanya bagi kami.</p>
-            </div>
+        <div class="studio-card p-4 sm:p-6 overflow-hidden" data-reveal>
+            @if(!empty($googleReviewsIframe))
+                <div class="relative w-full overflow-hidden rounded-xl bg-white">
+                    <iframe
+                        src="{{ $googleReviewsIframe }}"
+                        title="Ulasan Pelanggan Google Andrew.DevLog"
+                        loading="lazy"
+                        class="w-full min-h-[340px] sm:min-h-[380px] border-0 bg-white"
+                    ></iframe>
+                </div>
+            @else
+                <div class="p-8 text-center text-sm text-zinc-500">
+                    Widget ulasan Google belum dikonfigurasi pada pengaturan admin.
+                </div>
+            @endif
+        </div>
+    </div>
+</section>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-                @foreach($testimonials as $testi)
-                    @php
-                        // Alternate speeds and lags for card parallax
-                        $speeds = ['0.95', '1.05', '1.0'];
-                        $lags = ['0.1', '0.25', '0.15'];
-                        $speed = $speeds[$loop->index % 3];
-                        $lag = $lags[$loop->index % 3];
-                    @endphp
-                    <div class="gsap-testi-card bg-slate-50 p-10 rounded-[2.5rem] border border-slate-200/40 text-left hover:shadow-xl hover:bg-white transition-all duration-500 group" 
-                         data-speed="{{ $speed }}" 
-                         data-lag="{{ $lag }}">
-                        <div class="flex gap-1 mb-6 text-yellow-400">
-                            @for($i = 0; $i < 5; $i++)
-                                <i data-lucide="star" class="w-[16px] h-[16px] fill-current"></i>
-                            @endfor
-                        </div>
-                        <p class="text-slate-600 mb-8 text-sm leading-relaxed font-medium">"{{ $testi->content }}"</p>
-                        <div class="flex items-center gap-4">
-                            @if($testi->avatar_url)
-                                <img src="{{ $testi->avatar_url }}" alt="{{ $testi->name }}" class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-md">
-                            @else
-                                <div class="w-12 h-12 bg-blue-600/10 text-blue-600 rounded-full flex items-center justify-center font-bold text-sm">
-                                    {{ substr($testi->name, 0, 1) }}
-                                </div>
-                            @endif
-                            <div>
-                                <h4 class="font-extrabold text-slate-800 text-sm leading-none mb-1">{{ $testi->name }}</h4>
-                                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{{ $testi->position }}</span>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
+<!-- 8. FINAL CTA SECTION (PARTICLE NETWORK CANVAS) -->
+<section class="py-20 sm:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-zinc-950 text-white border border-zinc-800 p-8 sm:p-12 lg:p-16 relative overflow-hidden">
+            <canvas data-canvas-particles data-particle-count="48" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.22),transparent_55%)] pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                <div class="max-w-2xl space-y-4">
+                    <p class="font-mono text-xs uppercase tracking-widest text-primary-light">Siap Eksekusi?</p>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+                        Mari wujudkan website atau sistem digital Anda dengan standar terbaik.
+                    </h2>
+                    <p class="text-sm sm:text-base text-zinc-400">
+                        Kirim brief singkat untuk penawaran terstruktur, atau diskusikan langsung melalui WhatsApp bersama developer kami.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3.5 shrink-0">
+                    <a href="{{ route('pesan') }}"
+                       data-magnetic
+                       data-cursor="Brief"
+                       class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors">
+                        <span>Kirim Brief Proyek</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="{{ whatsapp_url('Halo Andrew.DevLog, saya siap berdiskusi mengenai proyek saya.') }}"
+                       data-magnetic
+                       data-cursor="Chat"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                        <span>Chat WhatsApp</span>
+                    </a>
+                </div>
             </div>
         </div>
-    </section>
-
-</div>
-@endsection
-
-@section('scripts')
-<script>
-    window.addEventListener("load", () => {
-        // ── Initialize Icons ────────────────────────────────────────────────
-        if (window.lucide) window.lucide.createIcons();
-
-        // ── Plugin Registration (safety guard in case app.js hasn't run) ────
-        gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText, Flip);
-
-        // ════════════════════════════════════════════════════════════════════
-        //  1. SCROLL SMOOTHER  – buttery 60fps smooth scrolling
-        // ════════════════════════════════════════════════════════════════════
-        let smoother = null;
-        const isDesktop = window.matchMedia("(min-width: 768px)").matches;
-
-        if (isDesktop && document.querySelector("#smooth-wrapper")) {
-            smoother = ScrollSmoother.create({
-                wrapper: "#smooth-wrapper",
-                content: "#smooth-content",
-                smooth: 1.5,            // lerp factor – higher = dreamier lag
-                smoothTouch: 0.1,       // minimal lag on touch devices
-                effects: true,          // enable data-speed / data-lag attributes
-                normalizeScroll: true,  // prevent browser quirks
-            });
-            window.smoother = smoother;
-        }
-
-        // ════════════════════════════════════════════════════════════════════
-        //  GSAP Context – all animations contained for clean teardown
-        // ════════════════════════════════════════════════════════════════════
-        const ctx = gsap.context(() => {
-
-            // ── Custom Premium Cursor ─────────────────────────────────────
-            const cursor    = document.getElementById('custom-cursor');
-            const cursorDot = document.getElementById('custom-cursor-dot');
-
-            if (cursor && cursorDot) {
-                const xCursor = gsap.quickTo(cursor,    "x", { duration: 0.12, ease: "power3" });
-                const yCursor = gsap.quickTo(cursor,    "y", { duration: 0.12, ease: "power3" });
-                const xDot    = gsap.quickTo(cursorDot, "x", { duration: 0.04, ease: "power3" });
-                const yDot    = gsap.quickTo(cursorDot, "y", { duration: 0.04, ease: "power3" });
-
-                document.addEventListener('mousemove', e => {
-                    xCursor(e.clientX); yCursor(e.clientY);
-                    xDot(e.clientX);    yDot(e.clientY);
-                });
-
-                document.querySelectorAll('a, button, [role="button"], .cursor-pointer').forEach(el => {
-                    el.addEventListener('mouseenter', () => gsap.to(cursor, { scale: 1.6, backgroundColor: 'rgba(37,99,235,0.08)', duration: 0.2 }));
-                    el.addEventListener('mouseleave', () => gsap.to(cursor, { scale: 1, backgroundColor: 'transparent', duration: 0.2 }));
-                });
-            }
-
-            // ════════════════════════════════════════════════════════════════
-            //  2. SPLIT TEXT – cinematic text reveal for all headings
-            // ════════════════════════════════════════════════════════════════
-
-            // Helper: split + animate on scroll
-            function splitReveal(selector, { type = "chars,words", stagger = 0.02, y = 40, duration = 0.9, delay = 0, triggerSelector = null, start = "top 85%" } = {}) {
-                const els = gsap.utils.toArray(selector);
-                els.forEach(el => {
-                    if (!el) return;
-                    const split = new SplitText(el, { type, linesClass: "split-line", charsClass: "split-char", wordsClass: "split-word" });
-                    const targets = type.includes("chars") ? split.chars : type.includes("words") ? split.words : split.lines;
-                    
-                    // Clip overflow so chars don't bleed out during animation
-                    if (type.includes("lines")) {
-                        split.lines.forEach(l => l.style.overflow = "hidden");
-                    }
-
-                    gsap.from(targets, {
-                        scrollTrigger: {
-                            trigger: triggerSelector || el,
-                            start,
-                            toggleActions: "play none none none",
-                        },
-                        y,
-                        opacity: 0,
-                        rotateX: y > 0 ? 15 : 0,
-                        duration,
-                        delay,
-                        stagger: { each: stagger, ease: "power2.inOut" },
-                        ease: "power4.out",
-                        onComplete: () => split.revert(),   // revert after animation to keep HTML clean
-                    });
-                });
-            }
-
-            // ── Hero Section – entrance before scroll ─────────────────────
-            const heroTitle = document.querySelector(".gsap-title");
-            if (heroTitle) {
-                const splitTitle = new SplitText(heroTitle, { type: "lines,words", linesClass: "overflow-hidden" });
-                const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-
-                tl.from(".gsap-badge",     { y: 24, opacity: 0, duration: 0.7 })
-                  .from(splitTitle.words,   { y: "110%", opacity: 0, duration: 1.0, stagger: 0.06 }, "-=0.3")
-                  .from(".gsap-subtitle",   { y: 20, opacity: 0, duration: 0.7 }, "-=0.6")
-                  .from(".gsap-visual",     { scale: 0.88, opacity: 0, duration: 1.1, ease: "elastic.out(1,0.75)" }, "-=0.6");
-
-                // Revert split after entrance animation
-                tl.call(() => splitTitle.revert(), null, "+=0.05");
-            }
-
-            // ── Section heading char reveals ──────────────────────────────
-            splitReveal(".gsap-feature-section h2",   { type: "chars", stagger: 0.025, y: 50, start: "top 80%" });
-            splitReveal(".gsap-step-section h2",       { type: "words", stagger: 0.08,  y: 40, start: "top 80%" });
-            splitReveal(".gsap-portfolio-section h2",  { type: "chars", stagger: 0.022, y: 50, start: "top 85%" });
-            splitReveal(".gsap-pricing-section h2",    { type: "chars", stagger: 0.025, y: 50, start: "top 85%" });
-            splitReveal(".gsap-testi-section h2",      { type: "chars", stagger: 0.022, y: 50, start: "top 85%" });
-
-            // Sub-text word reveals for all section descriptors
-            splitReveal(".gsap-feature-header p, .gsap-portfolio-header p, .gsap-pricing-header p, .gsap-testi-header p",
-                { type: "words", stagger: 0.05, y: 20, duration: 0.7, start: "top 88%" });
-
-            // ════════════════════════════════════════════════════════════════
-            //  3. SCROLL TRIGGER – parallax, reveals, pins, scrub
-            // ════════════════════════════════════════════════════════════════
-
-            // ── Hero Mouse Parallax layers ────────────────────────────────
-            const layerDefs = [
-                { sel: ".layer-1", xFactor: 15, yFactor: 15 },
-                { sel: ".layer-2", xFactor: 30, yFactor: 30 },
-                { sel: ".layer-3", xFactor: 45, yFactor: 45 },
-                { sel: ".layer-4", xFactor: -20, yFactor: -20 },
-            ];
-            const quickTos = layerDefs.map(({ sel, xFactor, yFactor }) => {
-                const el = document.querySelector(sel);
-                if (!el) return null;
-                return {
-                    x: gsap.quickTo(el, "x", { duration: 0.8, ease: "power3" }),
-                    y: gsap.quickTo(el, "y", { duration: 0.8, ease: "power3" }),
-                    xFactor,
-                    yFactor,
-                };
-            }).filter(Boolean);
-
-            document.addEventListener('mousemove', e => {
-                const nx = (e.clientX / window.innerWidth  - 0.5) * 2;
-                const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-                quickTos.forEach(({ x, y, xFactor, yFactor }) => {
-                    x(nx * xFactor);
-                    y(ny * yFactor);
-                });
-            });
-
-            // ── "BENEFITS" background parallax text (ScrollSmoother data-speed) ──
-            // ScrollSmoother handles this via the attribute; add a subtle fade too
-            const bgText = document.querySelector(".gsap-why-bg-text");
-            if (bgText) {
-                bgText.setAttribute("data-speed", "0.55");   // slower = nice parallax
-                gsap.fromTo(bgText,
-                    { opacity: 0, scale: 1.1 },
-                    {
-                        scrollTrigger: { trigger: ".gsap-feature-section", start: "top center", end: "bottom center", scrub: 1.5 },
-                        opacity: 0.35, scale: 1,
-                    }
-                );
-            }
-
-            // ── Why col parallax offset (right column scrolls slightly faster) ─
-            const whyColRight = document.querySelector(".gsap-why-col-right");
-            if (whyColRight && isDesktop) {
-                gsap.fromTo(whyColRight,
-                    { y: 60 },
-                    {
-                        scrollTrigger: { trigger: ".gsap-feature-section", start: "top bottom", end: "bottom top", scrub: 1.2 },
-                        y: -60,
-                        ease: "none",
-                    }
-                );
-            }
-
-            // ── Feature cards staggered reveal ───────────────────────────
-            if (document.querySelector(".gsap-feature-card")) {
-                gsap.from(".gsap-feature-card", {
-                    scrollTrigger: { trigger: ".gsap-feature-section", start: "top 75%" },
-                    y: 50, opacity: 0, duration: 0.9, stagger: 0.12, ease: "power3.out"
-                });
-            }
-
-            // ── Step Section – Pinned Horizontal Scroll (Desktop) ─────────
-            if (isDesktop) {
-                const track   = document.querySelector(".gsap-step-horizontal-track");
-                const wrapper = document.querySelector(".gsap-step-horizontal-wrapper");
-
-                if (track && wrapper) {
-                    const tlSteps = gsap.timeline({
-                        scrollTrigger: {
-                            trigger: ".gsap-step-section",
-                            pin: true,
-                            start: "center center",
-                            end: () => `+=${track.scrollWidth - wrapper.offsetWidth + 200}`,
-                            scrub: 1.2,
-                            anticipatePin: 1,
-                            invalidateOnRefresh: true,
-                            onUpdate(self) {
-                                const step = self.progress > 0.66 ? 3 : self.progress > 0.33 ? 2 : 1;
-                                const txt  = document.querySelector(".gsap-step-progress-text");
-                                if (txt && txt.innerText !== `Step ${step} of 3`) txt.innerText = `Step ${step} of 3`;
-                            }
-                        }
-                    });
-
-                    tlSteps.to(track, { x: () => -(track.scrollWidth - wrapper.offsetWidth + 120), ease: "none" }, 0);
-                    tlSteps.to(".gsap-step-progress-bar", { width: "100%", ease: "none" }, 0);
-
-                    // Staggered card entrance
-                    gsap.from(".gsap-step-card-horizontal", {
-                        scrollTrigger: { trigger: ".gsap-step-section", start: "top 65%" },
-                        opacity: 0, y: 60, scale: 0.93, duration: 0.9, stagger: 0.12, ease: "power3.out"
-                    });
-                }
-            } else {
-                // Mobile stacked reveal
-                gsap.from(".gsap-step-card-mobile", {
-                    scrollTrigger: { trigger: ".gsap-step-mobile-container", start: "top 80%" },
-                    y: 60, opacity: 0, duration: 0.8, stagger: 0.15, ease: "power3.out"
-                });
-            }
-
-            // ── Portfolio Marquee – velocity-linked acceleration ───────────
-            const marqueeTrack = document.querySelector(".portfolio-marquee-track");
-            if (marqueeTrack) {
-                // Duplicate items for seamless loop
-                Array.from(marqueeTrack.children).forEach(child => marqueeTrack.appendChild(child.cloneNode(true)));
-                gsap.set(marqueeTrack, { animation: "none" });
-
-                const marqueeLoop = gsap.to(marqueeTrack, { xPercent: -50, ease: "none", duration: 35, repeat: -1 });
-
-                ScrollTrigger.create({
-                    trigger: ".gsap-portfolio-section",
-                    start: "top bottom",
-                    end: "bottom top",
-                    onUpdate(self) {
-                        const vel = gsap.utils.clamp(-5, 5, self.getVelocity() * 0.005);
-                        gsap.to(marqueeLoop, { timeScale: 1 + Math.abs(vel), duration: 0.4, ease: "power2.out", overwrite: "auto" });
-                    }
-                });
-            }
-
-            // ── Portfolio header reveal ───────────────────────────────────
-            if (document.querySelector(".gsap-portfolio-header")) {
-                gsap.from(".gsap-portfolio-header > *", {
-                    scrollTrigger: { trigger: ".gsap-portfolio-header", start: "top 85%" },
-                    y: 30, opacity: 0, duration: 0.8, stagger: 0.15, ease: "power3.out"
-                });
-            }
-
-            // ── Testimonial cards scale reveal ────────────────────────────
-            if (document.querySelector(".gsap-testi-card")) {
-                gsap.fromTo(".gsap-testi-card",
-                    { scale: 0.88, opacity: 0, y: 30 },
-                    {
-                        scrollTrigger: { trigger: ".gsap-testi-section", start: "top 85%" },
-                        scale: 1, opacity: 1, y: 0, duration: 0.85, stagger: 0.12, ease: "power3.out"
-                    }
-                );
-            }
-
-            // ════════════════════════════════════════════════════════════════
-            //  4. FLIP – animated layout transitions
-            // ════════════════════════════════════════════════════════════════
-
-            // ── Pricing cards: Flip-animated highlight switch ─────────────
-            // Capture state before/after toggling 'active' on a pricing card,
-            // then FLIP-animate the layout change so borders/shadows morph smoothly.
-            const pricingCards = document.querySelectorAll(".gsap-pricing-card");
-            if (pricingCards.length > 0) {
-
-                // Entrance animation
-                gsap.fromTo(".gsap-pricing-card",
-                    { y: 70, opacity: 0 },
-                    {
-                        scrollTrigger: { trigger: ".gsap-pricing-section", start: "top 85%" },
-                        y: 0, opacity: 1, duration: 0.85, stagger: 0.15, ease: "power3.out",
-                        onComplete() {
-                            // Floating pulse on the popular card
-                            const popular = document.querySelector(".gsap-pricing-card.border-blue-500");
-                            if (popular) {
-                                gsap.to(popular, { y: -10, duration: 2.2, ease: "sine.inOut", repeat: -1, yoyo: true });
-                            }
-                        }
-                    }
-                );
-
-                // 3D tilt hover
-                pricingCards.forEach(card => {
-                    card.addEventListener("mousemove", e => {
-                        const r   = card.getBoundingClientRect();
-                        const x   = e.clientX - r.left - r.width  / 2;
-                        const y   = e.clientY - r.top  - r.height / 2;
-                        gsap.to(card, { rotateY: x * 0.04, rotateX: -y * 0.04, scale: 1.02, transformPerspective: 1200, duration: 0.4, ease: "power2.out", overwrite: "auto" });
-                    });
-                    card.addEventListener("mouseleave", () => {
-                        gsap.to(card, { rotateY: 0, rotateX: 0, scale: 1, duration: 0.4, ease: "power2.out", overwrite: "auto" });
-                    });
-
-                    // FLIP: Animate state change when user clicks a pricing card to "select" it
-                    card.addEventListener("click", () => {
-                        if (card.classList.contains("flip-selected")) return; // already selected
-                        
-                        // Capture state BEFORE DOM change
-                        const state = Flip.getState(pricingCards, { props: "boxShadow,transform,borderColor" });
-
-                        // DOM change: toggle selected class
-                        pricingCards.forEach(c => c.classList.remove("flip-selected"));
-                        card.classList.add("flip-selected");
-
-                        // FLIP animate from old → new layout
-                        Flip.from(state, {
-                            duration: 0.55,
-                            ease: "power2.inOut",
-                            absolute: true,
-                            onEnter: els => gsap.from(els, { opacity: 0, scale: 0.95, duration: 0.4 }),
-                        });
-                    });
-                });
-            }
-
-            // ── Feature section header subtexts ──────────────────────────
-            [".gsap-pricing-header", ".gsap-testi-header", ".gsap-portfolio-header"].forEach(sel => {
-                const el = document.querySelector(sel);
-                if (el) {
-                    gsap.from(el.children, {
-                        scrollTrigger: { trigger: el, start: "top 85%" },
-                        y: 30, opacity: 0, duration: 0.8, stagger: 0.15, ease: "power3.out"
-                    });
-                }
-            });
-
-            // ── Navbar entrance (Flip state-based) ───────────────────────
-            // Uses Flip to animate navbar items as they get highlighted on scroll-spy
-            const navLinks = document.querySelectorAll(".nav-link");
-            if (navLinks.length) {
-                const sections = ["portofolio", "harga", "testimoni"].map(id => document.getElementById(id)).filter(Boolean);
-
-                ScrollTrigger.create({
-                    trigger: document.body,
-                    start: "top top",
-                    end: "bottom top",
-                    onUpdate(self) {
-                        sections.forEach(section => {
-                            const rect = section.getBoundingClientRect();
-                            if (rect.top <= 120 && rect.bottom >= 120) {
-                                const targetLink = document.querySelector(`.nav-link[href="#${section.id}"]`);
-                                if (targetLink && !targetLink.dataset.gsapActive) {
-                                    // Capture → change → Flip
-                                    const pill = document.getElementById("nav-pill");
-                                    if (pill) {
-                                        const state = Flip.getState(pill);
-                                        navLinks.forEach(l => delete l.dataset.gsapActive);
-                                        targetLink.dataset.gsapActive = "1";
-                                        Flip.from(state, { duration: 0.4, ease: "power2.inOut" });
-                                    }
-                                }
-                            }
-                        });
-                    }
-                });
-            }
-
-            // Always refresh after all triggers are set
-            ScrollTrigger.refresh();
-
-        }); // end gsap.context
-
-        // Cleanup
-        window.addEventListener("unload", () => ctx.revert());
-    });
-</script>
+    </div>
+</section>
 @endsection

@@ -78,8 +78,8 @@
                     <!-- File Input Container -->
                     <div id="file-input-container" class="{{ $currentType == 'file' ? '' : 'hidden' }}">
                         <div class="w-full aspect-[4/3] bg-white/2 border-2 border-dashed border-white/5 rounded-[32px] flex flex-col items-center justify-center transition-all group-hover:bg-white/5 group-hover:border-primary/30 overflow-hidden relative cursor-pointer" onclick="document.getElementById('image').click()">
-                            <img id="preview-file" src="{{ !$isUrl ? asset('storage/' . $portfolio->image) : '' }}" class="absolute inset-0 w-full h-full object-cover {{ !$isUrl ? '' : 'hidden' }}">
-                            <div id="placeholder-file" class="text-center flex flex-col items-center gap-3 {{ !$isUrl ? 'hidden' : '' }}">
+                            <img id="preview-file" src="{{ !$isUrl && $portfolio->image_url ? $portfolio->image_url : '' }}" class="absolute inset-0 w-full h-full object-cover {{ !$isUrl && $portfolio->image_url ? '' : 'hidden' }}">
+                            <div id="placeholder-file" class="text-center flex flex-col items-center gap-3 {{ !$isUrl && $portfolio->image_url ? 'hidden' : '' }}">
                                 <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary text-xl">
                                     <i class="fas fa-cloud-upload-alt"></i>
                                 </div>

@@ -1,66 +1,53 @@
 @php
     $categories = \App\Models\ServiceCategory::whereNull('parent_id')
-                    ->with(['children' => function($q) {
-                        $q->orderBy('order')->orderBy('name');
-                    }])
-                    ->orderBy('order')
-                    ->orderBy('name')
-                    ->get();
+        ->with(['children' => function ($q) {
+            $q->orderBy('order')->orderBy('name');
+        }])
+        ->orderBy('order')
+        ->orderBy('name')
+        ->get();
     $currentCategory = $currentCategory ?? null;
 @endphp
 
-<div class="category-sidebar">
-    <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6 px-4">
-        Kategori Layanan
+<aside class="studio-card p-4 space-y-4">
+    <div class="px-2 pt-1">
+        <p class="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-400">Kategori Layanan</p>
     </div>
 
-    <div class="space-y-3">
-        @foreach($categories as $category)
+    <nav aria-label="Daftar Kategori Layanan" class="space-y-1">
+        @forelse($categories as $category)
             @php
                 $isActive = $currentCategory && ($currentCategory->id == $category->id || $currentCategory->parent_id == $category->id);
                 $hasChildren = $category->children->count() > 0;
             @endphp
 
-            <div class="group">
-                <!-- Parent Link -->
+            <div>
                 <a href="{{ route('harga.layanan', $category->slug) }}"
-                   class="flex items-center justify-between px-5 py-4 rounded-2xl transition-all duration-300 {{ $isActive ? 'bg-primary/5 text-primary border-r-4 border-primary' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
-                    <div class="flex items-center gap-4">
-                        <div class="w-8 h-8 rounded-lg flex items-center justify-center {{ $isActive ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-gray-100 text-gray-400 group-hover:bg-primary/10 group-hover:text-primary' }} transition-colors">
-                            <i class="{{ $category->icon ?? 'fas fa-th-large' }} text-sm"></i>
-                        </div>
-                        <span class="font-bold text-sm tracking-tight">{{ $category->name }}</span>
-                    </div>
+                   class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors {{ $isActive ? 'bg-primary-50 text-primary' : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950' }}">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ $isActive ? 'bg-primary text-white' : 'bg-zinc-100 text-zinc-500' }}">
+                            <i class="{{ $category->icon ?: 'fas fa-layer-group' }} text-xs"></i>
+                        </span>
+                        <span class="truncate">{{ $category->name }}</span>
+                    </span>
                     @if($hasChildren)
-                        <i class="fas fa-chevron-up text-[10px] transition-transform {{ $isActive ? '' : 'rotate-180' }}"></i>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 transition-transform {{ $isActive ? 'rotate-180 text-primary' : 'text-zinc-400' }}"></i>
                     @endif
                 </a>
 
-                <!-- Children List --> 
                 @if($hasChildren && $isActive)
-                    <div class="mt-2 ml-14 space-y-3 py-2">
+                    <div class="mt-1 ml-6 pl-3 border-l border-zinc-200 space-y-1">
                         @foreach($category->children as $child)
                             <a href="{{ route('harga.layanan', $child->slug) }}"
-                               class="flex items-center gap-3 text-xs font-semibold {{ $currentCategory && $currentCategory->id == $child->id ? 'text-gray-900' : 'text-gray-400 hover:text-gray-700' }} transition-colors group/child">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $currentCategory && $currentCategory->id == $child->id ? 'bg-primary' : 'bg-gray-200 group-hover/child:bg-gray-400' }} transition-colors"></span>
+                               class="block px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors {{ $currentCategory && $currentCategory->id == $child->id ? 'bg-zinc-100 text-zinc-950 font-semibold' : 'text-zinc-500 hover:text-zinc-900' }}">
                                 {{ $child->name }}
                             </a>
                         @endforeach
                     </div>
                 @endif
             </div>
-        @endforeach
-    </div>
-
-    <!-- Additional Static Items matching the UI if needed, or just more categories -->
-    @if($categories->isEmpty())
-        <p class="text-gray-400 text-xs italic px-4">Belum ada kategori.</p>
-    @endif
-</div>
-
-<style>
-    .category-sidebar .border-r-4 {
-        border-top-right-radius: 0;
-        border-bottom-right-radius: 0;
-    }
-</style>
+        @empty
+            <p class="text-xs text-zinc-400 px-2">Belum ada kategori.</p>
+        @endforelse
+    </nav>
+</aside>

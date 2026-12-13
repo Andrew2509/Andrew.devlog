@@ -22,13 +22,13 @@ class BlogController extends Controller
         $pageToken = $request->get('page');
         $posts = $this->blogger->getPosts(12, $pageToken); // We take 12 posts per page
         
-        // Handle API key or Blog ID not configured
+        // Handle API key or Blog ID not configured or API unreachable
         if (!$posts) {
             return view('page.blog', [
                 'posts' => [],
                 'nextPageToken' => null,
                 'prevPageToken' => null,
-                'error' => 'Gagal mengambil data dari Blogger. Pastikan API Key dan Blog ID sudah benar di konfigurasi .env'
+                'error' => 'Artikel blog belum tersedia atau sedang disinkronkan. Silakan kunjungi kembali beberapa saat lagi atau hubungi tim kami untuk informasi layanan.'
             ]);
         }
 

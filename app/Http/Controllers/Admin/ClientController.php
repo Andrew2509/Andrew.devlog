@@ -90,7 +90,7 @@ class ClientController extends Controller
 
     public function destroy(Client $client)
     {
-        if ($client->logo) {
+        if ($client->logo && !str_starts_with($client->logo, 'http')) {
             Storage::disk('public')->delete($client->logo);
         }
         $client->delete();

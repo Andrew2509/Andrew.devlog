@@ -31,8 +31,8 @@ class JokiController extends Controller
             'order' => 'required|integer',
         ]);
 
-        $data = $request->all();
-        $data['slug'] = Str::slug($request->title);
+        $data = $request->only(['title', 'desc', 'icon', 'price', 'order']);
+        $data['slug'] = $this->uniqueSlug($request->title);
 
         JokiService::create($data);
 
@@ -54,8 +54,8 @@ class JokiController extends Controller
             'order' => 'required|integer',
         ]);
 
-        $data = $request->all();
-        $data['slug'] = Str::slug($request->title);
+        $data = $request->only(['title', 'desc', 'icon', 'price', 'order']);
+        $data['slug'] = $this->uniqueSlug($request->title, $service->id);
 
         $service->update($data);
 
@@ -133,5 +133,22 @@ class JokiController extends Controller
     {
         $package->delete();
         return redirect()->route('admin.joki.packages.index', $service)->with('success', 'Paket Joki berhasil dihapus.');
+    }
+
+    private function uniqueSlug(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'joki-service';
+        $slug = $base;
+        $counter = 2;
+
+        while (
+            JokiService::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = $base . '-' . $counter++;
+        }
+
+        return $slug;
     }
 }

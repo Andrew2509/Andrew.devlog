@@ -1,221 +1,223 @@
 @extends('layouts.app')
 
-@section('title', 'Katalog Template Website - ' . setting('site_name', 'Andrew.Devlog'))
-
-@section('head')
-    <!-- Alpine.js for interactive Modal -->
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <style>
-        [x-cloak] { display: none !important; }
-        .preview-iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            background: white;
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .device-mobile { width: 375px; height: 667px; margin: 0 auto; border-radius: 32px; ring: 8px solid #1f2937; }
-        .device-tablet { width: 768px; height: 1024px; margin: 0 auto; border-radius: 24px; ring: 6px solid #1f2937; }
-        .device-desktop { width: 100%; height: 100%; border-radius: 0; }
-    </style>
-@endsection
+@section('title', 'Katalog Template Website — ' . setting('site_name', 'Andrew.DevLog'))
+@section('meta_description', 'Koleksi template website responsif dan modern untuk company profile, e-commerce, landing page, dan portofolio bisnis Anda.')
 
 @section('content')
-<div x-data="{
-    device: 'desktop'
-}">
+@php
+    $types = \App\Models\Template::getTypes();
+@endphp
 
-    <!-- Hero Section -->
-    <header class="pt-32 pb-24 bg-gradient-to-b from-primary-50 to-white overflow-hidden relative">
-        <div class="absolute top-20 right-[-10%] w-[40%] h-[40%] bg-primary-100/50 rounded-full blur-3xl -z-10 animate-pulse-soft"></div>
-        <div class="absolute bottom-[-10%] left-[-5%] w-[30%] h-[30%] bg-primary-100/30 rounded-full blur-3xl -z-10"></div>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-xs font-bold mb-6 tracking-wider uppercase backdrop-blur-sm border border-primary/20">
-                <i class="fas fa-sparkles"></i> Template Website Premium
+<div x-data="{ selectedType: 'all', search: '' }">
+    <!-- Header -->
+    <section class="bg-[#FAFAFA] border-b border-zinc-200/80 relative overflow-hidden">
+        <div class="absolute inset-0 bg-architectural-grid opacity-60 pointer-events-none"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-primary/8 blur-3xl animate-mesh-drift pointer-events-none"></div>
+        <canvas data-canvas-waves aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-65"></canvas>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
+            <div class="max-w-3xl space-y-4">
+                <span data-hero-enter class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 border border-primary-100 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    Template Siap Pakai
+                </span>
+                <h1 data-hero-enter class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950">
+                    Pilih desain website siap deploy untuk bisnis Anda.
+                </h1>
+                <p data-hero-enter class="text-base sm:text-lg text-zinc-600 leading-relaxed">
+                    Katalog desain responsif, cepat, dan terstruktur yang dapat langsung dikustomisasi sesuai identitas brand Anda.
+                </p>
             </div>
-            <h1 class="text-4xl md:text-6xl font-display font-black text-gray-900 mb-6 leading-tight">
-                Pilih <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary-600 italic">Desain Impian</span><br>Untuk Bisnis Anda
-            </h1>
-            <p class="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-                Koleksi template premium yang responsif, modern, dan dioptimalkan untuk performa tinggi. Siap pakai untuk meningkatkan konversi.
-            </p>
+
+            <!-- Filter Tabs & Search -->
+            <div class="mt-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button"
+                            @click="selectedType = 'all'"
+                            :class="selectedType === 'all' ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300 hover:text-zinc-950'"
+                            class="px-4 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer">
+                        Semua ({{ $templates->count() }})
+                    </button>
+                    @foreach($types as $typeKey => $typeLabel)
+                        <button type="button"
+                                @click="selectedType = @js($typeKey)"
+                                :class="selectedType === @js($typeKey) ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300 hover:text-zinc-950'"
+                                class="px-4 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer">
+                            {{ $typeLabel }}
+                        </button>
+                    @endforeach
+                </div>
+
+                <div class="relative w-full lg:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <label for="template-search" class="sr-only">Cari template</label>
+                    <input id="template-search"
+                           type="text"
+                           x-model="search"
+                           placeholder="Cari nama atau tag template..."
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all">
+                </div>
+            </div>
         </div>
-    </header>
+    </section>
 
     <!-- Templates Grid -->
-    <section class="py-24 bg-white relative">
+    <section class="py-16 sm:py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+            @if($templates->isNotEmpty())
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                    @foreach($templates as $template)
+                        @php
+                            $typeName = $types[$template->type] ?? $template->type;
+                            $tagsList = is_array($template->tags) ? $template->tags : [];
+                            $searchHaystack = strtolower($template->name . ' ' . $typeName . ' ' . implode(' ', $tagsList));
+                            $thumbnail = null;
+                            if ($template->thumbnail_url) {
+                                $thumbnail = $template->thumbnail_url;
+                            } elseif ($template->content_type === 'link' && $template->content) {
+                                $thumbnail = 'https://s.wordpress.com/mshots/v1/' . urlencode($template->content) . '?w=800';
+                            }
+                            $previewHref = $template->content_type === 'link' ? $template->content : route('template.preview', $template->id);
+                        @endphp
 
-                @forelse($templates as $template)
-                    @php
-                        $types = \App\Models\Template::getTypes();
-                        $typeName = $types[$template->type] ?? $template->type;
-                    @endphp
-                    <!-- Template Item -->
-                    <div class="group bg-white rounded-[2.5rem] overflow-hidden border border-gray-100 hover:shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] transition-all duration-700 hover:-translate-y-4">
-                        <div class="relative overflow-hidden aspect-[4/3]">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10"></div>
+                        <article x-data="{ imgFailed: false }"
+                                 data-tilt
+                                 data-tilt-max="4.5"
+                                 data-cursor="Pratinjau"
+                                 x-show="(selectedType === 'all' || selectedType === @js($template->type)) && (@js($searchHaystack).includes(search.toLowerCase().trim()))"
+                                 x-transition
+                                 class="studio-card studio-card-hover overflow-hidden flex flex-col group">
 
-                            {{-- Image handling - using WordPress MShots for automatic screenshots if it's a link --}}
-                            @php
-                                $thumbnail = '';
-                                if ($template->thumbnail_url) {
-                                    $thumbnail = $template->thumbnail_url;
-                                } elseif ($template->content_type === 'link') {
-                                    $thumbnail = 'https://s.wordpress.com/mshots/v1/' . urlencode($template->content) . '?w=800';
-                                } else {
-                                    $placeholders = [
-                                        'company_profile' => 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
-                                        'ecommerce' => 'https://images.unsplash.com/photo-1557821552-17105176677c?auto=format&fit=crop&w=800&q=80',
-                                        'landing_page' => 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
-                                        'personal_portfolio' => 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=800&q=80'
-                                    ];
-                                    $thumbnail = $placeholders[$template->type] ?? 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80';
-                                }
-                            @endphp
+                            <div class="relative aspect-[16/10] bg-zinc-100 border-b border-zinc-200/80 overflow-hidden">
+                                @if($thumbnail)
+                                    <img src="{{ $thumbnail }}"
+                                         alt="{{ $template->name }}"
+                                         loading="lazy"
+                                         x-show="!imgFailed"
+                                         x-on:error="imgFailed = true"
+                                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
+                                    <div x-show="imgFailed" x-cloak class="w-full h-full">
+                                        @include('component.project-preview', [
+                                            'title' => $template->name,
+                                            'category' => $typeName,
+                                            'slug' => $template->name,
+                                        ])
+                                    </div>
+                                @else
+                                    @include('component.project-preview', [
+                                        'title' => $template->name,
+                                        'category' => $typeName,
+                                        'slug' => $template->name,
+                                    ])
+                                @endif
 
-                            <img src="{{ $thumbnail }}" alt="{{ $template->name }}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110">
-
-                            <div class="absolute inset-x-0 bottom-0 p-6 translate-y-full group-hover:translate-y-0 transition-transform duration-500 z-20">
-                                <a
-                                    href="{{ $template->content_type === 'link' ? $template->content : route('template.preview', $template->id) }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="w-full bg-white text-gray-900 py-4 rounded-2xl font-bold flex items-center justify-center gap-2 shadow-xl hover:bg-primary hover:text-white transition-all transform active:scale-95 no-underline"
-                                >
-                                    <i class="fas fa-external-link-alt text-sm"></i> {{ $template->content_type === 'link' ? 'Pratinjau Langsung' : 'Detail Template' }}
-                                </a>
-                            </div>
-
-
-                            @if($loop->first)
-                            <div class="absolute top-6 left-6 z-20">
-                                <span class="bg-primary text-white text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest shadow-lg shadow-primary/20">Terbaru</span>
-                            </div>
-                            @endif
-                        </div>
-                        <div class="p-10">
-                            <div class="flex flex-wrap gap-2 mb-4">
-                                @if($template->tags && count($template->tags) > 0)
-                                    @foreach($template->tags as $tag)
-                                        <span class="bg-primary/10 text-primary text-[10px] font-black px-4 py-2 rounded-xl uppercase tracking-widest border border-primary/20 shadow-sm shadow-primary/5 transition-all hover:bg-primary/20 cursor-default">{{ $tag }}</span>
-                                    @endforeach
+                                @if($loop->first)
+                                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-primary text-white font-mono text-[10px] font-semibold uppercase tracking-wider">
+                                        Terbaru
+                                    </span>
                                 @endif
                             </div>
-                            <h3 class="text-2xl font-black text-gray-900 mb-3 tracking-tight">{{ $template->name }}</h3>
 
-
-
-                            <div class="flex items-center justify-between pt-6 border-t border-gray-50">
-                                <div class="flex items-center gap-3">
-                                    <div class="flex -space-x-2">
-                                        <div class="w-6 h-6 rounded-full border-2 border-white bg-blue-500 flex items-center justify-center text-[10px] text-white font-bold"><i class="fab fa-react"></i></div>
-                                        <div class="w-6 h-6 rounded-full border-2 border-white bg-sky-400 flex items-center justify-center text-[10px] text-white font-bold"><i class="fab fa-laravel"></i></div>
-                                        <div class="w-6 h-6 rounded-full border-2 border-white bg-indigo-500 flex items-center justify-center text-[10px] text-white font-bold"><i class="fab fa-js"></i></div>
-                                    </div>
-                                    <span class="text-[10px] text-gray-400 font-bold">Teknologi</span>
+                            <div class="p-6 flex-1 flex flex-col">
+                                <div class="flex flex-wrap items-center gap-2 mb-3">
+                                    <span class="px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-700 font-mono text-[11px] font-medium">
+                                        {{ $typeName }}
+                                    </span>
+                                    @foreach(array_slice($tagsList, 0, 3) as $tag)
+                                        <span class="px-2.5 py-1 rounded-md bg-primary-50 text-primary font-mono text-[11px] font-medium">
+                                            {{ $tag }}
+                                        </span>
+                                    @endforeach
                                 </div>
-                                <span class="text-xs text-gray-400 font-bold uppercase tracking-wider">Premium Design</span>
+
+                                <h2 class="font-display text-lg font-bold text-zinc-950 tracking-tight mb-4 group-hover:text-primary transition-colors">
+                                    {{ $template->name }}
+                                </h2>
+
+                                <div class="mt-auto pt-4 border-t border-zinc-100 flex items-center justify-between gap-3">
+                                    <a href="{{ $previewHref }}"
+                                       target="{{ $template->is_new_tab ? '_blank' : '_self' }}"
+                                       rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-950 hover:text-primary transition-colors">
+                                        <span>{{ $template->content_type === 'link' ? 'Pratinjau Langsung' : 'Buka Detail' }}</span>
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    </a>
+
+                                    <a href="{{ route('pesan', ['package' => 'Template: ' . $template->name]) }}"
+                                       class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                                        <span>Gunakan Template</span>
+                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                @empty
-                    <div class="col-span-1 md:col-span-2 lg:col-span-3 py-20 text-center">
-                        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-50 mb-6 text-gray-300 text-3xl">
-                            <i class="fas fa-folder-open"></i>
-                        </div>
-                        <h3 class="text-xl font-bold text-gray-900 mb-2">Katalog Sedang Diperbarui</h3>
-                        <p class="text-gray-500">Kami sedang menyiapkan koleksi template premium untuk Anda. Silakan cek kembali beberapa saat lagi.</p>
-                    </div>
-                @endforelse
-
-
-            </div>
-
-            <!-- More Coming Soon -->
-            <div class="mt-32 text-center">
-                <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gray-50 mb-10 text-gray-300 text-4xl animate-bounce-slow border border-gray-100">
-                    <i class="fas fa-plus"></i>
+                        </article>
+                    @endforeach
                 </div>
-                <h3 class="text-3xl font-black text-gray-900 mb-4 tracking-tight">Butuh Template <span class="text-primary">Kustom?</span></h3>
-                <p class="text-gray-500 max-w-xl mx-auto mb-10 leading-relaxed text-lg">Kami terus menambahkan koleksi baru setiap minggu. Hubungi kami jika Anda memiliki permintaan khusus untuk desain bisnis Anda.</p>
-                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('contact_phone', '+628...')) }}" class="inline-flex items-center gap-3 bg-gray-900 hover:bg-black text-white px-10 py-5 rounded-2xl font-black transition-all shadow-2xl hover:shadow-black/20 hover:-translate-y-1">
-                    Hubungi Kami Sekarang <i class="fas fa-arrow-right text-xs"></i>
-                </a>
-            </div>
+            @else
+                <div class="studio-card p-12 text-center max-w-xl mx-auto">
+                    <div class="w-12 h-12 rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center mx-auto mb-4 text-zinc-500">
+                        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="font-display text-xl font-bold text-zinc-950 mb-2">Katalog Template Sedang Disiapkan</h2>
+                    <p class="text-sm text-zinc-600 mb-6">Kami terus menambahkan desain baru secara berkala. Jika Anda membutuhkan desain khusus sesuai kebutuhan bisnis, kami siap merancangnya dari nol.</p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-3">
+                        <a href="{{ route('pesan') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-primary text-white text-sm font-semibold transition-colors">
+                            <span>Request Desain Kustom</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="{{ route('portfolio') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-900 text-sm font-semibold transition-colors">
+                            <span>Lihat Portofolio</span>
+                        </a>
+                    </div>
+                </div>
+            @endif
         </div>
     </section>
 
-    <!-- Trust & Quality Section -->
-    <section class="py-24 bg-gray-50/50 overflow-hidden relative">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div class="text-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm transition-all hover:shadow-md">
-                    <div class="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-primary text-2xl">
-                        <i class="fas fa-mobile-alt"></i>
-                    </div>
-                    <h4 class="font-black text-gray-900 mb-2 tracking-tight">Responsif Penuh</h4>
-                    <p class="text-gray-500 text-xs font-bold leading-relaxed uppercase tracking-wider">Tampilan Sempurna di Semua Perangkat</p>
+    <!-- Quality Standards Strip -->
+    <section class="py-16 bg-[#FAFAFA] border-t border-zinc-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+                <div class="studio-card p-6 space-y-2.5">
+                    <i data-lucide="smartphone" class="w-5 h-5 text-primary"></i>
+                    <h3 class="font-display font-bold text-zinc-950 text-base">Responsif Penuh</h3>
+                    <p class="text-xs text-zinc-600 leading-relaxed">Tampilan presisi dari layar mobile 320px hingga desktop lebar.</p>
                 </div>
-                <div class="text-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm transition-all hover:shadow-md">
-                    <div class="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-primary text-2xl">
-                        <i class="fas fa-bolt"></i>
-                    </div>
-                    <h4 class="font-black text-gray-900 mb-2 tracking-tight">Performa Tinggi</h4>
-                    <p class="text-gray-500 text-xs font-bold leading-relaxed uppercase tracking-wider">Loading Cepat & SEO Friendly</p>
+                <div class="studio-card p-6 space-y-2.5">
+                    <i data-lucide="zap" class="w-5 h-5 text-primary"></i>
+                    <h3 class="font-display font-bold text-zinc-950 text-base">Performa Tinggi</h3>
+                    <p class="text-xs text-zinc-600 leading-relaxed">Struktur asset ringan dan siap dioptimasi untuk Core Web Vitals.</p>
                 </div>
-                <div class="text-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm transition-all hover:shadow-md">
-                    <div class="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-primary text-2xl">
-                        <i class="fas fa-code"></i>
-                    </div>
-                    <h4 class="font-black text-gray-900 mb-2 tracking-tight">Kode Bersih</h4>
-                    <p class="text-gray-500 text-xs font-bold leading-relaxed uppercase tracking-wider">Struktur Rapi & Mudah Dimodifikasi</p>
+                <div class="studio-card p-6 space-y-2.5">
+                    <i data-lucide="code" class="w-5 h-5 text-primary"></i>
+                    <h3 class="font-display font-bold text-zinc-950 text-base">Kode Terstruktur</h3>
+                    <p class="text-xs text-zinc-600 leading-relaxed">Mudah dikustomisasi untuk brand warna, font, maupun fitur baru.</p>
                 </div>
-                <div class="text-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm transition-all hover:shadow-md">
-                    <div class="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6 text-primary text-2xl">
-                        <i class="fas fa-headset"></i>
-                    </div>
-                    <h4 class="font-black text-gray-900 mb-2 tracking-tight">Dukungan Penuh</h4>
-                    <p class="text-gray-500 text-xs font-bold leading-relaxed uppercase tracking-wider">Bantuan Instalasi & Kustomisasi</p>
+                <div class="studio-card p-6 space-y-2.5">
+                    <i data-lucide="headphones" class="w-5 h-5 text-primary"></i>
+                    <h3 class="font-display font-bold text-zinc-950 text-base">Bantuan Setup</h3>
+                    <p class="text-xs text-zinc-600 leading-relaxed">Tersedia layanan instalasi domain, hosting, dan penyesuaian konten.</p>
+                </div>
+            </div>
+
+            <!-- Single Clean CTA Card -->
+            <div class="rounded-3xl bg-zinc-950 text-white p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8 border border-zinc-800 relative overflow-hidden">
+                <canvas data-canvas-particles data-particle-count="36" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+                <div class="max-w-2xl space-y-2 relative z-10">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight">Butuh template yang disesuaikan dengan bisnis Anda?</h2>
+                    <p class="text-sm sm:text-base text-zinc-400">Konsultasikan kebutuhan tampilan dan fitur Anda bersama tim kami atau bandingkan paket harga yang tersedia.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 shrink-0 relative z-10">
+                    <a href="{{ whatsapp_url('Halo Andrew.DevLog, saya ingin konsultasi terkait template website.') }}" data-magnetic data-cursor="Chat" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <span>Konsultasi via WhatsApp</span>
+                    </a>
+                    <a href="{{ route('harga') }}" data-magnetic data-cursor="Harga" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors">
+                        <span>Lihat Daftar Harga</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
                 </div>
             </div>
         </div>
     </section>
-
-    <!-- CTA Section -->
-    <section class="py-32 bg-primary relative overflow-hidden">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.15)_0%,transparent_50%)]"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(255,255,255,0.15)_0%,transparent_50%)]"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <h2 class="text-4xl md:text-6xl font-black text-white mb-8 tracking-tighter">Sudah Menemukan <span class="text-gray-900 italic">Desain</span> yang Cocok?</h2>
-            <p class="text-xl text-white/80 max-w-2xl mx-auto mb-12 font-bold leading-relaxed">Jangan tunda lagi untuk membuat bisnis Anda online dengan kualitas terbaik.</p>
-            <div class="flex flex-col sm:flex-row justify-center gap-6">
-                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('contact_phone', '+628...')) }}" class="bg-white text-primary px-12 py-5 rounded-[2rem] font-black text-lg transition-all shadow-2xl hover:scale-105 active:scale-95">Konsultasi via WhatsApp</a>
-                <a href="{{ url('/#layanan') }}" class="bg-primary-dark text-white px-12 py-5 rounded-[2rem] font-black text-lg transition-all border border-white/20 hover:bg-white hover:text-primary">Lihat Layanan Lainnya</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Modal retired in favor of direct links -->
 </div>
-
-
-    <style>
-        .animate-pulse-soft {
-            animation: pulse-soft 8s infinite ease-in-out;
-        }
-        @keyframes pulse-soft {
-            0%, 100% { opacity: 0.3; transform: scale(1); }
-            50% { opacity: 0.6; transform: scale(1.1); }
-        }
-        .animate-bounce-slow {
-            animation: bounce-slow 3s infinite ease-in-out;
-        }
-        @keyframes bounce-slow {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
-        }
-    </style>
 @endsection

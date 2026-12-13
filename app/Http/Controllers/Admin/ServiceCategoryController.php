@@ -43,7 +43,7 @@ class ServiceCategoryController extends Controller
             'order' => 'nullable|integer|min:0',
         ]);
 
-        $validated['slug'] = \Illuminate\Support\Str::slug($request->name);
+        $validated['slug'] = $this->uniqueSlug($request->name);
 
         ServiceCategory::create($validated);
 
@@ -77,7 +77,7 @@ class ServiceCategoryController extends Controller
             'order' => 'nullable|integer|min:0',
         ]);
 
-        $validated['slug'] = \Illuminate\Support\Str::slug($request->name);
+        $validated['slug'] = $this->uniqueSlug($request->name, $serviceCategory->id);
 
         $serviceCategory->update($validated);
 
@@ -93,5 +93,22 @@ class ServiceCategoryController extends Controller
         $serviceCategory->delete();
         return redirect()->route('admin.service_categories.index')
             ->with('success', 'Kategori Berhasil Dihapus!');
+    }
+
+    private function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = \Illuminate\Support\Str::slug($name) ?: 'kategori';
+        $slug = $base;
+        $counter = 2;
+
+        while (
+            ServiceCategory::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = $base . '-' . $counter++;
+        }
+
+        return $slug;
     }
 }

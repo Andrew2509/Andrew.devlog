@@ -13,48 +13,32 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $portfolios = Portfolio::where('is_featured', true)->latest()->take(3)->get();
-        if ($portfolios->isEmpty()) {
-            $portfolios = Portfolio::latest()->take(3)->get();
-        }
-        
-        $prices = Price::where('is_visible_home', true)->where('is_popular', true)->take(3)->get();
+        $portfolios = Portfolio::orderByDesc('is_featured')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $prices = Price::where('is_visible_home', true)
+            ->orderBy('order')
+            ->orderBy('price')
+            ->take(3)
+            ->get();
+
         if ($prices->isEmpty()) {
-            $prices = Price::where('is_visible_home', true)->orderBy('price')->take(3)->get();
+            $prices = Price::orderBy('order')->orderBy('price')->take(3)->get();
         }
 
         $partners = \App\Models\Client::where('is_active', true)->where('type', 'partner')->orderBy('order')->orderBy('name')->get();
         $techs = \App\Models\Client::where('is_active', true)->where('type', 'tech')->orderBy('order')->orderBy('name')->get();
         $categories = ServiceCategory::whereNull('parent_id')->orderBy('order')->get();
+        $googleReviewsIframe = setting('google_reviews_iframe', 'https://5d994d31ef99443986d2ad9bf3283ff9.elf.site');
 
-        // Static testimonials for Bilcode branding as seen in reference image
-        $testimonials = collect([
-            (object)[
-                'name' => 'Adi',
-                'position' => 'Mahasiswa',
-                'content' => 'Tugas koding jadi santai banget. Penjelasannya juga detail banget.',
-                'avatar_url' => null
-            ],
-            (object)[
-                'name' => 'Linda',
-                'position' => 'Mahasiswa',
-                'content' => 'Harganya oke banget buat kantong mahasiswa. Hasilnya memuaskan.',
-                'avatar_url' => null
-            ],
-            (object)[
-                'name' => 'Budi',
-                'position' => 'Developer',
-                'content' => 'Sangat terbantu buat project yang deadline-nya super mepet.',
-                'avatar_url' => null
-            ],
-        ]);
-
-        return view('index', compact('portfolios', 'prices', 'partners', 'techs', 'categories', 'testimonials'));
+        return view('index', compact('portfolios', 'prices', 'partners', 'techs', 'categories', 'googleReviewsIframe'));
     }
 
     public function portfolio()
     {
-        $portfolios = Portfolio::latest()->get();
+        $portfolios = Portfolio::orderByDesc('is_featured')->latest()->get();
         return view('page.portofolio', compact('portfolios'));
     }
 
@@ -223,6 +207,7 @@ class HomeController extends Controller
 
         $prices = Price::where('is_visible_pricing', true)
             ->whereIn('service_category_id', $categoryIds)
+            ->orderBy('order')
             ->orderBy('price')
             ->get();
 

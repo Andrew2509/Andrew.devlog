@@ -1,13 +1,25 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-CY-Sxr8k.css",
+    "file": "assets/app-pNPocQl8.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-B5IgLGfm.js",
+    "file": "assets/app-DRF4iLPA.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/motion/hero3d.js"
+    ]
+  },
+  "resources/js/motion/hero3d.js": {
+    "file": "assets/hero3d-B5Ii2vCq.js",
+    "name": "hero3d",
+    "src": "resources/js/motion/hero3d.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
   }
 }

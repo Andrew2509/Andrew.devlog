@@ -35,8 +35,12 @@
                 <tr class="hover:bg-white/2 transition-colors">
                     <td class="px-8 py-5">
                         <div class="flex items-center gap-4">
-                            <div class="w-16 h-12 rounded-xl border border-white/10 overflow-hidden flex-shrink-0">
-                                <img src="{{ asset('storage/' . $portfolio->image) }}" alt="" class="w-full h-full object-cover">
+                            <div class="w-16 h-12 rounded-xl border border-white/10 overflow-hidden flex-shrink-0 bg-white/5 flex items-center justify-center">
+                                @if($portfolio->image_url)
+                                    <img src="{{ $portfolio->image_url }}" alt="{{ $portfolio->title }}" class="w-full h-full object-cover">
+                                @else
+                                    <i class="fas fa-image text-gray-600 text-sm"></i>
+                                @endif
                             </div>
                             <div>
                                 <h4 class="text-sm font-bold text-white">{{ $portfolio->title }}</h4>

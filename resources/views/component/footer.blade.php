@@ -1,98 +1,128 @@
-<!-- Footer -->
-<footer class="gsap-footer relative bg-slate-900 text-slate-300 pt-20 pb-10 px-6 border-t border-slate-800">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-        
-        <!-- Brand Info -->
-        <div class="md:col-span-1">
-            <div class="flex items-center gap-3 font-bold text-xl tracking-tighter mb-6 text-white cursor-pointer group">
-                @if(setting('site_logo'))
-                    <img src="{{ setting('site_logo') }}" alt="{{ setting('site_name', 'Andrew.Devlog') }}" class="h-14 md:h-16 w-auto object-contain brightness-0 invert">
-                @else
-                    <div class="w-14 h-14 md:w-16 md:h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center transform -rotate-6 group-hover:rotate-0 transition-transform shadow-md">
-                        <span class="transform rotate-6 group-hover:rotate-0 transition-transform font-bold text-2xl md:text-3xl">{{ substr(setting('site_name', 'Andrew'), 0, 1) }}</span>
+@php
+    $siteName = setting('site_name', 'Andrew.DevLog');
+    $footerCategories = \App\Models\ServiceCategory::whereNull('parent_id')->orderBy('order')->take(5)->get();
+@endphp
+
+<footer class="bg-zinc-950 text-zinc-400 border-t border-zinc-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-14 border-b border-zinc-800/80">
+
+            <!-- Brand Info -->
+            <div class="lg:col-span-4 space-y-5">
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-white/5 border border-zinc-800 flex items-center justify-center p-1.5">
+                        <img src="{{ setting('footer_logo') ?: site_logo_url() }}" alt="{{ $siteName }} Logo" class="w-full h-full object-contain {{ (setting('footer_logo') || setting('site_logo')) ? '' : 'invert' }}">
                     </div>
-                    <span class="text-white text-2xl md:text-3xl">{{ setting('site_name', 'Andrew.Devlog') }}</span>
-                @endif
+                    <span class="font-display font-bold text-lg text-white tracking-tight">{{ $siteName }}</span>
+                </a>
+
+                <p class="text-sm leading-relaxed text-zinc-400 max-w-sm">
+                    {{ setting('site_tagline', 'Studio pengembangan web, aplikasi, dan solusi teknis berstandar industri untuk bisnis maupun kebutuhan akademik.') }}
+                </p>
+
+                <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                    @if(setting('social_github'))
+                        <a href="{{ setting('social_github') }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
+                            <i class="fa-brands fa-github text-sm"></i>
+                        </a>
+                    @endif
+                    @if(setting('social_instagram'))
+                        <a href="{{ setting('social_instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
+                            <i class="fa-brands fa-instagram text-sm"></i>
+                        </a>
+                    @endif
+                    @if(setting('social_linkedin'))
+                        <a href="{{ setting('social_linkedin') }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
+                            <i class="fa-brands fa-linkedin-in text-sm"></i>
+                        </a>
+                    @endif
+                    @if(setting('social_tiktok'))
+                        <a href="{{ setting('social_tiktok') }}" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
+                            <i class="fa-brands fa-tiktok text-sm"></i>
+                        </a>
+                    @endif
+                    @if(setting('social_facebook'))
+                        <a href="{{ setting('social_facebook') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
+                            <i class="fa-brands fa-facebook-f text-sm"></i>
+                        </a>
+                    @endif
+                    @if(setting('social_twitter'))
+                        <a href="{{ setting('social_twitter') }}" target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
+                            <i class="fa-brands fa-x-twitter text-sm"></i>
+                        </a>
+                    @endif
+                </div>
             </div>
-            <p class="text-sm leading-relaxed text-slate-400 mb-6">
-                {{ setting('site_tagline', 'Arsitek digital terpercaya Anda. Membantu mewujudkan ide menjadi solusi teknologi yang berdampak tinggi.') }}
-            </p>
-            <div class="flex gap-4">
-                @if(setting('social_facebook'))
-                    <a href="{{ setting('social_facebook') }}" class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f text-[18px]"></i></a>
-                @endif
-                @if(setting('social_twitter'))
-                    <a href="{{ setting('social_twitter') }}" class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter text-[18px]"></i></a>
-                @endif
-                @if(setting('social_instagram'))
-                    <a href="{{ setting('social_instagram') }}" class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors" target="_blank" rel="noopener"><i class="fa-brands fa-instagram text-[18px]"></i></a>
-                @endif
-                @if(setting('social_linkedin'))
-                    <a href="{{ setting('social_linkedin') }}" class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin-in text-[18px]"></i></a>
-                @endif
+
+            <!-- Layanan -->
+            <div class="lg:col-span-3">
+                <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500 mb-4">Layanan</h3>
+                <ul class="space-y-2.5 text-sm">
+                    @forelse($footerCategories as $category)
+                        <li>
+                            <a href="{{ route('harga.layanan', $category->slug) }}" class="hover:text-white transition-colors">{{ $category->name }}</a>
+                        </li>
+                    @empty
+                        <li><a href="{{ route('harga') }}" class="hover:text-white transition-colors">Pembuatan Website</a></li>
+                        <li><a href="{{ route('templates') }}" class="hover:text-white transition-colors">Template Siap Pakai</a></li>
+                        <li><a href="{{ route('joki') }}" class="hover:text-white transition-colors">Joki Development</a></li>
+                        <li><a href="{{ route('pesan') }}" class="hover:text-white transition-colors">Sistem &amp; Aplikasi Kustom</a></li>
+                    @endforelse
+                </ul>
+            </div>
+
+            <!-- Eksplorasi -->
+            <div class="lg:col-span-2">
+                <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500 mb-4">Navigasi</h3>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="{{ route('portfolio') }}" class="hover:text-white transition-colors">Portofolio</a></li>
+                    <li><a href="{{ route('templates') }}" class="hover:text-white transition-colors">Katalog Template</a></li>
+                    <li><a href="{{ route('harga') }}" class="hover:text-white transition-colors">Daftar Harga</a></li>
+                    <li><a href="{{ route('joki') }}" class="hover:text-white transition-colors">Joki Coding</a></li>
+                    <li><a href="{{ route('blog') }}" class="hover:text-white transition-colors">Blog &amp; Artikel</a></li>
+                    <li><a href="{{ route('sosmed') }}" class="hover:text-white transition-colors">Profil &amp; Tautan</a></li>
+                </ul>
+            </div>
+
+            <!-- Kontak -->
+            <div class="lg:col-span-3">
+                <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500 mb-4">Kontak</h3>
+                <ul class="space-y-3 text-sm">
+                    <li class="flex items-start gap-2.5">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-primary-light shrink-0 mt-0.5"></i>
+                        <span>{{ setting('contact_address') ?: 'Surabaya, Jawa Timur, Indonesia' }}</span>
+                    </li>
+                    <li>
+                        <a href="{{ whatsapp_url() }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 hover:text-white transition-colors">
+                            <i data-lucide="phone" class="w-4 h-4 text-primary-light shrink-0"></i>
+                            <span>{{ whatsapp_display() }}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="mailto:{{ site_email() }}" class="flex items-center gap-2.5 hover:text-white transition-colors">
+                            <i data-lucide="mail" class="w-4 h-4 text-primary-light shrink-0"></i>
+                            <span>{{ site_email() }}</span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="mt-5">
+                    <a href="{{ route('pesan') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-xs font-semibold text-white transition-colors">
+                        <span>Minta Penawaran Kustom</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
             </div>
         </div>
 
-        <!-- Services -->
-        <div>
-            <h4 class="text-white font-bold mb-6">Layanan</h4>
-            @php
-                $footerCategories = \App\Models\ServiceCategory::whereNull('parent_id')->orderBy('order')->take(5)->get();
-            @endphp
-            <ul class="space-y-3 text-sm">
-                @forelse($footerCategories as $category)
-                    <li><a href="{{ route('harga.layanan', $category->slug) }}" class="hover:text-blue-400 transition-colors">{{ $category->name }}</a></li>
-                @empty
-                    <li><a href="#" class="hover:text-blue-400 transition-colors">Pembuatan Website</a></li>
-                    <li><a href="#" class="hover:text-blue-400 transition-colors">Aplikasi Mobile</a></li>
-                    <li><a href="#" class="hover:text-blue-400 transition-colors">Joki Tugas IT</a></li>
-                    <li><a href="#" class="hover:text-blue-400 transition-colors">Optimasi SEO</a></li>
-                    <li><a href="#" class="hover:text-blue-400 transition-colors">Desain UI/UX</a></li>
-                @endforelse
-            </ul>
-        </div>
-
-        <!-- Company Links -->
-        <div>
-            <h4 class="text-white font-bold mb-6">Perusahaan</h4>
-            <ul class="space-y-3 text-sm">
-                <li><a href="{{ url('/') }}" class="hover:text-blue-400 transition-colors">Tentang Kami</a></li>
-                <li><a href="{{ url('/#portofolio') }}" class="hover:text-blue-400 transition-colors">Portofolio</a></li>
-                <li><a href="{{ route('harga') }}" class="hover:text-blue-400 transition-colors">Harga & Paket</a></li>
-                <li><a href="#" class="hover:text-blue-400 transition-colors">Syarat & Ketentuan</a></li>
-                <li><a href="#" class="hover:text-blue-400 transition-colors">Kebijakan Privasi</a></li>
-            </ul>
-        </div>
-
-        <!-- Contact Info -->
-        <div>
-            <h4 class="text-white font-bold mb-6">Hubungi Kami</h4>
-            <ul class="space-y-4 text-sm">
-                <li class="flex items-start gap-3">
-                    <i data-lucide="map-pin" class="w-[18px] h-[18px] text-blue-500 shrink-0 mt-0.5"></i>
-                    <span>{{ setting('contact_address', 'Surabaya, Jawa Timur, Indonesia') }}</span>
-                </li>
-                <li class="flex items-center gap-3">
-                    <i data-lucide="phone" class="w-[18px] h-[18px] text-blue-500 shrink-0"></i>
-                    <span>{{ setting('contact_phone', '+62 812-3456-7890') }}</span>
-                </li>
-                <li class="flex items-center gap-3">
-                    <i data-lucide="mail" class="w-[18px] h-[18px] text-blue-500 shrink-0"></i>
-                    <span>{{ setting('site_email', 'hello@sparkdigital.id') }}</span>
-                </li>
-            </ul>
-        </div>
-
-    </div>
-
-    <!-- Copyright Section -->
-    <div class="max-w-7xl mx-auto pt-8 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-        <div>
-            {!! setting('footer_copyright', '&copy; ' . date('Y') . ' Spark. All rights reserved.') !!}
-        </div>
-        <div class="flex gap-6">
-            <a href="#" class="hover:text-slate-300">Privacy Policy</a>
-            <a href="#" class="hover:text-slate-300">Terms of Service</a>
+        <!-- Bottom Copyright -->
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+            <div>
+                {!! setting('footer_copyright', '&copy; ' . date('Y') . ' ' . e($siteName) . '. All rights reserved.') !!}
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="{{ route('privacy') }}" class="hover:text-zinc-300 transition-colors">Kebijakan Privasi</a>
+                <a href="{{ route('terms') }}" class="hover:text-zinc-300 transition-colors">Syarat &amp; Ketentuan</a>
+            </div>
         </div>
     </div>
 </footer>

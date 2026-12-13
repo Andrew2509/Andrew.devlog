@@ -16,18 +16,44 @@ class Portfolio extends Model
         'is_featured',
     ];
 
-    public function getImageUrlAttribute()
+    protected $casts = [
+        'is_featured' => 'boolean',
+    ];
+
+    public function getImageUrlAttribute(): ?string
     {
         if (!$this->image) {
-            return asset('assets/image/placeholder.png');
+            return null;
         }
 
-        if (str_starts_with($this->image, 'http')) {
+        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
             return $this->image;
         }
 
-        // Clean the image path if it contains multiple 'portfolios/' or just 'portfolios/'
-        $imageName = str_replace('portfolios/', '', $this->image);
-        return asset('assets/image/portfolios/' . $imageName);
+        $cleanPath = ltrim($this->image, '/');
+        $imageName = ltrim(str_replace('portfolios/', '', $cleanPath), '/');
+
+        if (file_exists(public_path('assets/image/portfolios/' . $imageName))) {
+            return asset('assets/image/portfolios/' . $imageName);
+        }
+
+        if (file_exists(public_path('storage/' . $cleanPath))) {
+            return asset('storage/' . $cleanPath);
+        }
+
+        return null;
+    }
+
+    public function getResolvedLinkAttribute(): ?string
+    {
+        if (!$this->link || trim($this->link) === '#') {
+            return null;
+        }
+
+        if (filter_var($this->link, FILTER_VALIDATE_URL)) {
+            return $this->link;
+        }
+
+        return null;
     }
 }

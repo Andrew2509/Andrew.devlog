@@ -1,292 +1,181 @@
 @extends('layouts.app')
 
-@section('title', $currentCategory->name . ' - ' . setting('site_name', 'Andrew.Devlog'))
+@section('title', $currentCategory->name . ' — Harga Layanan ' . setting('site_name', 'Andrew.DevLog'))
+@section('meta_description', $currentCategory->description ?: 'Pilihan paket harga ' . $currentCategory->name . ' profesional dan transparan dari Andrew.DevLog.')
 
 @section('content')
-    @php
-        $activeParent = $currentCategory->parent_id 
-            ? \App\Models\ServiceCategory::find($currentCategory->parent_id) 
-            : $currentCategory;
-        
-        $siblings = $activeParent->children;
-    @endphp
+@php
+    $activeParent = $currentCategory->parent_id
+        ? \App\Models\ServiceCategory::find($currentCategory->parent_id)
+        : $currentCategory;
+    $siblings = $activeParent ? $activeParent->children()->orderBy('order')->orderBy('name')->get() : collect();
+@endphp
 
-    <!-- Hero Section -->
-    <header class="pt-32 pb-16 px-4 bg-gradient-to-b from-primary-50 to-white overflow-hidden relative">
-        <div class="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-        
-        <div class="max-w-7xl mx-auto relative z-10 text-center md:text-left">
-            <div class="flex flex-col md:flex-row items-center gap-8">
-                <div class="w-24 h-24 md:w-32 md:h-32 rounded-[2.5rem] bg-white shadow-2xl shadow-primary/20 flex items-center justify-center text-primary border border-primary/10">
-                    <i class="{{ $currentCategory->icon ?? 'fas fa-rocket' }} text-4xl md:text-5xl"></i>
-                </div>
-                <div class="flex-grow space-y-4">
-                    <div class="flex items-center justify-center md:justify-start gap-3">
-                        <a href="{{ route('harga') }}" class="text-xs font-black uppercase tracking-widest text-primary hover:underline flex items-center gap-2">
-                            <i class="fas fa-arrow-left text-[10px]"></i> Semua Layanan
-                        </a>
-                        @if($currentCategory->parent_id)
-                        <span class="text-gray-300">/</span>
-                        <span class="text-xs font-black uppercase tracking-widest text-gray-400">{{ $activeParent->name }}</span>
-                        @endif
-                    </div>
-                    <h1 class="text-4xl md:text-6xl font-black text-gray-900 tracking-tight leading-tight">
-                        Paket <span class="text-primary">{{ $currentCategory->name }}</span>
-                    </h1>
-                    <p class="text-lg text-gray-600 max-w-2xl leading-relaxed">
-                        {{ $currentCategory->description ?? 'Solusi pengerjaan ' . strtolower($currentCategory->name) . ' profesional yang disesuaikan dengan kebutuhan bisnis Anda.' }}
-                    </p>
-                </div>
+<div x-data="{ search: '' }">
+    <!-- Header -->
+    <section class="bg-[#FAFAFA] border-b border-zinc-200/80 relative overflow-hidden">
+        <div class="absolute inset-0 bg-architectural-grid opacity-60 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative z-10">
+            <!-- Breadcrumb -->
+            <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-500 mb-6">
+                <a href="{{ route('harga') }}" class="inline-flex items-center gap-1.5 text-primary hover:underline font-semibold">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Semua Layanan</span>
+                </a>
+                @if($currentCategory->parent_id && $activeParent)
+                    <span>/</span>
+                    <a href="{{ route('harga.layanan', $activeParent->slug) }}" class="hover:text-zinc-900">{{ $activeParent->name }}</a>
+                @endif
+                <span>/</span>
+                <span class="text-zinc-900 font-semibold">{{ $currentCategory->name }}</span>
             </div>
 
-            <!-- Mobile-only Floating Menu Button (Moved to bottom of file for better structure) -->
-        </div>
-    </header>
-
-    <!-- Pricing Content -->
-    <section class="pb-24 bg-white min-h-screen">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            
-            <!-- Search within category -->
-            <div class="relative max-w-xl mx-auto mb-16 -mt-8">
-                <div class="absolute inset-y-0 left-5 flex items-center pointer-events-none">
-                    <i class="fas fa-search text-gray-400"></i>
-                </div>
-                <input 
-                    type="text"
-                    id="pricing-search"
-                    placeholder="Cari paket atau fitur di kategori ini..."
-                    class="w-full pl-14 pr-6 py-5 bg-white border border-gray-100 rounded-[2rem] shadow-xl focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none text-gray-700 font-medium"
-                />
-            </div>
-
-            <!-- Pricing Grid -->
-            <div id="pricing-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                @forelse($prices as $price)
-                <div class="pricing-card group bg-white rounded-[2.5rem] border border-gray-100 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 flex flex-col h-full relative overflow-hidden" data-name="{{ strtolower($price->service_name) }}">
-                    <!-- Card Header with Image -->
-                    <div class="relative h-56 overflow-hidden">
-                        @php
-                            $imageUrl = $currentCategory->image ?: "https://images.unsplash.com/featured/?" . strtolower(str_replace(' ', ',', $currentCategory->name . ' ' . $price->service_name));
-                        @endphp
-                        <img src="{{ $imageUrl }}" alt="{{ $price->service_name }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-                        
-                        <!-- Dark Overlay Gradient -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-                        
-                        <!-- Title Overlay -->
-                        <div class="absolute bottom-6 left-8 right-8">
-                            <h4 class="text-2xl font-black text-white uppercase tracking-tighter leading-tight drop-shadow-lg">
-                                {{ $price->service_name }}
-                            </h4>
-                        </div>
-
-                        <!-- Popular Badge -->
-                        @if($price->is_popular)
-                        <div class="absolute top-4 right-4 bg-primary text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full shadow-lg">
-                            Terlaris
-                        </div>
-                        @endif
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="flex items-start gap-4 sm:gap-5 max-w-2xl">
+                    <div class="w-14 h-14 rounded-2xl bg-white border border-zinc-200 shadow-xs flex items-center justify-center text-primary shrink-0">
+                        <i class="{{ $currentCategory->icon ?: 'fas fa-rocket' }} text-xl"></i>
                     </div>
-
-                    <!-- Card Body -->
-                    <div class="p-8 grow flex flex-col">
-                        <div class="mb-4">
-                            <p class="text-gray-500 text-sm font-medium leading-relaxed">
-                                {{ $price->subtitle ?? 'Layanan profesional dengan standar kualitas terbaik untuk mendukung pertumbuhan digital Anda.' }}
-                            </p>
-                        </div>
-                        
-                        <div class="mb-8">
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Mulai</span>
-                                <span class="text-3xl font-black text-gray-950">Rp {{ number_format($price->price, 0, ',', '.') }}</span>
-                            </div>
-                        </div>
-
-                        <ul class="space-y-4 mb-10">
-                            @foreach($price->features as $feature)
-                            <li class="flex items-start gap-4 text-sm font-semibold text-gray-600 hover:text-gray-900 transition-colors">
-                                <div class="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary transition-colors">
-                                    <i class="fas fa-check text-[10px] text-primary group-hover:text-white transition-colors"></i>
-                                </div>
-                                <span class="leading-snug">{{ $feature }}</span>
-                            </li>
-                            @endforeach
-                        </ul>
-
-                        <div class="mt-auto">
-                            <a href="{{ $price->is_joki ? route('joki', ['service' => $price->joki_service_slug ?: \Illuminate\Support\Str::slug($price->service_name)]) : ($price->button_link ?: route('pesan', ['package' => $price->service_name, 'category_id' => $price->service_category_id])) }}" class="w-full flex items-center justify-center py-5 bg-primary text-white rounded-[2rem] font-black text-lg hover:bg-primary-dark transition-all shadow-xl shadow-primary/20 transform active:scale-95 uppercase tracking-widest">
-                                Pesan Sekarang
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                @empty
-                <div class="col-span-full py-20 text-center">
-                    <div class="inline-flex items-center justify-center w-24 h-24 bg-gray-50 rounded-full mb-8 border border-dashed border-gray-200">
-                        <i class="fas fa-cube text-gray-200 text-4xl"></i>
-                    </div>
-                    <h3 class="text-2xl font-black text-gray-300 uppercase tracking-widest italic">Layanan Belum Tersedia</h3>
-                    <p class="text-gray-400 mt-2">Segera hadir paket spesial untuk {{ $currentCategory->name }}.</p>
-                </div>
-                @endforelse
-
-                <!-- Custom Request Card -->
-                <div class="bg-gradient-to-br from-[#0b0f1a] to-black p-10 rounded-[2.5rem] text-white flex flex-col justify-between shadow-2xl relative overflow-hidden group">
-                    <div class="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/20 transition-all"></div>
-                    
-                    <div class="relative z-10">
-                        <div class="w-16 h-16 bg-white/10 backdrop-blur-md border border-white/10 rounded-[1.5rem] flex items-center justify-center mb-8">
-                            <i class="fas fa-magic text-2xl text-primary"></i>
-                        </div>
-                        <h3 class="text-3xl font-black mb-4">Butuh Custom?</h3>
-                        <p class="text-gray-400 leading-relaxed mb-10 font-medium">
-                            Punya kebutuhan spesifik untuk {{ $currentCategory->name }} yang tidak tertera di paket? Konsultasikan ide Anda secara gratis.
+                    <div class="space-y-2">
+                        <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950">
+                            {{ $currentCategory->name }}
+                        </h1>
+                        <p class="text-sm sm:text-base text-zinc-600 leading-relaxed">
+                            {{ $currentCategory->description ?: 'Solusi pengerjaan ' . strtolower($currentCategory->name) . ' profesional dengan paket fitur transparan.' }}
                         </p>
                     </div>
-                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', setting('contact_phone', '+628...')) }}" class="w-full py-5 bg-primary text-white rounded-[1.25rem] font-black text-center hover:bg-white hover:text-primary transition-all shadow-xl transform active:scale-95">
-                        Konsultasi Gratis
+                </div>
+
+                <!-- Search within category -->
+                <div class="relative w-full md:w-72 shrink-0">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <label for="pricing-search" class="sr-only">Cari paket layanan</label>
+                    <input id="pricing-search"
+                           type="text"
+                           x-model="search"
+                           placeholder="Cari paket atau fitur..."
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-zinc-200 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all">
+                </div>
+            </div>
+
+            <!-- Mobile / Tablet Sub-category Tabs (No colliding floating drawer button) -->
+            @if($siblings->isNotEmpty())
+                <div class="mt-6 flex flex-wrap items-center gap-2 lg:hidden">
+                    <a href="{{ route('harga.layanan', $activeParent->slug) }}"
+                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors {{ $currentCategory->id == $activeParent->id ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-white text-zinc-600 border-zinc-200' }}">
+                        Semua {{ $activeParent->name }}
                     </a>
+                    @foreach($siblings as $sibling)
+                        <a href="{{ route('harga.layanan', $sibling->slug) }}"
+                           class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors {{ $currentCategory->id == $sibling->id ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-white text-zinc-600 border-zinc-200' }}">
+                            {{ $sibling->name }}
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </section>
+
+    <!-- Main Content with Sidebar -->
+    <section class="py-14 sm:py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- Desktop Sidebar -->
+                <div class="hidden lg:block lg:col-span-3 sticky top-24">
+                    @include('component.category-sidebar', ['currentCategory' => $currentCategory])
+                </div>
+
+                <!-- Packages Grid -->
+                <div class="lg:col-span-9">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        @forelse($prices as $price)
+                            @php
+                                $haystack = strtolower($price->display_name . ' ' . ($price->subtitle ?? '') . ' ' . (is_array($price->features) ? implode(' ', $price->features) : ''));
+                                $isPopular = (bool) $price->is_popular;
+                            @endphp
+                            <div id="package-{{ $price->id }}"
+                                 data-tilt
+                                 data-tilt-max="4"
+                                 data-cursor="Pilih"
+                                 x-show="@js($haystack).includes(search.toLowerCase().trim())"
+                                 x-transition
+                                 class="rounded-2xl p-7 flex flex-col justify-between transition-all {{ $isPopular ? 'tilt-dark studio-animated-border bg-zinc-950 text-white border border-zinc-800 shadow-xl' : 'bg-white text-zinc-900 border border-zinc-200 hover:border-zinc-300' }}">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-4">
+                                        <span class="font-mono text-xs font-semibold uppercase tracking-widest {{ $isPopular ? 'text-primary-light' : 'text-zinc-500' }}">
+                                            {{ $price->display_name }}
+                                        </span>
+                                        @if($isPopular)
+                                            <span class="px-2.5 py-1 rounded-full bg-primary text-white font-mono text-[10px] font-semibold uppercase tracking-wider">
+                                                {{ $price->badge ?: 'Terlaris' }}
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if($price->subtitle)
+                                        <p class="text-sm {{ $isPopular ? 'text-zinc-400' : 'text-zinc-600' }} mb-4">{{ $price->subtitle }}</p>
+                                    @endif
+
+                                    <div class="mb-6 pb-6 border-b {{ $isPopular ? 'border-zinc-800' : 'border-zinc-100' }}">
+                                        <span class="font-mono text-[11px] uppercase tracking-wider {{ $isPopular ? 'text-zinc-400' : 'text-zinc-500' }} block mb-1">Mulai dari</span>
+                                        <span class="font-display text-3xl font-bold tracking-tight tabular-nums">
+                                            Rp {{ number_format((float) $price->price, 0, ',', '.') }}
+                                        </span>
+                                    </div>
+
+                                    <ul class="space-y-2.5 mb-8">
+                                        @if(is_array($price->features))
+                                            @foreach($price->features as $feature)
+                                                @if(trim((string) $feature) !== '')
+                                                    <li class="flex items-start gap-2.5 text-sm {{ $isPopular ? 'text-zinc-300' : 'text-zinc-600' }}">
+                                                        <i data-lucide="check" class="w-4 h-4 {{ $isPopular ? 'text-primary-light' : 'text-primary' }} shrink-0 mt-0.5"></i>
+                                                        <span>{{ trim($feature) }}</span>
+                                                    </li>
+                                                @endif
+                                            @endforeach
+                                        @endif
+                                    </ul>
+                                </div>
+
+                                <a href="{{ $price->resolved_link }}"
+                                   class="inline-flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-xl text-sm font-semibold transition-colors {{ $isPopular ? 'bg-primary hover:bg-primary-dark text-white' : 'bg-zinc-950 hover:bg-primary text-white' }}">
+                                    <span>{{ $price->button_text ?: 'Pesan Sekarang' }}</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </a>
+                            </div>
+                        @empty
+                            <div class="col-span-full studio-card p-10 text-center">
+                                <p class="text-sm font-semibold text-zinc-900 mb-1">Paket untuk kategori ini sedang disiapkan</p>
+                                <p class="text-sm text-zinc-500">Anda tetap dapat mengajukan brief khusus untuk {{ $currentCategory->name }} melalui form penawaran atau WhatsApp.</p>
+                            </div>
+                        @endforelse
+
+                        <!-- Custom Request Card -->
+                        <div class="rounded-2xl bg-zinc-950 text-white border border-zinc-800 p-7 flex flex-col justify-between">
+                            <div class="space-y-3">
+                                <div class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 text-primary-light flex items-center justify-center">
+                                    <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                                </div>
+                                <h2 class="font-display text-xl font-bold tracking-tight">Butuh Paket Kustom?</h2>
+                                <p class="text-sm text-zinc-400 leading-relaxed">
+                                    Punya spesifikasi khusus untuk {{ $currentCategory->name }} yang belum tercantum? Konsultasikan gratis agar kami hitung estimasi terbaiknya.
+                                </p>
+                            </div>
+                            <div class="pt-6 mt-6 border-t border-zinc-800 flex flex-col sm:flex-row gap-2.5">
+                                <a href="{{ route('pesan', ['category_id' => $currentCategory->id]) }}" class="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors">
+                                    <span>Minta Penawaran</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </a>
+                                <a href="{{ whatsapp_url('Halo Andrew.DevLog, saya ingin konsultasi paket kustom untuk ' . $currentCategory->name) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors">
+                                    <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                                    <span>WhatsApp</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
-
-    <!-- Navigation Breadcrumb at Bottom -->
-    <div class="py-12 bg-gray-50 border-t border-gray-100">
-        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
-            <a href="{{ route('harga') }}" class="flex items-center gap-3 text-gray-500 hover:text-primary transition-colors font-bold group">
-                <i class="fas fa-chevron-left text-xs transition-transform group-hover:-translate-x-1"></i>
-                Kembali ke Kategori
-            </a>
-            
-            <div class="hidden md:flex items-center gap-6">
-                <span class="text-xs font-black uppercase tracking-widest text-gray-300 italic">Lihat Kategori Lain</span>
-                <div class="flex gap-2">
-                    @php
-                        $otherCategories = \App\Models\ServiceCategory::whereNull('parent_id')
-                            ->where('id', '!=', $activeParent->id)
-                            ->take(3)
-                            ->get();
-                    @endphp
-                    @foreach($otherCategories as $other)
-                    <a href="{{ route('harga.layanan', $other->slug) }}" class="p-2 w-10 h-10 rounded-xl bg-white border border-gray-100 flex items-center justify-center text-gray-400 hover:text-primary hover:border-primary transition-all shadow-sm" title="{{ $other->name }}">
-                        <i class="{{ $other->icon ?? 'fas fa-rocket' }} text-xs"></i>
-                    </a>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Mobile Category Menu (Only HP) -->
-    @if($siblings->count() > 0 || $currentCategory->parent_id)
-    <div class="fixed bottom-8 right-8 z-50 lg:hidden">
-        <button id="category-menu-toggle" class="w-16 h-16 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center text-xl transform active:scale-90 transition-all border-4 border-white animate-bounce-subtle">
-            <i class="fas fa-th-large"></i>
-        </button>
-    </div>
-
-    <!-- Mobile Category Drawer -->
-    <div id="category-overlay" class="fixed inset-0 z-40 hidden bg-black/60 backdrop-blur-md transition-all duration-300 opacity-0"></div>
-    <div id="category-drawer" class="fixed bottom-0 left-0 right-0 z-50 translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden">
-        <div class="bg-white rounded-t-[3rem] p-8 pb-12 shadow-2xl border-t border-gray-100 max-h-[80vh] overflow-y-auto">
-            <div class="w-12 h-1.5 bg-gray-200 rounded-full mx-auto mb-10"></div>
-            
-            <div class="text-center mb-8">
-                <span class="text-[10px] font-black uppercase tracking-[0.3em] text-primary mb-2 block">Menu Layanan</span>
-                <h3 class="text-2xl font-black text-gray-900 uppercase tracking-tighter">{{ $activeParent->name }}</h3>
-            </div>
-
-            <div class="grid grid-cols-1 gap-3">
-                <a href="{{ route('harga.layanan', $activeParent->slug) }}" 
-                   class="flex items-center justify-between p-5 rounded-3xl text-sm font-black transition-all border {{ $currentCategory->id == $activeParent->id ? 'bg-primary/5 text-primary border-primary/20' : 'bg-gray-50 text-gray-500 border-gray-100' }}">
-                    <span>SEMUA LAYANAN</span>
-                    @if($currentCategory->id == $activeParent->id)
-                    <i class="fas fa-check-circle"></i>
-                    @endif
-                </a>
-                @foreach($siblings as $sibling)
-                <a href="{{ route('harga.layanan', $sibling->slug) }}" 
-                   class="flex items-center justify-between p-5 rounded-3xl text-sm font-black transition-all border {{ $currentCategory->id == $sibling->id ? 'bg-primary/5 text-primary border-primary/20' : 'bg-gray-50 text-gray-500 border-gray-100' }}">
-                    <span>{{ strtoupper($sibling->name) }}</span>
-                    @if($currentCategory->id == $sibling->id)
-                    <i class="fas fa-check-circle"></i>
-                    @endif
-                </a>
-                @endforeach
-            </div>
-
-            <button id="close-category-drawer" class="w-full mt-8 py-4 text-gray-400 font-bold text-xs uppercase tracking-widest hover:text-gray-600 transition-colors">
-                Tutup Menu
-            </button>
-        </div>
-    </div>
-    @endif
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const searchInput = document.getElementById('pricing-search');
-            const cards = document.querySelectorAll('.pricing-card');
-
-            if (searchInput) {
-                searchInput.addEventListener('input', function(e) {
-                    const term = e.target.value.toLowerCase();
-                    cards.forEach(card => {
-                        const name = card.getAttribute('data-name');
-                        if (name.includes(term)) {
-                            card.style.display = 'flex';
-                            card.classList.add('animate-fade-in');
-                        } else {
-                            card.style.display = 'none';
-                        }
-                    });
-                });
-            }
-
-            // Mobile Category Toggle Logic
-            const toggleBtn = document.getElementById('category-menu-toggle');
-            const closeBtn = document.getElementById('close-category-drawer');
-            const overlay = document.getElementById('category-overlay');
-            const drawer = document.getElementById('category-drawer');
-
-            if (toggleBtn && overlay && drawer) {
-                const openDrawer = () => {
-                    overlay.classList.remove('hidden');
-                    setTimeout(() => {
-                        overlay.classList.add('opacity-100');
-                        drawer.classList.remove('translate-y-full');
-                    }, 10);
-                    document.body.style.overflow = 'hidden';
-                };
-
-                const closeDrawer = () => {
-                    overlay.classList.remove('opacity-100');
-                    drawer.classList.add('translate-y-full');
-                    setTimeout(() => {
-                        overlay.classList.add('hidden');
-                    }, 500);
-                    document.body.style.overflow = '';
-                };
-
-                toggleBtn.addEventListener('click', openDrawer);
-                if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-                overlay.addEventListener('click', closeDrawer);
-            }
-        });
-    </script>
-
-    <style>
-        .animate-fade-in { animation: fadeIn 0.5s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        
-        @keyframes bounce-subtle {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
-        }
-        .animate-bounce-subtle {
-            animation: bounce-subtle 3s infinite ease-in-out;
-        }
-    </style>
+</div>
 @endsection

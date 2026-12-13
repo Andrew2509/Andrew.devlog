@@ -71,7 +71,7 @@
                     </div>
                     <div>
                         <label class="block text-gray-500 text-[10px] font-black uppercase tracking-widest mb-3 ml-1" for="button_link">Link Tombol</label>
-                        <input type="text" name="button_link" id="button_link" required value="{{ old('button_link', '/page/pesan') }}"
+                        <input type="text" name="button_link" id="button_link" required value="{{ old('button_link', '/pesan') }}"
                             class="w-full bg-white border border-white/5 text-gray-900 px-6 py-4 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none font-medium">
                     </div>
                 </div>
