@@ -152,7 +152,7 @@
                     Model Gratis OpenRouter <span class="text-red-500">*</span>
                     <span class="font-mono text-[11px] font-normal text-slate-400 ml-1">OPENROUTER_MODEL</span>
                 </label>
-                <input type="text" name="ai_openrouter_model" id="ai_openrouter_model" x-model="selectedModel" required
+                <input type="text" name="ai_openrouter_model" id="ai_openrouter_model" x-model="selectedModel" value="{{ old('ai_openrouter_model', $model) }}" required
                        class="admin-input font-mono text-xs @error('ai_openrouter_model') is-invalid @enderror"
                        placeholder="openrouter/free">
                 <div class="mt-2 flex flex-wrap gap-1.5">
@@ -222,7 +222,7 @@
                     <input type="number" name="ai_max_tokens" id="ai_max_tokens" min="120" max="1000" required
                            value="{{ old('ai_max_tokens', $maxTokens) }}"
                            class="admin-input font-mono @error('ai_max_tokens') is-invalid @enderror">
-                    <p class="admin-help">Rekomendasi: 350–500 token.</p>
+                    <p class="admin-help">Rekomendasi: 280–400 token untuk respons cepat &amp; ringkas.</p>
                     @error('ai_max_tokens')<p class="admin-error">{{ $message }}</p>@enderror
                 </div>
 

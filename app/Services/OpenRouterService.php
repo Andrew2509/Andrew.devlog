@@ -13,12 +13,23 @@ class OpenRouterService
     public const DEFAULT_FREE_MODEL = 'openrouter/free';
     public const HEALTH_CACHE_KEY = 'ai_openrouter_last_health';
 
+    /**
+     * Strictly free fast-first fallback chain (max 3 entries per OpenRouter API limit).
+     * Automatically prioritizes low-latency free models and always keeps openrouter/free as final free fallback.
+     */
+    public const FAST_FREE_FALLBACK_MODELS = [
+        'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+        'nvidia/nemotron-3.5-lightning:free',
+        'openrouter/free',
+    ];
+
     public const RECOMMENDED_FREE_MODELS = [
-        'openrouter/free' => 'OpenRouter Free Router (Otomatis model gratis terbaik)',
-        'meta-llama/llama-3.3-70b-instruct:free' => 'Meta Llama 3.3 70B Instruct (:free)',
-        'google/gemma-3-27b-it:free' => 'Google Gemma 3 27B IT (:free)',
-        'qwen/qwen3-32b:free' => 'Qwen 3 32B (:free)',
-        'mistralai/mistral-small-3.1-24b-instruct:free' => 'Mistral Small 3.1 24B Instruct (:free)',
+        'openrouter/free' => 'Auto Fast Free Router (Rekomendasi — Prioritas model gratis tercepat)',
+        'nvidia/nemotron-3.5-super-vl:free' => 'NVIDIA Nemotron 3.5 Super (:free — Cepat & bahasa rapi)',
+        'nvidia/nemotron-3.5-lightning:free' => 'NVIDIA Nemotron 3.5 Lightning (:free — Ultra cepat)',
+        'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free' => 'NVIDIA Nemotron 3 Nano 30B (:free — Ringan & responsif)',
+        'google/gemma-4-31b-it:free' => 'Google Gemma 4 31B IT (:free — Bahasa Indonesia natural)',
+        'google/gemma-4-26b-a4b-it:free' => 'Google Gemma 4 26B A4B IT (:free — Ringkas & stabil)',
     ];
 
     public function isEnabled(): bool
@@ -96,7 +107,7 @@ class OpenRouterService
 
     public function getMaxTokens(): int
     {
-        $val = (int) setting('ai_max_tokens', 450);
+        $val = (int) setting('ai_max_tokens', 350);
         return max(120, min(1000, $val));
     }
 
@@ -157,23 +168,45 @@ class OpenRouterService
         $endpoint = $this->getBaseUrl() . '/chat/completions';
         $siteUrl = $this->getSiteUrl();
         $appName = $this->getAppName();
-        $timeout = max(5, min(45, (int) config('services.openrouter.timeout', 25)));
+        $timeout = max(5, min(45, (int) config('services.openrouter.timeout', 20)));
+
+        $requestPayload = [
+            'messages' => $messages,
+            'temperature' => $this->getTemperature(),
+            'max_tokens' => $this->getMaxTokens(),
+            // Skip slow hidden chain-of-thought reasoning tokens so CS replies arrive in ~1–2.5s
+            'reasoning' => ['effort' => 'none'],
+            'provider' => ['sort' => 'latency'],
+        ];
+
+        if ($model === self::DEFAULT_FREE_MODEL) {
+            // Use OpenRouter's native server-side 3-model free fallback array (all strictly :free / openrouter/free)
+            $freeChain = array_values(array_filter(
+                self::FAST_FREE_FALLBACK_MODELS,
+                static fn (string $m) => self::isFreeModel($m)
+            ));
+            $requestPayload['models'] = array_slice($freeChain, 0, 3);
+        } else {
+            $requestPayload['model'] = $model;
+        }
 
         try {
-            $response = Http::withToken($apiKey)
+            $http = Http::withToken($apiKey)
                 ->withHeaders([
                     'HTTP-Referer' => $siteUrl,
                     'X-Title' => $appName,
                     'Accept' => 'application/json',
                 ])
-                ->connectTimeout(8)
-                ->timeout($timeout)
-                ->post($endpoint, [
-                    'model' => $model,
-                    'messages' => $messages,
-                    'temperature' => $this->getTemperature(),
-                    'max_tokens' => $this->getMaxTokens(),
-                ]);
+                ->connectTimeout(6)
+                ->timeout($timeout);
+
+            $response = $http->post($endpoint, $requestPayload);
+
+            // Some specialized :free models require reasoning enabled and reject effort=none with HTTP 400 (zero quota consumed).
+            if ($response->status() === 400 && isset($requestPayload['reasoning']) && str_contains(strtolower((string) $response->body()), 'reasoning')) {
+                unset($requestPayload['reasoning']);
+                $response = $http->post($endpoint, $requestPayload);
+            }
         } catch (ConnectionException $e) {
             Log::warning('OpenRouter connection/timeout error', ['message' => $e->getMessage()]);
             return $this->fallbackResult($model, $startedAt, 'CONNECTION_TIMEOUT', 'Koneksi ke OpenRouter timeout atau terputus.');
@@ -220,7 +253,7 @@ class OpenRouterService
                 ->implode("\n");
         }
 
-        $reply = trim((string) $content);
+        $reply = trim((string) preg_replace("/\n{3,}/", "\n\n", (string) $content));
         if ($reply === '') {
             Log::warning('OpenRouter returned empty or malformed completion payload', ['model' => $model]);
             return $this->fallbackResult($model, $startedAt, 'MALFORMED_RESPONSE', 'Respons dari OpenRouter kosong atau tidak sesuai format.');

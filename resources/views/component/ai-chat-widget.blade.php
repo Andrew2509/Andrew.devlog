@@ -491,41 +491,166 @@
 
             formatMessage(raw, isUser = false) {
                 if (!raw) return '';
-                // 1. Strictly escape HTML to prevent XSS from untrusted input or LLM output
-                let safe = String(raw)
+
+                const escapeHtml = (str) => String(str)
                     .replace(/&/g, '&amp;')
                     .replace(/</g, '&lt;')
                     .replace(/>/g, '&gt;')
                     .replace(/"/g, '&quot;')
                     .replace(/'/g, '&#039;');
 
-                // 2. Bold **text**
-                safe = safe.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="font-semibold">$1</strong>');
+                const isSafeHref = (url) => /^(?:https?:\/\/|\/(?!\/))/i.test(url);
 
-                // 3. Clickable https:// links (pretty label for wa.me links)
-                const linkClass = isUser
-                    ? 'underline text-blue-100 hover:text-white break-all'
-                    : 'underline text-[#2563EB] hover:text-blue-700 font-medium break-all';
-                safe = safe.replace(
-                    /(https?:\/\/[^\s<)]+)/g,
-                    (url) => {
-                        if (!isUser && url.startsWith('https://wa.me/')) {
-                            return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-800 underline">Chat WhatsApp Admin &nearr;</a>`;
-                        }
-                        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="${linkClass}">${url}</a>`;
-                    }
-                );
-
-                // 4. Clean internal route pills (/harga, /portofolio, /joki, /templates, /pesan, /blog)
-                if (!isUser) {
-                    safe = safe.replace(
-                        /(^|[\s(])(\/(?:harga|portofolio|joki|templates|pesan|blog)(?:\/[a-z0-9-]+)?)/gi,
-                        '$1<a href="$2" class="underline text-[#2563EB] hover:text-blue-700 font-medium">$2</a>'
-                    );
+                // User messages: plain escaped text + clickable URLs
+                if (isUser) {
+                    return escapeHtml(raw)
+                        .replace(/(https?:\/\/[^\s<)]+)/g, (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" class="underline text-blue-100 hover:text-white break-all">${url}</a>`)
+                        .replace(/\r?\n/g, '<br>');
                 }
 
-                // 5. Line breaks
-                return safe.replace(/\n/g, '<br>');
+                // Assistant messages: full XSS-safe Markdown-to-UI renderer (zero raw **, ###, *, ---, or backticks)
+                const formatInline = (text) => {
+                    const tokens = [];
+                    const hold = (html) => {
+                        const idx = tokens.length;
+                        tokens.push(html);
+                        return `\u0000TOK${idx}\u0000`;
+                    };
+
+                    let s = escapeHtml(text);
+
+                    // 1. Markdown links [Label](url)
+                    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
+                        const cleanUrl = url.replace(/&amp;/g, '&');
+                        if (!isSafeHref(cleanUrl)) return label;
+                        const cleanLabel = label.replace(/\*\*/g, '').replace(/`/g, '').trim();
+                        if (cleanUrl.startsWith('https://wa.me/')) {
+                            return hold(`<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-semibold text-[12px] transition-colors">${cleanLabel || 'Chat WhatsApp Admin'} &nearr;</a>`);
+                        }
+                        const isExternal = /^https?:\/\//i.test(cleanUrl);
+                        const attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+                        return hold(`<a href="${cleanUrl}"${attrs} class="underline decoration-blue-300 hover:decoration-blue-600 text-[#2563EB] hover:text-blue-700 font-medium">${cleanLabel}</a>`);
+                    });
+
+                    // 2. Inline code `...` — unwrap site routes cleanly, style other code subtly without raw backticks
+                    s = s.replace(/`([^`\n]+)`/g, (m, inner) => {
+                        const trimmed = inner.trim();
+                        if (/^\/(?:harga|portofolio|joki|templates|pesan|blog)(?:\/[a-z0-9-_]+)?$/i.test(trimmed)) {
+                            return trimmed;
+                        }
+                        return hold(`<span class="font-mono text-[11.5px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${trimmed}</span>`);
+                    });
+
+                    // 3. Raw https:// URLs (convert wa.me into clean WhatsApp action chip)
+                    s = s.replace(/(https?:\/\/[^\s<)]+?)(?=[.,;:!?)]*(?:\s|$))/g, (url) => {
+                        const cleanUrl = url.replace(/&amp;/g, '&');
+                        if (cleanUrl.startsWith('https://wa.me/')) {
+                            return hold(`<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-semibold text-[12px] transition-colors">Chat WhatsApp Admin &nearr;</a>`);
+                        }
+                        const display = cleanUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+                        return hold(`<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="underline decoration-blue-300 hover:decoration-blue-600 text-[#2563EB] hover:text-blue-700 font-medium break-all">${display}</a>`);
+                    });
+
+                    // 4. Clean internal route pills (/harga, /harga/..., /portofolio, /joki, /templates, /pesan, /blog)
+                    s = s.replace(/(^|[\s(,:])(\/(?:harga|portofolio|joki|templates|pesan|blog)(?:\/[a-z0-9-_]+)?)/gi, (m, prefix, path) => {
+                        return prefix + hold(`<a href="${path}" class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-[#2563EB] font-medium text-[11.5px] transition-colors">${path}</a>`);
+                    });
+
+                    // 5. Bold (**text** and __text__) and Italic (*text*)
+                    s = s.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>');
+                    s = s.replace(/__(.+?)__/g, '<strong class="font-semibold text-slate-900">$1</strong>');
+                    s = s.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em class="italic">$2</em>');
+
+                    // 6. Sweep any stray unmatched Markdown syntax tokens so raw ** / ` never leak
+                    s = s.replace(/\*\*/g, '').replace(/`/g, '');
+
+                    // 7. Restore protected HTML tokens
+                    return s.replace(/\u0000TOK(\d+)\u0000/g, (m, i) => tokens[Number(i)] || '');
+                };
+
+                const lines = String(raw).replace(/\r\n/g, '\n').trim().split('\n');
+                const blocks = [];
+                let listType = null; // 'ul' | 'ol' | null
+                let listItems = [];
+
+                const flushList = () => {
+                    if (!listType || listItems.length === 0) return;
+                    if (listType === 'ul') {
+                        blocks.push(`<ul class="space-y-1.5 my-1.5">${listItems.join('')}</ul>`);
+                    } else {
+                        blocks.push(`<ol class="space-y-1.5 my-1.5">${listItems.join('')}</ol>`);
+                    }
+                    listType = null;
+                    listItems = [];
+                };
+
+                for (const rawLine of lines) {
+                    const line = rawLine.trim();
+
+                    if (line === '') {
+                        flushList();
+                        continue;
+                    }
+
+                    // Horizontal divider (---, ***, ___)
+                    if (/^(?:[-*_]\s*){3,}$/.test(line)) {
+                        flushList();
+                        blocks.push('<hr class="my-2.5 border-slate-200/80">');
+                        continue;
+                    }
+
+                    // Markdown heading (#, ##, ###, ...)
+                    const headingMatch = line.match(/^#{1,6}\s+(.+)$/);
+                    if (headingMatch) {
+                        flushList();
+                        const titleHtml = formatInline(headingMatch[1].replace(/\s+#+$/, ''));
+                        blocks.push(`<div class="font-semibold text-slate-900 text-[13px] leading-snug mt-3 first:mt-0 mb-1">${titleHtml}</div>`);
+                        continue;
+                    }
+
+                    // Blockquote (> note)
+                    const quoteMatch = line.match(/^>\s+(.+)$/);
+                    if (quoteMatch) {
+                        flushList();
+                        blocks.push(`<div class="border-l-2 border-blue-400 bg-blue-50/50 pl-2.5 py-1 my-1.5 rounded-r-md text-[12.5px] text-slate-700">${formatInline(quoteMatch[1])}</div>`);
+                        continue;
+                    }
+
+                    // Unordered bullet (* item, - item, • item)
+                    const ulMatch = line.match(/^(?:[-*•])\s+(.+)$/);
+                    if (ulMatch) {
+                        if (listType !== 'ul') flushList();
+                        listType = 'ul';
+                        listItems.push(
+                            `<li class="flex items-start gap-2 leading-relaxed">` +
+                                `<span class="w-1.5 h-1.5 rounded-full bg-[#2563EB]/75 mt-[7px] shrink-0"></span>` +
+                                `<span class="flex-1 min-w-0">${formatInline(ulMatch[1])}</span>` +
+                            `</li>`
+                        );
+                        continue;
+                    }
+
+                    // Ordered list (1. item or 1) item)
+                    const olMatch = line.match(/^(\d+)[.)]\s+(.+)$/);
+                    if (olMatch) {
+                        if (listType !== 'ol') flushList();
+                        listType = 'ol';
+                        listItems.push(
+                            `<li class="flex items-start gap-2 leading-relaxed">` +
+                                `<span class="text-[11.5px] font-bold text-[#2563EB] tabular-nums mt-[1px] shrink-0">${olMatch[1]}.</span>` +
+                                `<span class="flex-1 min-w-0">${formatInline(olMatch[2])}</span>` +
+                            `</li>`
+                        );
+                        continue;
+                    }
+
+                    // Regular paragraph line
+                    flushList();
+                    blocks.push(`<p class="leading-relaxed my-1.5 first:mt-0 last:mb-0">${formatInline(line)}</p>`);
+                }
+
+                flushList();
+                return `<div class="ai-rich-msg text-[13px] text-slate-700 break-words">${blocks.join('')}</div>`;
             },
         };
     }

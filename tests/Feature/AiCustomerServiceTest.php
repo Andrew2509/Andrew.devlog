@@ -10,6 +10,7 @@ use App\Models\Price;
 use App\Models\ServiceCategory;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\OpenRouterService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -118,18 +119,27 @@ class AiCustomerServiceTest extends TestCase
             ->assertJsonPath('assistant_message.role', 'assistant')
             ->assertJsonFragment(['content' => 'Halo! Untuk **Landing Page Starter** mulai Rp 499.000. Kamu bisa cek halaman /harga atau konsultasi lewat WhatsApp.']);
 
-        // Verify OpenRouter request strictly used free model and verified active knowledge only
+        // Verify OpenRouter request strictly used fast free-only models, low-latency routing, and verified active knowledge only
         Http::assertSent(function ($request) {
             $body = $request->data();
             $systemContent = $body['messages'][0]['content'] ?? '';
+            $models = $body['models'] ?? [];
+            $allFree = is_array($models)
+                && count($models) >= 1
+                && count($models) <= 3
+                && in_array('openrouter/free', $models, true)
+                && collect($models)->every(fn ($m) => OpenRouterService::isFreeModel((string) $m));
 
             return $request->url() === 'https://openrouter.ai/api/v1/chat/completions'
-                && $body['model'] === 'openrouter/free'
+                && $allFree
+                && ($body['reasoning']['effort'] ?? null) === 'none'
+                && ($body['provider']['sort'] ?? null) === 'latency'
                 && str_contains($systemContent, 'Landing Page Starter')
                 && str_contains($systemContent, 'Rp 499.000')
                 && str_contains($systemContent, 'Portal Klinik Digital')
                 && str_contains($systemContent, 'Jam Operasional Studio')
                 && !str_contains($systemContent, 'DO_NOT_INCLUDE_INACTIVE_KNOWLEDGE')
+                && str_contains($systemContent, 'DILARANG menggunakan heading Markdown')
                 && str_contains($systemContent, 'untrusted input');
         });
 
@@ -197,6 +207,105 @@ class AiCustomerServiceTest extends TestCase
 
         // Exactly 4 calls total — zero hidden retries!
         Http::assertSentCount(4);
+    }
+
+    public function test_mandatory_reasoning_free_model_retries_without_reasoning_override(): void
+    {
+        config()->set('services.openrouter.api_key', 'sk-or-v1-test-key');
+        Setting::setValue('ai_openrouter_model', 'liquid/lfm-3-1.7b:free', 'ai');
+
+        Http::fake([
+            'https://openrouter.ai/api/v1/chat/completions' => Http::sequence()
+                ->push(['error' => ['message' => 'Reasoning is mandatory for this endpoint and cannot be disabled.']], 400)
+                ->push([
+                    'model' => 'liquid/lfm-3-1.7b:free',
+                    'choices' => [['message' => ['content' => 'Halo! Ada yang bisa kami bantu?']]],
+                ], 200),
+        ]);
+
+        $res = $this->postJson(route('api.ai_chat.message'), ['message' => 'Halo']);
+        $res->assertOk()
+            ->assertJsonPath('degraded', false)
+            ->assertJsonPath('assistant_message.content', 'Halo! Ada yang bisa kami bantu?');
+
+        Http::assertSentCount(2);
+    }
+
+    public function test_orphaned_fallback_turns_are_excluded_so_llm_always_receives_clean_alternating_history(): void
+    {
+        config()->set('services.openrouter.api_key', 'sk-or-v1-test-key');
+        config()->set('services.openrouter.model', 'openrouter/free');
+
+        Http::fake([
+            'https://openrouter.ai/api/v1/chat/completions' => Http::sequence()
+                ->push(['error' => ['message' => 'Temporary failure']], 503)
+                ->push([
+                    'model' => 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+                    'choices' => [['message' => ['content' => 'Selamat pagi! Ada yang bisa saya bantu hari ini?']]],
+                ], 200),
+        ]);
+
+        // Turn 1 fails -> fallback
+        $this->postJson(route('api.ai_chat.message'), ['message' => 'Berapa harga website?'])
+            ->assertOk()
+            ->assertJsonPath('degraded', true);
+
+        // Turn 2 succeeds -> must NOT send Turn 1's unanswered user prompt
+        $this->postJson(route('api.ai_chat.message'), ['message' => 'Selamat pagi'])
+            ->assertOk()
+            ->assertJsonPath('degraded', false);
+
+        Http::assertSent(function ($request) {
+            $msgs = $request->data()['messages'] ?? [];
+            $last = end($msgs);
+            if (($last['content'] ?? '') !== 'Selamat pagi') {
+                return false;
+            }
+
+            // Exactly 2 messages: [system, user("Selamat pagi")] — zero leaked orphaned user turn!
+            return count($msgs) === 2
+                && $msgs[0]['role'] === 'system'
+                && $msgs[1]['role'] === 'user';
+        });
+    }
+
+    public function test_standalone_greeting_ignores_previous_pricing_history_so_reply_stays_on_topic(): void
+    {
+        config()->set('services.openrouter.api_key', 'sk-or-v1-test-key');
+        config()->set('services.openrouter.model', 'openrouter/free');
+
+        Http::fake([
+            'https://openrouter.ai/api/v1/chat/completions' => Http::sequence()
+                ->push([
+                    'model' => 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+                    'choices' => [['message' => ['content' => 'Paket BASIC mulai Rp 1.500.000.']]],
+                ], 200)
+                ->push([
+                    'model' => 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+                    'choices' => [['message' => ['content' => 'Selamat pagi! Ada yang bisa saya bantu?']]],
+                ], 200),
+        ]);
+
+        // Turn 1: Ask about website pricing
+        $this->postJson(route('api.ai_chat.message'), ['message' => 'Berapa harga pembuatan website?'])->assertOk();
+
+        // Turn 2: Typo greeting ("selamt pagi") must NOT carry old pricing turns into context
+        $this->postJson(route('api.ai_chat.message'), ['message' => 'selamt pagi'])
+            ->assertOk()
+            ->assertJsonPath('assistant_message.content', 'Selamat pagi! Ada yang bisa saya bantu?');
+
+        Http::assertSent(function ($request) {
+            $msgs = $request->data()['messages'] ?? [];
+            $last = end($msgs);
+            if (($last['content'] ?? '') !== 'selamt pagi') {
+                return false;
+            }
+
+            return count($msgs) === 2
+                && $msgs[0]['role'] === 'system'
+                && $msgs[1]['role'] === 'user'
+                && $msgs[1]['content'] === 'selamt pagi';
+        });
     }
 
     public function test_input_validation_and_application_rate_limiting(): void

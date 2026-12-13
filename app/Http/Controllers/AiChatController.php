@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 class AiChatController extends Controller
 {
     private const SESSION_TOKEN_KEY = 'ai_chat_visitor_token';
-    private const MAX_HISTORY_FOR_LLM = 8;
+    private const MAX_HISTORY_PAIRS_FOR_LLM = 2;
     private const MAX_HISTORY_FOR_UI = 40;
 
     public function __construct(
@@ -99,19 +99,44 @@ class AiChatController extends Controller
             'status' => 'completed',
         ]);
 
-        // Build strictly bounded history payload for OpenRouter
-        $recentHistory = $conversation->messages()
-            ->where('status', 'completed')
-            ->latest('id')
-            ->take(self::MAX_HISTORY_FOR_LLM)
-            ->get()
-            ->reverse()
-            ->map(fn (AiMessage $m) => [
-                'role' => $m->role === 'assistant' ? 'assistant' : 'user',
-                'content' => $m->content,
-            ])
-            ->values()
-            ->all();
+        // Standalone greetings don't need prior topic history — keeps replies 100% on-topic & sub-second fast
+        if ($this->isStandaloneGreeting($cleanMessage)) {
+            $recentHistory = [[
+                'role' => 'user',
+                'content' => $cleanMessage,
+            ]];
+        } else {
+            // Build strictly alternating completed (user -> assistant) prior turns, ending with the current user message.
+            // This prevents orphaned unanswered user turns (from prior fallbacks) from confusing the AI into answering older prompts.
+            $priorMessages = $conversation->messages()
+                ->where('id', '<', $userMsg->id)
+                ->latest('id')
+                ->take(16)
+                ->get()
+                ->reverse()
+                ->values();
+
+            $cleanPairs = [];
+            $pendingUser = null;
+            foreach ($priorMessages as $m) {
+                if ($m->role === 'user' && $m->status === 'completed') {
+                    $pendingUser = $m->content;
+                } elseif ($m->role === 'assistant' && $m->status === 'completed' && $pendingUser !== null) {
+                    $cleanPairs[] = ['role' => 'user', 'content' => $pendingUser];
+                    $cleanPairs[] = ['role' => 'assistant', 'content' => $m->content];
+                    $pendingUser = null;
+                } else {
+                    // Any fallback/interrupted turn resets the pending user so orphaned prompts never leak
+                    $pendingUser = null;
+                }
+            }
+
+            $boundedPrior = array_slice($cleanPairs, -(self::MAX_HISTORY_PAIRS_FOR_LLM * 2));
+            $recentHistory = array_merge($boundedPrior, [[
+                'role' => 'user',
+                'content' => $cleanMessage,
+            ]]);
+        }
 
         $payload = array_merge(
             [[
@@ -122,6 +147,10 @@ class AiChatController extends Controller
         );
 
         $result = $this->openRouter->chat($payload);
+
+        if (!$result['ok']) {
+            $userMsg->update(['status' => 'fallback']);
+        }
 
         $assistantMsg = AiMessage::create([
             'conversation_id' => $conversation->id,
@@ -174,6 +203,21 @@ class AiChatController extends Controller
         }
 
         return $token;
+    }
+
+    private function isStandaloneGreeting(string $message): bool
+    {
+        $normalized = Str::lower(trim((string) preg_replace('/[^\p{L}\p{N}\s]+/u', ' ', $message)));
+        $normalized = (string) preg_replace('/\s+/', ' ', $normalized);
+
+        if ($normalized === '' || mb_strlen($normalized) > 36) {
+            return false;
+        }
+
+        return (bool) preg_match(
+            '/^(?:ha+l+o+|he+l+o+|ha+i+|h+i+|hey|p+|permisi|tes|test|ass?alam\w*(?:\s+alaikum)?|salam|(?:sela?ma?t|slmt|met)\s+(?:pagi|siang|sore|malam)|pagi|siang|sore|malam|good\s+(?:morning|afternoon|evening))(?:\s+(?:min|admin|kak|bang|mas|mbak|bro|andrew|ai|studio))?$/u',
+            $normalized
+        );
     }
 
     private function formatMessage(AiMessage $msg): array

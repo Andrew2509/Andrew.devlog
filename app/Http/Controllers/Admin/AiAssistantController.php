@@ -7,6 +7,7 @@ use App\Models\AiConversation;
 use App\Models\AiKnowledgeItem;
 use App\Models\AiMessage;
 use App\Models\Setting;
+use App\Services\AiKnowledgeContextService;
 use App\Services\OpenRouterService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -82,6 +83,8 @@ class AiAssistantController extends Controller
         } elseif (trim((string) $request->input('ai_openrouter_api_key', '')) !== '') {
             Setting::setValue('ai_openrouter_api_key', trim((string) $request->input('ai_openrouter_api_key')), 'ai');
         }
+
+        AiKnowledgeContextService::forgetCache();
 
         return redirect()->route('admin.ai.settings')->with('success', 'Konfigurasi Provider & Andrew AI Assistant berhasil disimpan.');
     }
@@ -160,6 +163,8 @@ class AiAssistantController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
+        AiKnowledgeContextService::forgetCache();
+
         return redirect()->route('admin.ai.knowledge.index')->with('success', 'Item pengetahuan AI berhasil ditambahkan.');
     }
 
@@ -187,12 +192,15 @@ class AiAssistantController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
+        AiKnowledgeContextService::forgetCache();
+
         return redirect()->route('admin.ai.knowledge.index')->with('success', 'Item pengetahuan AI berhasil diperbarui.');
     }
 
     public function knowledgeToggle(AiKnowledgeItem $knowledge)
     {
         $knowledge->update(['is_active' => !$knowledge->is_active]);
+        AiKnowledgeContextService::forgetCache();
 
         if (request()->expectsJson()) {
             return response()->json([
@@ -207,6 +215,7 @@ class AiAssistantController extends Controller
     public function knowledgeDestroy(AiKnowledgeItem $knowledge)
     {
         $knowledge->delete();
+        AiKnowledgeContextService::forgetCache();
         return redirect()->route('admin.ai.knowledge.index')->with('success', 'Item pengetahuan AI berhasil dihapus.');
     }
 
