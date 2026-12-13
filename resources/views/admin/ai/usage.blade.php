@@ -21,7 +21,7 @@
 
 <x-admin.page-header
     title="AI Assistant — Statistik Penggunaan"
-    subtitle="Data pemakaian aktual percakapan, token OpenRouter, latensi respons, dan log fallback dari database."
+    subtitle="Data pemakaian aktual percakapan, token AI Provider, latensi respons, dan log fallback dari database."
 >
     <x-slot:actions>
         <a href="{{ route('admin.ai.settings') }}" class="admin-btn-secondary">
@@ -59,7 +59,7 @@
     />
 
     <x-admin.stat-card
-        label="Total Token (Free Tier)"
+        label="Total Token Terpakai"
         :value="number_format($totalTokens)"
         icon="cpu"
         tone="sky"
@@ -71,7 +71,7 @@
         :value="$avgLatencyMs > 0 ? number_format($avgLatencyMs) . ' ms' : '—'"
         icon="activity"
         tone="slate"
-        subtext="Waktu respons API OpenRouter"
+        subtext="Waktu respons API AI Provider"
     />
 </div>
 
@@ -118,7 +118,7 @@
     </div>
 
     <div class="lg:col-span-4 admin-card p-6">
-        <h2 class="font-display text-sm font-bold text-slate-900 mb-4">Model Gratis yang Digunakan</h2>
+        <h2 class="font-display text-sm font-bold text-slate-900 mb-4">Model AI yang Digunakan</h2>
         @if($modelBreakdown->isNotEmpty())
             <div class="space-y-3.5">
                 @foreach($modelBreakdown as $row)
@@ -142,7 +142,7 @@
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
         <div>
             <h2 class="font-display text-sm font-bold text-slate-900">Catatan Gangguan / Fallback Terbaru</h2>
-            <p class="text-xs text-slate-500">Menampilkan respons fallback akibat limit OpenRouter (429), timeout, atau kunci API belum diatur.</p>
+            <p class="text-xs text-slate-500">Menampilkan respons fallback akibat rate limit (429), timeout, atau kunci API belum diatur.</p>
         </div>
         @if($lastHealth)
             <x-admin.status-badge :variant="!empty($lastHealth['healthy']) ? 'success' : 'warning'" dot>
@@ -188,7 +188,7 @@
         <x-admin.empty-state
             icon="check-circle-2"
             title="Tidak ada error atau fallback tercatat"
-            description="Jika OpenRouter mengalami rate limit atau timeout, catatan diagnostik akan tampil otomatis di sini."
+            description="Jika provider AI mengalami rate limit atau timeout, catatan diagnostik akan tampil otomatis di sini."
             class="py-10"
         />
     @endif

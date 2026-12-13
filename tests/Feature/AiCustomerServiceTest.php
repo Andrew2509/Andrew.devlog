@@ -47,8 +47,79 @@ class AiCustomerServiceTest extends TestCase
             ->assertDontSee('sk-or-v1-SUPER-SECRET-NEVER-LEAK');
     }
 
+    public function test_default_aicoding_partner_provider_sends_exact_sonnet_55_request_and_admin_config(): void
+    {
+        config()->set('services.ai.provider', 'aicoding');
+        config()->set('services.aicoding.api_key', 'aicoding-secret-test-key');
+        config()->set('services.aicoding.model', 'sonnet-55');
+        config()->set('services.aicoding.base_url', 'https://partner.api-github.com/v1');
+
+        Http::fake([
+            'https://partner.api-github.com/v1/chat/completions' => Http::response([
+                'model' => 'sonnet-55',
+                'choices' => [[
+                    'message' => [
+                        'role' => 'assistant',
+                        'content' => 'Halo! Kabar baik, ada yang bisa saya bantu hari ini?',
+                    ],
+                ]],
+                'usage' => [
+                    'prompt_tokens' => 120,
+                    'completion_tokens' => 25,
+                    'total_tokens' => 145,
+                ],
+            ], 200),
+        ]);
+
+        $res = $this->postJson(route('api.ai_chat.message'), [
+            'message' => 'Halo, apa kabar?',
+        ]);
+
+        $res->assertOk()
+            ->assertJsonPath('degraded', false)
+            ->assertJsonPath('assistant_message.content', 'Halo! Kabar baik, ada yang bisa saya bantu hari ini?');
+
+        Http::assertSent(function ($request) {
+            $body = $request->data();
+
+            return $request->url() === 'https://partner.api-github.com/v1/chat/completions'
+                && $request->hasHeader('Authorization', 'Bearer aicoding-secret-test-key')
+                && ($body['model'] ?? null) === 'sonnet-55'
+                && !array_key_exists('models', $body)
+                && !array_key_exists('reasoning', $body)
+                && !array_key_exists('provider', $body)
+                && is_array($body['messages'] ?? null)
+                && ($body['messages'][count($body['messages']) - 1]['content'] ?? null) === 'Halo, apa kabar?';
+        });
+
+        // Admin Panel can save & test AI Coding Partner API cleanly without free-suffix restriction
+        $admin = $this->createAdmin();
+        $this->actingAs($admin)->post(route('admin.ai.settings.update'), [
+            'ai_chat_enabled' => '1',
+            'ai_provider' => 'aicoding',
+            'ai_openrouter_model' => 'sonnet-55',
+            'ai_openrouter_api_key' => 'aicoding-admin-key-999',
+            'ai_openrouter_base_url' => 'https://partner.api-github.com/v1',
+            'ai_welcome_message' => 'Halo dari Partner API!',
+            'ai_max_tokens' => 350,
+            'ai_temperature' => 0.4,
+            'ai_rate_limit_per_min' => 12,
+        ])->assertRedirect(route('admin.ai.settings'));
+
+        $this->actingAs($admin)->get(route('admin.ai.settings'))
+            ->assertOk()
+            ->assertSee('https://partner.api-github.com/v1')
+            ->assertSee('sonnet-55')
+            ->assertDontSee('aicoding-admin-key-999');
+
+        $this->actingAs($admin)->post(route('admin.ai.settings.test'))
+            ->assertRedirect(route('admin.ai.settings'))
+            ->assertSessionHas('success');
+    }
+
     public function test_chat_sends_verified_business_context_uses_free_model_and_persists_history(): void
     {
+        config()->set('services.ai.provider', 'openrouter');
         config()->set('services.openrouter.api_key', 'sk-or-v1-test-key');
         config()->set('services.openrouter.model', 'openrouter/free');
 
@@ -182,6 +253,7 @@ class AiCustomerServiceTest extends TestCase
 
     public function test_openrouter_errors_return_friendly_fallback_without_retries_or_paid_switch(): void
     {
+        config()->set('services.ai.provider', 'openrouter');
         config()->set('services.openrouter.api_key', 'sk-or-v1-test-key');
         config()->set('services.openrouter.model', 'openrouter/free');
 
@@ -211,6 +283,7 @@ class AiCustomerServiceTest extends TestCase
 
     public function test_mandatory_reasoning_free_model_retries_without_reasoning_override(): void
     {
+        config()->set('services.ai.provider', 'openrouter');
         config()->set('services.openrouter.api_key', 'sk-or-v1-test-key');
         Setting::setValue('ai_openrouter_model', 'liquid/lfm-3-1.7b:free', 'ai');
 
@@ -233,6 +306,7 @@ class AiCustomerServiceTest extends TestCase
 
     public function test_orphaned_fallback_turns_are_excluded_so_llm_always_receives_clean_alternating_history(): void
     {
+        config()->set('services.ai.provider', 'openrouter');
         config()->set('services.openrouter.api_key', 'sk-or-v1-test-key');
         config()->set('services.openrouter.model', 'openrouter/free');
 
@@ -271,6 +345,7 @@ class AiCustomerServiceTest extends TestCase
 
     public function test_standalone_greeting_ignores_previous_pricing_history_so_reply_stays_on_topic(): void
     {
+        config()->set('services.ai.provider', 'openrouter');
         config()->set('services.openrouter.api_key', 'sk-or-v1-test-key');
         config()->set('services.openrouter.model', 'openrouter/free');
 
@@ -310,6 +385,7 @@ class AiCustomerServiceTest extends TestCase
 
     public function test_input_validation_and_application_rate_limiting(): void
     {
+        config()->set('services.ai.provider', 'openrouter');
         config()->set('services.openrouter.api_key', 'sk-or-v1-test-key');
         Setting::setValue('ai_rate_limit_per_min', '3', 'ai');
 

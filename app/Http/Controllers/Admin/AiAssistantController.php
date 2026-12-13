@@ -22,44 +22,49 @@ class AiAssistantController extends Controller
     public function settings()
     {
         $hasDbKey = trim((string) setting('ai_openrouter_api_key', '')) !== '';
-        $hasEnvKey = trim((string) config('services.openrouter.api_key', '')) !== '';
+        $hasEnvKey = $this->openRouter->hasEnvApiKey();
 
         return view('admin.ai.settings', [
             'enabled' => $this->openRouter->isEnabled(),
             'provider' => $this->openRouter->getProvider(),
+            'providerLabel' => $this->openRouter->getProviderLabel(),
             'model' => $this->openRouter->getModel(),
             'welcomeMessage' => $this->openRouter->getWelcomeMessage(),
             'maxTokens' => $this->openRouter->getMaxTokens(),
             'temperature' => $this->openRouter->getTemperature(),
             'rateLimitPerMin' => $this->openRouter->getRateLimitPerMinute(),
             'baseUrl' => $this->openRouter->getBaseUrl(),
+            'endpointUrl' => $this->openRouter->getCompletionsEndpoint(),
             'siteUrl' => $this->openRouter->getSiteUrl(),
             'appName' => $this->openRouter->getAppName(),
             'hasDbKey' => $hasDbKey,
             'hasEnvKey' => $hasEnvKey,
             'hasAnyKey' => $hasDbKey || $hasEnvKey,
             'lastHealth' => $this->openRouter->getLastHealth(),
+            'recommendedAicodingModels' => OpenRouterService::RECOMMENDED_AICODING_MODELS,
             'recommendedModels' => OpenRouterService::RECOMMENDED_FREE_MODELS,
         ]);
     }
 
     public function updateSettings(Request $request)
     {
+        $selectedProvider = (string) $request->input('ai_provider', OpenRouterService::PROVIDER_AICODING);
+
         $request->validate([
-            'ai_provider' => 'nullable|in:openrouter',
+            'ai_provider' => 'required|in:aicoding,openrouter',
             'ai_openrouter_model' => [
                 'required',
                 'string',
                 'max:120',
-                function (string $attribute, mixed $value, \Closure $fail) {
-                    if (!OpenRouterService::isFreeModel((string) $value)) {
-                        $fail('Hanya model gratis yang diizinkan (gunakan "openrouter/free" atau model berakhiran ":free").');
+                function (string $attribute, mixed $value, \Closure $fail) use ($selectedProvider) {
+                    if ($selectedProvider === OpenRouterService::PROVIDER_OPENROUTER && !OpenRouterService::isFreeModel((string) $value)) {
+                        $fail('Untuk provider OpenRouter, hanya model gratis yang diizinkan (gunakan "openrouter/free" atau model berakhiran ":free").');
                     }
                 },
             ],
             'ai_openrouter_base_url' => 'required|url|max:255',
             'ai_openrouter_site_url' => 'nullable|url|max:255',
-            'ai_openrouter_app_name' => 'required|string|max:120',
+            'ai_openrouter_app_name' => 'nullable|string|max:120',
             'ai_welcome_message' => 'required|string|max:1000',
             'ai_max_tokens' => 'required|integer|min:120|max:1000',
             'ai_temperature' => 'required|numeric|min:0|max:1',
@@ -68,11 +73,11 @@ class AiAssistantController extends Controller
         ]);
 
         Setting::setValue('ai_chat_enabled', $request->boolean('ai_chat_enabled') ? '1' : '0', 'ai');
-        Setting::setValue('ai_provider', $request->input('ai_provider', 'openrouter'), 'ai');
+        Setting::setValue('ai_provider', $selectedProvider, 'ai');
         Setting::setValue('ai_openrouter_model', trim((string) $request->input('ai_openrouter_model')), 'ai');
         Setting::setValue('ai_openrouter_base_url', rtrim(trim((string) $request->input('ai_openrouter_base_url')), '/'), 'ai');
         Setting::setValue('ai_openrouter_site_url', trim((string) $request->input('ai_openrouter_site_url', '')), 'ai');
-        Setting::setValue('ai_openrouter_app_name', trim((string) $request->input('ai_openrouter_app_name')), 'ai');
+        Setting::setValue('ai_openrouter_app_name', trim((string) $request->input('ai_openrouter_app_name', '')) ?: setting('site_name', 'Andrew.DevLog Studio'), 'ai');
         Setting::setValue('ai_welcome_message', trim((string) $request->input('ai_welcome_message')), 'ai');
         Setting::setValue('ai_max_tokens', (string) $request->integer('ai_max_tokens'), 'ai');
         Setting::setValue('ai_temperature', number_format((float) $request->input('ai_temperature'), 2, '.', ''), 'ai');
@@ -92,15 +97,16 @@ class AiAssistantController extends Controller
     public function testConnection()
     {
         $res = $this->openRouter->testConnection();
+        $providerLabel = $this->openRouter->getProviderLabel();
 
         if ($res['ok']) {
             return redirect()->route('admin.ai.settings')->with(
                 'success',
-                "Koneksi OpenRouter berhasil! Model aktif: {$res['model']} ({$res['latency_ms']} ms)."
+                "Koneksi {$providerLabel} berhasil! Model aktif: {$res['model']} ({$res['latency_ms']} ms)."
             );
         }
 
-        $reason = $res['health']['message'] ?? 'Gagal terhubung ke OpenRouter.';
+        $reason = $res['health']['message'] ?? "Gagal terhubung ke {$providerLabel}.";
         $code = $res['error_code'] ? " [{$res['error_code']}]" : '';
 
         return redirect()->route('admin.ai.settings')->with('error', "Uji koneksi gagal{$code}: {$reason}");

@@ -13,7 +13,7 @@
 @section('admin_content')
 <x-admin.page-header
     title="Konfigurasi Andrew AI Assistant"
-    subtitle="Kelola seluruh kredensial & konfigurasi provider OpenRouter (model gratis), pesan sambutan, parameter respons, serta rate limit langsung dari Admin Panel."
+    subtitle="Kelola kredensial & endpoint AI Provider (AI Coding Partner API / OpenRouter), pesan sambutan, parameter respons, dan rate limit langsung dari Admin Panel."
 >
     <x-slot:actions>
         <form action="{{ route('admin.ai.settings.test') }}" method="POST" class="inline">
@@ -85,13 +85,37 @@
     <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-sm text-amber-900">
         <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
         <div>
-            <p class="font-semibold">Peringatan Provider OpenRouter ({{ $lastHealth['error_code'] ?? 'ERROR' }})</p>
+            <p class="font-semibold">Peringatan Provider {{ $providerLabel }} ({{ $lastHealth['error_code'] ?? 'ERROR' }})</p>
             <p class="text-xs text-amber-800 mt-0.5">{{ $lastHealth['message'] }} — Pengunjung sementara menerima pesan fallback ramah dan diarahkan ke WhatsApp.</p>
         </div>
     </div>
 @endif
 
-<div class="max-w-4xl" x-data="{ selectedModel: @js(old('ai_openrouter_model', $model)) }">
+<div
+    class="max-w-4xl"
+    x-data="{
+        selectedProvider: @js(old('ai_provider', $provider)),
+        selectedModel: @js(old('ai_openrouter_model', $model)),
+        selectedBaseUrl: @js(old('ai_openrouter_base_url', $baseUrl)),
+        onProviderChange() {
+            if (this.selectedProvider === 'aicoding') {
+                if (!this.selectedBaseUrl || this.selectedBaseUrl.includes('openrouter.ai')) {
+                    this.selectedBaseUrl = 'https://partner.api-github.com/v1';
+                }
+                if (!this.selectedModel || this.selectedModel === 'openrouter/free' || this.selectedModel.endsWith(':free')) {
+                    this.selectedModel = 'sonnet-55';
+                }
+            } else if (this.selectedProvider === 'openrouter') {
+                if (!this.selectedBaseUrl || this.selectedBaseUrl.includes('partner.api-github.com')) {
+                    this.selectedBaseUrl = 'https://openrouter.ai/api/v1';
+                }
+                if (!this.selectedModel || (this.selectedModel !== 'openrouter/free' && !this.selectedModel.endsWith(':free'))) {
+                    this.selectedModel = 'openrouter/free';
+                }
+            }
+        }
+    }"
+>
     <form action="{{ route('admin.ai.settings.update') }}" method="POST" class="space-y-6">
         @csrf
 
@@ -99,10 +123,12 @@
         <div class="admin-card p-6 sm:p-8 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                 <div>
-                    <h2 class="font-display text-base font-bold text-slate-900">Provider AI &amp; Kredensial OpenRouter</h2>
+                    <h2 class="font-display text-base font-bold text-slate-900">Provider AI &amp; Kredensial API</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Isi langsung lewat Admin Panel tanpa perlu mengedit file <code class="font-mono">.env</code> secara manual.</p>
                 </div>
-                <x-admin.status-badge variant="primary" dot>Free-First Mode</x-admin.status-badge>
+                <x-admin.status-badge variant="primary" dot>
+                    <span x-text="selectedProvider === 'openrouter' ? 'OpenRouter Free-First' : 'Partner API (OpenAI-Compatible)'">{{ $provider === 'openrouter' ? 'OpenRouter Free-First' : 'Partner API (OpenAI-Compatible)' }}</span>
+                </x-admin.status-badge>
             </div>
 
             {{-- Master Toggle --}}
@@ -121,20 +147,21 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                     <label for="ai_provider" class="admin-label">AI Provider</label>
-                    <select name="ai_provider" id="ai_provider" class="admin-select">
+                    <select name="ai_provider" id="ai_provider" x-model="selectedProvider" @change="onProviderChange()" class="admin-select">
+                        <option value="aicoding" {{ old('ai_provider', $provider) === 'aicoding' ? 'selected' : '' }}>AI Coding Partner API (partner.api-github.com)</option>
                         <option value="openrouter" {{ old('ai_provider', $provider) === 'openrouter' ? 'selected' : '' }}>OpenRouter API (Free-First)</option>
                     </select>
-                    <p class="admin-help">Kompatibel dengan endpoint OpenRouter Chat Completions.</p>
+                    <p class="admin-help" x-text="selectedProvider === 'openrouter' ? 'Menggunakan OpenRouter Chat Completions khusus model gratis.' : 'Menggunakan endpoint OpenAI-compatible (Authorization: Bearer AICODING_API_KEY).'"></p>
                 </div>
 
                 <div>
                     <label for="ai_openrouter_api_key" class="admin-label">
-                        OpenRouter API Key
-                        <span class="font-mono text-[11px] font-normal text-slate-400 ml-1">OPENROUTER_API_KEY</span>
+                        API Key
+                        <span class="font-mono text-[11px] font-normal text-slate-400 ml-1" x-text="selectedProvider === 'openrouter' ? 'OPENROUTER_API_KEY' : 'AICODING_API_KEY'">{{ $provider === 'openrouter' ? 'OPENROUTER_API_KEY' : 'AICODING_API_KEY' }}</span>
                     </label>
                     <input type="password" name="ai_openrouter_api_key" id="ai_openrouter_api_key" autocomplete="new-password" value=""
                            class="admin-input font-mono text-xs @error('ai_openrouter_api_key') is-invalid @enderror"
-                           placeholder="{{ $hasDbKey ? '•••••••••••• (tersimpan, kosongkan untuk mempertahankan)' : ($hasEnvKey ? 'Aktif dari .env — isi di sini untuk override' : 'sk-or-v1-...') }}">
+                           placeholder="{{ $hasDbKey ? '•••••••••••• (tersimpan, kosongkan untuk mempertahankan)' : ($hasEnvKey ? 'Aktif dari .env — isi di sini untuk override' : 'Masukkan API Key provider...') }}">
                     <p class="admin-help">Disimpan aman di server dan tidak pernah ditampilkan kembali ke browser.</p>
                     @if($hasDbKey)
                         <label class="inline-flex items-center gap-2 mt-2 text-xs text-slate-600 cursor-pointer">
@@ -149,13 +176,27 @@
             {{-- Model ID --}}
             <div>
                 <label for="ai_openrouter_model" class="admin-label">
-                    Model Gratis OpenRouter <span class="text-red-500">*</span>
-                    <span class="font-mono text-[11px] font-normal text-slate-400 ml-1">OPENROUTER_MODEL</span>
+                    Model AI <span class="text-red-500">*</span>
+                    <span class="font-mono text-[11px] font-normal text-slate-400 ml-1" x-text="selectedProvider === 'openrouter' ? 'OPENROUTER_MODEL' : 'AICODING_MODEL'">{{ $provider === 'openrouter' ? 'OPENROUTER_MODEL' : 'AICODING_MODEL' }}</span>
                 </label>
                 <input type="text" name="ai_openrouter_model" id="ai_openrouter_model" x-model="selectedModel" value="{{ old('ai_openrouter_model', $model) }}" required
                        class="admin-input font-mono text-xs @error('ai_openrouter_model') is-invalid @enderror"
-                       placeholder="openrouter/free">
-                <div class="mt-2 flex flex-wrap gap-1.5">
+                       :placeholder="selectedProvider === 'openrouter' ? 'openrouter/free' : 'sonnet-55'">
+
+                {{-- Preset chips for AI Coding Partner API --}}
+                <div x-show="selectedProvider === 'aicoding'" class="mt-2 flex flex-wrap gap-1.5">
+                    @foreach($recommendedAicodingModels as $mId => $mLabel)
+                        <button type="button" @click="selectedModel = @js($mId)"
+                                :class="selectedModel === @js($mId) ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'"
+                                class="px-2.5 py-1 rounded-md border text-[11px] font-mono transition-colors cursor-pointer"
+                                title="{{ $mLabel }}">
+                            {{ $mId }}
+                        </button>
+                    @endforeach
+                </div>
+
+                {{-- Preset chips for OpenRouter Free Models --}}
+                <div x-show="selectedProvider === 'openrouter'" x-cloak class="mt-2 flex flex-wrap gap-1.5">
                     @foreach($recommendedModels as $mId => $mLabel)
                         <button type="button" @click="selectedModel = @js($mId)"
                                 :class="selectedModel === @js($mId) ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'"
@@ -165,25 +206,27 @@
                         </button>
                     @endforeach
                 </div>
-                <p class="admin-help">Sistem hanya mengizinkan <code class="font-mono">openrouter/free</code> atau model berakhiran <code class="font-mono">:free</code> agar tidak berpindah ke model berbayar.</p>
+
+                <p class="admin-help" x-show="selectedProvider === 'aicoding'">Default model Partner API: <code class="font-mono">sonnet-55</code>. Kamu dapat mengganti ke model lain yang didukung endpoint.</p>
+                <p class="admin-help" x-show="selectedProvider === 'openrouter'" x-cloak>Untuk OpenRouter, sistem hanya mengizinkan <code class="font-mono">openrouter/free</code> atau model berakhiran <code class="font-mono">:free</code>.</p>
                 @error('ai_openrouter_model')<p class="admin-error">{{ $message }}</p>@enderror
             </div>
 
-            {{-- Base URL, Site URL, App Name --}}
+            {{-- Base URL (+ Optional OpenRouter Headers) --}}
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2 border-t border-slate-100">
-                <div>
+                <div :class="selectedProvider === 'aicoding' ? 'md:col-span-3' : ''">
                     <label for="ai_openrouter_base_url" class="admin-label">
                         Base URL <span class="text-red-500">*</span>
-                        <span class="block font-mono text-[10px] font-normal text-slate-400">OPENROUTER_BASE_URL</span>
+                        <span class="block font-mono text-[10px] font-normal text-slate-400" x-text="selectedProvider === 'openrouter' ? 'OPENROUTER_BASE_URL' : 'AICODING_BASE_URL'">{{ $provider === 'openrouter' ? 'OPENROUTER_BASE_URL' : 'AICODING_BASE_URL' }}</span>
                     </label>
-                    <input type="url" name="ai_openrouter_base_url" id="ai_openrouter_base_url" required
+                    <input type="url" name="ai_openrouter_base_url" id="ai_openrouter_base_url" x-model="selectedBaseUrl" required
                            value="{{ old('ai_openrouter_base_url', $baseUrl) }}"
                            class="admin-input font-mono text-xs @error('ai_openrouter_base_url') is-invalid @enderror"
-                           placeholder="https://openrouter.ai/api/v1">
+                           :placeholder="selectedProvider === 'openrouter' ? 'https://openrouter.ai/api/v1' : 'https://partner.api-github.com/v1'">
                     @error('ai_openrouter_base_url')<p class="admin-error">{{ $message }}</p>@enderror
                 </div>
 
-                <div>
+                <div x-show="selectedProvider === 'openrouter'" x-cloak>
                     <label for="ai_openrouter_site_url" class="admin-label">
                         Site URL (Referer)
                         <span class="block font-mono text-[10px] font-normal text-slate-400">OPENROUTER_SITE_URL</span>
@@ -195,12 +238,12 @@
                     @error('ai_openrouter_site_url')<p class="admin-error">{{ $message }}</p>@enderror
                 </div>
 
-                <div>
+                <div x-show="selectedProvider === 'openrouter'" x-cloak>
                     <label for="ai_openrouter_app_name" class="admin-label">
-                        App Name (X-Title) <span class="text-red-500">*</span>
+                        App Name (X-Title)
                         <span class="block font-mono text-[10px] font-normal text-slate-400">OPENROUTER_APP_NAME</span>
                     </label>
-                    <input type="text" name="ai_openrouter_app_name" id="ai_openrouter_app_name" required
+                    <input type="text" name="ai_openrouter_app_name" id="ai_openrouter_app_name"
                            value="{{ old('ai_openrouter_app_name', $appName) }}"
                            class="admin-input text-xs @error('ai_openrouter_app_name') is-invalid @enderror"
                            placeholder="Andrew.DevLog Studio">
@@ -254,7 +297,7 @@
             </div>
 
             <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
-                <span class="text-xs font-mono text-slate-400">Endpoint aktif: {{ $baseUrl }}/chat/completions</span>
+                <span class="text-xs font-mono text-slate-400">Endpoint aktif: {{ $endpointUrl }}</span>
                 <button type="submit" class="admin-btn-primary px-6 py-2.5">
                     <i data-lucide="save" class="w-4 h-4"></i>
                     <span>Simpan Konfigurasi AI</span>

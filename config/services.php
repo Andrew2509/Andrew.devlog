@@ -40,6 +40,17 @@ return [
         'blog_id' => env('BLOGGER_BLOG_ID'),
     ],
 
+    'ai' => [
+        'provider' => env('AI_PROVIDER', 'aicoding'),
+        'timeout' => (int) env('AI_TIMEOUT', env('OPENROUTER_TIMEOUT', 25)),
+    ],
+
+    'aicoding' => [
+        'api_key' => env('AICODING_API_KEY'),
+        'model' => env('AICODING_MODEL', 'sonnet-55'),
+        'base_url' => env('AICODING_BASE_URL', 'https://partner.api-github.com/v1'),
+    ],
+
     'openrouter' => [
         'api_key' => env('OPENROUTER_API_KEY'),
         'model' => env('OPENROUTER_MODEL', 'openrouter/free'),

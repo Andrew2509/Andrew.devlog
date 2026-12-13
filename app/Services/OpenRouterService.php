@@ -10,17 +10,25 @@ use Illuminate\Support\Facades\Log;
 
 class OpenRouterService
 {
+    public const PROVIDER_AICODING = 'aicoding';
+    public const PROVIDER_OPENROUTER = 'openrouter';
+
+    public const DEFAULT_AICODING_BASE_URL = 'https://partner.api-github.com/v1';
+    public const DEFAULT_AICODING_MODEL = 'sonnet-55';
     public const DEFAULT_FREE_MODEL = 'openrouter/free';
     public const HEALTH_CACHE_KEY = 'ai_openrouter_last_health';
 
     /**
-     * Strictly free fast-first fallback chain (max 3 entries per OpenRouter API limit).
-     * Automatically prioritizes low-latency free models and always keeps openrouter/free as final free fallback.
+     * Strictly free fast-first fallback chain for OpenRouter (max 3 entries per OpenRouter API limit).
      */
     public const FAST_FREE_FALLBACK_MODELS = [
         'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
         'nvidia/nemotron-3.5-lightning:free',
         'openrouter/free',
+    ];
+
+    public const RECOMMENDED_AICODING_MODELS = [
+        'sonnet-55' => 'Sonnet 55 (Default AI Coding Partner API)',
     ];
 
     public const RECOMMENDED_FREE_MODELS = [
@@ -37,6 +45,28 @@ class OpenRouterService
         return setting('ai_chat_enabled', '1') === '1';
     }
 
+    public function getProvider(): string
+    {
+        $configured = trim((string) setting('ai_provider', ''));
+        if ($configured === '') {
+            $configured = trim((string) config('services.ai.provider', self::PROVIDER_AICODING));
+        }
+
+        return in_array($configured, [self::PROVIDER_AICODING, self::PROVIDER_OPENROUTER], true)
+            ? $configured
+            : self::PROVIDER_AICODING;
+    }
+
+    public function isOpenRouter(): bool
+    {
+        return $this->getProvider() === self::PROVIDER_OPENROUTER;
+    }
+
+    public function getProviderLabel(): string
+    {
+        return $this->isOpenRouter() ? 'OpenRouter' : 'AI Coding Partner API';
+    }
+
     public function getApiKey(): string
     {
         $dbKey = trim((string) setting('ai_openrouter_api_key', ''));
@@ -44,7 +74,20 @@ class OpenRouterService
             return $dbKey;
         }
 
-        return trim((string) config('services.openrouter.api_key', ''));
+        if ($this->isOpenRouter()) {
+            return trim((string) config('services.openrouter.api_key', ''));
+        }
+
+        return trim((string) config('services.aicoding.api_key', ''));
+    }
+
+    public function hasEnvApiKey(): bool
+    {
+        if ($this->isOpenRouter()) {
+            return trim((string) config('services.openrouter.api_key', '')) !== '';
+        }
+
+        return trim((string) config('services.aicoding.api_key', '')) !== '';
     }
 
     public function hasApiKey(): bool
@@ -55,11 +98,20 @@ class OpenRouterService
     public function getModel(): string
     {
         $configured = trim((string) setting('ai_openrouter_model', ''));
-        if ($configured === '') {
-            $configured = trim((string) config('services.openrouter.model', self::DEFAULT_FREE_MODEL));
+
+        if ($this->isOpenRouter()) {
+            if ($configured === '') {
+                $configured = trim((string) config('services.openrouter.model', self::DEFAULT_FREE_MODEL));
+            }
+
+            return self::isFreeModel($configured) ? $configured : self::DEFAULT_FREE_MODEL;
         }
 
-        return self::isFreeModel($configured) ? $configured : self::DEFAULT_FREE_MODEL;
+        if ($configured === '') {
+            $configured = trim((string) config('services.aicoding.model', self::DEFAULT_AICODING_MODEL));
+        }
+
+        return $configured !== '' ? $configured : self::DEFAULT_AICODING_MODEL;
     }
 
     public static function isFreeModel(string $model): bool
@@ -72,17 +124,27 @@ class OpenRouterService
         return $clean === self::DEFAULT_FREE_MODEL || str_ends_with($clean, ':free');
     }
 
-    public function getProvider(): string
-    {
-        return trim((string) setting('ai_provider', 'openrouter')) ?: 'openrouter';
-    }
-
     public function getBaseUrl(): string
     {
         $dbBase = trim((string) setting('ai_openrouter_base_url', ''));
-        $raw = $dbBase !== '' ? $dbBase : (string) config('services.openrouter.base_url', 'https://openrouter.ai/api/v1');
+        if ($dbBase !== '') {
+            return rtrim($dbBase, '/');
+        }
 
-        return rtrim($raw, '/');
+        if ($this->isOpenRouter()) {
+            return rtrim((string) config('services.openrouter.base_url', 'https://openrouter.ai/api/v1'), '/');
+        }
+
+        return rtrim((string) config('services.aicoding.base_url', self::DEFAULT_AICODING_BASE_URL), '/');
+    }
+
+    public function getCompletionsEndpoint(): string
+    {
+        $base = $this->getBaseUrl();
+
+        return str_ends_with($base, '/chat/completions')
+            ? $base
+            : $base . '/chat/completions';
     }
 
     public function getSiteUrl(): string
@@ -154,65 +216,73 @@ class OpenRouterService
     public function chat(array $messages): array
     {
         $startedAt = microtime(true);
+        $isOpenRouter = $this->isOpenRouter();
+        $providerLabel = $this->getProviderLabel();
         $model = $this->getModel();
         $apiKey = $this->getApiKey();
 
         if ($apiKey === '') {
-            return $this->fallbackResult($model, $startedAt, 'MISSING_API_KEY', 'Layanan AI belum dikonfigurasi oleh administrator.');
+            return $this->fallbackResult($model, $startedAt, 'MISSING_API_KEY', "API Key {$providerLabel} belum dikonfigurasi oleh administrator.");
         }
 
-        if (!self::isFreeModel($model)) {
-            return $this->fallbackResult($model, $startedAt, 'NON_FREE_MODEL_BLOCKED', 'Model yang dipilih bukan model gratis.');
+        if ($isOpenRouter && !self::isFreeModel($model)) {
+            return $this->fallbackResult($model, $startedAt, 'NON_FREE_MODEL_BLOCKED', 'Model OpenRouter yang dipilih bukan model gratis.');
         }
 
-        $endpoint = $this->getBaseUrl() . '/chat/completions';
-        $siteUrl = $this->getSiteUrl();
-        $appName = $this->getAppName();
-        $timeout = max(5, min(45, (int) config('services.openrouter.timeout', 20)));
+        $endpoint = $this->getCompletionsEndpoint();
+        $timeout = max(5, min(45, (int) config('services.ai.timeout', config('services.openrouter.timeout', 25))));
+
+        $headers = [
+            'Content-Type' => 'application/json',
+            'Accept' => 'application/json',
+        ];
 
         $requestPayload = [
             'messages' => $messages,
             'temperature' => $this->getTemperature(),
             'max_tokens' => $this->getMaxTokens(),
-            // Skip slow hidden chain-of-thought reasoning tokens so CS replies arrive in ~1–2.5s
-            'reasoning' => ['effort' => 'none'],
-            'provider' => ['sort' => 'latency'],
         ];
 
-        if ($model === self::DEFAULT_FREE_MODEL) {
-            // Use OpenRouter's native server-side 3-model free fallback array (all strictly :free / openrouter/free)
-            $freeChain = array_values(array_filter(
-                self::FAST_FREE_FALLBACK_MODELS,
-                static fn (string $m) => self::isFreeModel($m)
-            ));
-            $requestPayload['models'] = array_slice($freeChain, 0, 3);
+        if ($isOpenRouter) {
+            $headers['HTTP-Referer'] = $this->getSiteUrl();
+            $headers['X-Title'] = $this->getAppName();
+            // Skip slow hidden chain-of-thought reasoning tokens on OpenRouter free models
+            $requestPayload['reasoning'] = ['effort' => 'none'];
+            $requestPayload['provider'] = ['sort' => 'latency'];
+
+            if ($model === self::DEFAULT_FREE_MODEL) {
+                $freeChain = array_values(array_filter(
+                    self::FAST_FREE_FALLBACK_MODELS,
+                    static fn (string $m) => self::isFreeModel($m)
+                ));
+                $requestPayload['models'] = array_slice($freeChain, 0, 3);
+            } else {
+                $requestPayload['model'] = $model;
+            }
         } else {
+            // Standard OpenAI-compatible Chat Completions payload (e.g. partner.api-github.com / sonnet-55)
             $requestPayload['model'] = $model;
         }
 
         try {
             $http = Http::withToken($apiKey)
-                ->withHeaders([
-                    'HTTP-Referer' => $siteUrl,
-                    'X-Title' => $appName,
-                    'Accept' => 'application/json',
-                ])
-                ->connectTimeout(6)
+                ->withHeaders($headers)
+                ->connectTimeout(8)
                 ->timeout($timeout);
 
             $response = $http->post($endpoint, $requestPayload);
 
-            // Some specialized :free models require reasoning enabled and reject effort=none with HTTP 400 (zero quota consumed).
-            if ($response->status() === 400 && isset($requestPayload['reasoning']) && str_contains(strtolower((string) $response->body()), 'reasoning')) {
+            // Some specialized OpenRouter :free models require reasoning enabled and reject effort=none with HTTP 400 (zero quota consumed).
+            if ($isOpenRouter && $response->status() === 400 && isset($requestPayload['reasoning']) && str_contains(strtolower((string) $response->body()), 'reasoning')) {
                 unset($requestPayload['reasoning']);
                 $response = $http->post($endpoint, $requestPayload);
             }
         } catch (ConnectionException $e) {
-            Log::warning('OpenRouter connection/timeout error', ['message' => $e->getMessage()]);
-            return $this->fallbackResult($model, $startedAt, 'CONNECTION_TIMEOUT', 'Koneksi ke OpenRouter timeout atau terputus.');
+            Log::warning('AI provider connection/timeout error', ['provider' => $this->getProvider(), 'message' => $e->getMessage()]);
+            return $this->fallbackResult($model, $startedAt, 'CONNECTION_TIMEOUT', "Koneksi ke {$providerLabel} timeout atau terputus.");
         } catch (\Throwable $e) {
-            Log::error('OpenRouter unexpected exception', ['message' => $e->getMessage()]);
-            return $this->fallbackResult($model, $startedAt, 'UNEXPECTED_ERROR', 'Terjadi kesalahan internal saat menghubungi OpenRouter.');
+            Log::error('AI provider unexpected exception', ['provider' => $this->getProvider(), 'message' => $e->getMessage()]);
+            return $this->fallbackResult($model, $startedAt, 'UNEXPECTED_ERROR', "Terjadi kesalahan internal saat menghubungi {$providerLabel}.");
         }
 
         $latencyMs = (int) round((microtime(true) - $startedAt) * 1000);
@@ -227,18 +297,19 @@ class OpenRouterService
                 default => "HTTP_{$httpCode}_PROVIDER_ERROR",
             };
 
-            Log::warning('OpenRouter API error response', [
+            Log::warning('AI provider API error response', [
+                'provider' => $this->getProvider(),
                 'status' => $httpCode,
                 'model' => $model,
                 'error_code' => $errorCode,
             ]);
 
             $adminNote = match ($httpCode) {
-                401 => 'OpenRouter API Key tidak valid atau ditolak (HTTP 401).',
-                402 => 'Batas kredit/billing OpenRouter tercapai (HTTP 402). Pastikan menggunakan model gratis.',
-                404 => "Model {$model} sedang tidak tersedia di OpenRouter (HTTP 404).",
-                429 => 'Batas permintaan gratis OpenRouter sementara penuh (HTTP 429).',
-                default => "Penyedia AI OpenRouter merespons error HTTP {$httpCode}.",
+                401 => "API Key {$providerLabel} tidak valid atau ditolak (HTTP 401).",
+                402 => "Batas kredit/billing {$providerLabel} tercapai (HTTP 402).",
+                404 => "Model {$model} atau endpoint tidak ditemukan di {$providerLabel} (HTTP 404).",
+                429 => "Batas permintaan {$providerLabel} sementara penuh (HTTP 429).",
+                default => "Penyedia AI {$providerLabel} merespons error HTTP {$httpCode}.",
             };
 
             return $this->fallbackResult($model, $startedAt, $errorCode, $adminNote, $httpCode === 429);
@@ -246,6 +317,11 @@ class OpenRouterService
 
         $payload = $response->json();
         $content = data_get($payload, 'choices.0.message.content');
+
+        // Fallback extraction if a partner proxy returns Anthropic-style content blocks
+        if ($content === null && is_array(data_get($payload, 'content'))) {
+            $content = data_get($payload, 'content');
+        }
 
         if (is_array($content)) {
             $content = collect($content)
@@ -255,16 +331,19 @@ class OpenRouterService
 
         $reply = trim((string) preg_replace("/\n{3,}/", "\n\n", (string) $content));
         if ($reply === '') {
-            Log::warning('OpenRouter returned empty or malformed completion payload', ['model' => $model]);
-            return $this->fallbackResult($model, $startedAt, 'MALFORMED_RESPONSE', 'Respons dari OpenRouter kosong atau tidak sesuai format.');
+            Log::warning('AI provider returned empty or malformed completion payload', ['provider' => $this->getProvider(), 'model' => $model]);
+            return $this->fallbackResult($model, $startedAt, 'MALFORMED_RESPONSE', "Respons dari {$providerLabel} kosong atau tidak sesuai format.");
         }
 
         $usedModel = trim((string) data_get($payload, 'model', $model)) ?: $model;
-        $promptTokens = data_get($payload, 'usage.prompt_tokens');
-        $completionTokens = data_get($payload, 'usage.completion_tokens');
+        $promptTokens = data_get($payload, 'usage.prompt_tokens') ?? data_get($payload, 'usage.input_tokens');
+        $completionTokens = data_get($payload, 'usage.completion_tokens') ?? data_get($payload, 'usage.output_tokens');
         $totalTokens = data_get($payload, 'usage.total_tokens');
+        if ($totalTokens === null && is_numeric($promptTokens) && is_numeric($completionTokens)) {
+            $totalTokens = (int) $promptTokens + (int) $completionTokens;
+        }
 
-        $this->recordHealth(true, $usedModel, null, 'Layanan AI terhubung normal.');
+        $this->recordHealth(true, $usedModel, null, "Layanan AI ({$providerLabel}) terhubung normal.");
 
         return [
             'ok' => true,
