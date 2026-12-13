@@ -206,8 +206,8 @@ export function initMotionSystem() {
                 const px = (e.clientX - rect.left) / rect.width;
                 const py = (e.clientY - rect.top) / rect.height;
 
-                const rotateY = (px - 0.5) * (maxTilt * 2);
-                const rotateX = (0.5 - py) * (maxTilt * 2);
+                const rotationY = (px - 0.5) * (maxTilt * 2);
+                const rotationX = (0.5 - py) * (maxTilt * 2);
 
                 card.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
                 card.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
@@ -215,8 +215,8 @@ export function initMotionSystem() {
 
                 gsap.to(card, {
                     transformPerspective: 1000,
-                    rotateX,
-                    rotateY,
+                    rotationX,
+                    rotationY,
                     scale: 1.012,
                     duration: 0.32,
                     ease: 'power2.out',
@@ -227,8 +227,8 @@ export function initMotionSystem() {
             const onLeave = () => {
                 card.style.setProperty('--glare-opacity', '0');
                 gsap.to(card, {
-                    rotateX: 0,
-                    rotateY: 0,
+                    rotationX: 0,
+                    rotationY: 0,
                     scale: 1,
                     duration: 0.55,
                     ease: 'power3.out',

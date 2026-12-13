@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Google\Client;
 use Google\Service\Blogger;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class BloggerService
@@ -11,19 +12,29 @@ class BloggerService
     protected $client;
     protected $blogger;
     protected $blogId;
+    protected $apiKey;
 
     public function __construct()
     {
         $this->client = new Client();
-        
-        // Prioritas pengaturan: Database Setting -> Config (.env)
-        $apiKey = setting('blogger_api_key', config('services.blogger.key'));
-        $this->blogId = trim(setting('blogger_blog_id', config('services.blogger.blog_id')));
 
-        $this->client->setDeveloperKey($apiKey);
-        // Optional: set more config if needed for OAuth
-        
+        // Prioritas pengaturan: Database Setting -> Config (.env)
+        $this->apiKey = trim((string) setting('blogger_api_key', config('services.blogger.key')));
+        $this->blogId = trim((string) setting('blogger_blog_id', config('services.blogger.blog_id')));
+
+        if ($this->apiKey !== '') {
+            $this->client->setDeveloperKey($this->apiKey);
+        }
+
         $this->blogger = new Blogger($this->client);
+    }
+
+    /**
+     * Check whether Blogger credentials are configured.
+     */
+    public function isConfigured(): bool
+    {
+        return $this->apiKey !== '' && $this->blogId !== '';
     }
 
     /**
@@ -39,6 +50,16 @@ class BloggerService
      */
     public function getPosts($maxResults = 10, $pageToken = null)
     {
+        if (!$this->isConfigured()) {
+            return null;
+        }
+
+        $cacheKey = 'blogger_posts_' . md5($this->blogId . '_' . $maxResults . '_' . ($pageToken ?? 'first'));
+        $cached = Cache::get($cacheKey);
+        if ($cached !== null) {
+            return $cached;
+        }
+
         try {
             $optParams = [
                 'maxResults' => $maxResults,
@@ -50,7 +71,11 @@ class BloggerService
                 $optParams['pageToken'] = $pageToken;
             }
 
-            return $this->blogger->posts->listPosts($this->blogId, $optParams);
+            $result = $this->blogger->posts->listPosts($this->blogId, $optParams);
+            if ($result) {
+                Cache::put($cacheKey, $result, now()->addMinutes(5));
+            }
+            return $result;
         } catch (\Exception $e) {
             Log::error("Blogger API Error (ID: {$this->blogId}): " . $e->getMessage());
             return null;
@@ -62,8 +87,25 @@ class BloggerService
      */
     public function getPost($postId)
     {
+        if (!$this->isConfigured()) {
+            return null;
+        }
+
+        $cacheKey = 'blogger_post_' . md5($this->blogId . '_' . $postId);
+        $cached = Cache::get($cacheKey);
+        if ($cached !== null) {
+            return $cached;
+        }
+
         try {
-            return $this->blogger->posts->get($this->blogId, $postId);
+            $result = $this->blogger->posts->get($this->blogId, $postId, [
+                'fetchBody' => true,
+                'fetchImages' => true,
+            ]);
+            if ($result) {
+                Cache::put($cacheKey, $result, now()->addMinutes(10));
+            }
+            return $result;
         } catch (\Exception $e) {
             Log::error("Blogger API Error (Get Post): " . $e->getMessage());
             return null;
@@ -71,18 +113,18 @@ class BloggerService
     }
 
     /**
-     * Get a post by path/slug.
-     * Note: Blogger slig are usually the full path including .html
-     */
-    /**
      * Get comments for a specific post.
      */
     public function getComments($postId)
     {
+        if (!$this->isConfigured()) {
+            return null;
+        }
+
         try {
             $optParams = [
                 'fetchBodies' => true,
-                'maxResults' => 100, // Reasonable limit
+                'maxResults' => 100,
             ];
 
             return $this->blogger->comments->listComments($this->blogId, $postId, $optParams);
@@ -97,6 +139,10 @@ class BloggerService
      */
     public function searchPosts($query)
     {
+        if (!$this->isConfigured()) {
+            return null;
+        }
+
         try {
             return $this->blogger->posts->search($this->blogId, $query, ['fetchBodies' => true]);
         } catch (\Exception $e) {

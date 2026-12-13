@@ -189,6 +189,15 @@ export function initHeroVisual() {
     // 4. Desktop Layered Mouse Parallax & Subtle Scroll Depth
     // ---------------------------------------------------------
     if (fineDesktop) {
+        if (laptopParallax) {
+            gsap.set(laptopParallax, {
+                transformPerspective: 1200,
+                transformStyle: 'preserve-3d',
+                rotationX: 0,
+                rotationY: 0,
+            });
+        }
+
         const ambientX = ambientLayer ? gsap.quickTo(ambientLayer, 'x', { duration: 0.9, ease: 'power3.out' }) : null;
         const ambientY = ambientLayer ? gsap.quickTo(ambientLayer, 'y', { duration: 0.9, ease: 'power3.out' }) : null;
 
@@ -197,8 +206,8 @@ export function initHeroVisual() {
 
         const laptopX = laptopParallax ? gsap.quickTo(laptopParallax, 'x', { duration: 0.65, ease: 'power3.out' }) : null;
         const laptopY = laptopParallax ? gsap.quickTo(laptopParallax, 'y', { duration: 0.65, ease: 'power3.out' }) : null;
-        const laptopRotY = laptopParallax ? gsap.quickTo(laptopParallax, 'rotateY', { duration: 0.7, ease: 'power3.out' }) : null;
-        const laptopRotX = laptopParallax ? gsap.quickTo(laptopParallax, 'rotateX', { duration: 0.7, ease: 'power3.out' }) : null;
+        const laptopRotY = laptopParallax ? gsap.quickTo(laptopParallax, 'rotationY', { duration: 0.7, ease: 'power3.out' }) : null;
+        const laptopRotX = laptopParallax ? gsap.quickTo(laptopParallax, 'rotationX', { duration: 0.7, ease: 'power3.out' }) : null;
 
         const shadowX = laptopShadow ? gsap.quickTo(laptopShadow, 'x', { duration: 0.65, ease: 'power3.out' }) : null;
 
@@ -207,10 +216,6 @@ export function initHeroVisual() {
 
         const orbitX = orbitLayer ? gsap.quickTo(orbitLayer, 'x', { duration: 0.75, ease: 'power3.out' }) : null;
         const orbitY = orbitLayer ? gsap.quickTo(orbitLayer, 'y', { duration: 0.75, ease: 'power3.out' }) : null;
-
-        if (laptopParallax) {
-            gsap.set(laptopParallax, { transformPerspective: 1200, transformStyle: 'preserve-3d' });
-        }
 
         const onPointerMove = (e) => {
             const rect = heroSection.getBoundingClientRect();

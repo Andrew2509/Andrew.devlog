@@ -1,4 +1,4 @@
-import{p as bc,i as Ac,a as wc}from"./app-SPN8jz_7.js";/**
+import{p as bc,i as Ac,a as wc}from"./app-BF32SWb5.js";/**
  * @license
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT

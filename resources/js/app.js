@@ -32,6 +32,7 @@ import {
     Layers,
     LayoutGrid,
     Link2,
+    List,
     Lock,
     Mail,
     MapPin,
@@ -43,6 +44,7 @@ import {
     Phone,
     RefreshCw,
     Rocket,
+    RotateCcw,
     Search,
     Send,
     Server,
@@ -64,6 +66,7 @@ import { prefersReducedMotion, supportsWebGL } from './motion/capabilities.js';
 import { initSmoothScroll } from './motion/smoothScroll.js';
 import { initMotionSystem } from './motion/gsapSystem.js';
 import { initHeroVisual } from './motion/heroVisual.js';
+import { initBlogReader } from './motion/blogReader.js';
 import { initAmbientCanvases } from './motion/particleCanvas.js';
 
 const iconRegistry = {
@@ -99,6 +102,7 @@ const iconRegistry = {
     LayoutGrid,
     Link: Link2,
     Link2,
+    List,
     Lock,
     Mail,
     MapPin,
@@ -110,6 +114,7 @@ const iconRegistry = {
     Phone,
     RefreshCw,
     Rocket,
+    RotateCcw,
     Search,
     Send,
     Server,
@@ -175,6 +180,7 @@ function bootstrapStudioUI() {
     const scrollCtrl = initSmoothScroll();
     const cleanupMotion = initMotionSystem();
     const cleanupHeroVisual = initHeroVisual();
+    const cleanupBlogReader = initBlogReader();
     const cleanupCanvases = initAmbientCanvases();
     const cleanupNav = initStickyNavbar();
 
@@ -182,7 +188,7 @@ function bootstrapStudioUI() {
         lenis: scrollCtrl.lenis,
     };
 
-    runtimeCleanups.push(scrollCtrl.destroy, cleanupMotion, cleanupHeroVisual, cleanupCanvases, cleanupNav);
+    runtimeCleanups.push(scrollCtrl.destroy, cleanupMotion, cleanupHeroVisual, cleanupBlogReader, cleanupCanvases, cleanupNav);
 
     // Dynamically code-split Three.js and start fetching immediately without waiting for slow external fonts
     const heroCanvas = document.getElementById('hero-3d-canvas');
