@@ -40,4 +40,13 @@ return [
         'blog_id' => env('BLOGGER_BLOG_ID'),
     ],
 
+    'openrouter' => [
+        'api_key' => env('OPENROUTER_API_KEY'),
+        'model' => env('OPENROUTER_MODEL', 'openrouter/free'),
+        'base_url' => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
+        'site_url' => env('OPENROUTER_SITE_URL', env('APP_URL', 'http://localhost')),
+        'app_name' => env('OPENROUTER_APP_NAME', 'Andrew.DevLog Studio'),
+        'timeout' => (int) env('OPENROUTER_TIMEOUT', 25),
+    ],
+
 ];

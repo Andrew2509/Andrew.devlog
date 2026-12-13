@@ -12,12 +12,13 @@ use App\Models\Price;
 use App\Models\ServiceCategory;
 use App\Models\Template;
 use App\Services\BloggerService;
+use App\Services\OpenRouterService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index(BloggerService $bloggerService)
+    public function index(BloggerService $bloggerService, OpenRouterService $openRouterService)
     {
         $now = Carbon::now();
         $monthlyTrend = [];
@@ -67,6 +68,7 @@ class DashboardController extends Controller
                 'blogger_configured' => $bloggerService->isConfigured(),
                 'orbit_wa_configured' => trim((string) setting('orbit_api_key')) !== '',
                 'google_reviews_configured' => trim((string) setting('google_reviews_url')) !== '',
+                'openrouter_configured' => $openRouterService->hasApiKey() && $openRouterService->isEnabled(),
             ],
         ];
 

@@ -32,6 +32,7 @@
     $currentUser = auth()->user();
     $userInitials = $currentUser ? strtoupper(mb_substr($currentUser->name, 0, 2)) : 'AD';
     $sosmedActive = request()->routeIs('admin.sosmed.*');
+    $aiActive = request()->routeIs('admin.ai.*');
     $siteName = setting('site_name', 'Andrew.DevLog');
     $brandLogo = asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
 @endphp
@@ -40,8 +41,13 @@
     class="admin-shell min-h-full"
     x-data="adminShell({
         sosmedOpen: {{ $sosmedActive ? 'true' : 'false' }},
+        aiOpen: {{ $aiActive ? 'true' : 'false' }},
         searchItems: @js([
             ['label' => 'Dashboard Overview', 'group' => 'Overview', 'url' => route('admin.dashboard'), 'icon' => 'fa-solid fa-chart-pie'],
+            ['label' => 'AI Assistant — Konfigurasi', 'group' => 'AI Assistant', 'url' => route('admin.ai.settings'), 'icon' => 'fa-solid fa-robot'],
+            ['label' => 'AI Assistant — Knowledge Base', 'group' => 'AI Assistant', 'url' => route('admin.ai.knowledge.index'), 'icon' => 'fa-solid fa-book'],
+            ['label' => 'AI Assistant — Riwayat Chat', 'group' => 'AI Assistant', 'url' => route('admin.ai.conversations.index'), 'icon' => 'fa-solid fa-comments'],
+            ['label' => 'AI Assistant — Statistik Penggunaan', 'group' => 'AI Assistant', 'url' => route('admin.ai.usage'), 'icon' => 'fa-solid fa-chart-line'],
             ['label' => 'Portfolio Manager', 'group' => 'Konten', 'url' => route('admin.portfolio.index'), 'icon' => 'fa-solid fa-briefcase'],
             ['label' => 'Tambah Project Portfolio', 'group' => 'Aksi Cepat', 'url' => route('admin.portfolio.create'), 'icon' => 'fa-solid fa-plus'],
             ['label' => 'Kategori Layanan', 'group' => 'Konten', 'url' => route('admin.service_categories.index'), 'icon' => 'fa-solid fa-layer-group'],
@@ -264,7 +270,59 @@
                     </div>
                 </div>
 
-                {{-- 4. Clients & Communication --}}
+                {{-- 4. AI Assistant --}}
+                <div>
+                    <p x-show="!collapsed || mobileOpen" class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        AI Assistant
+                    </p>
+                    <div class="space-y-0.5">
+                        <button
+                            type="button"
+                            @click="if (collapsed && !mobileOpen) { collapsed = false; localStorage.setItem('admin_sidebar_collapsed', '0'); aiOpen = true; } else { aiOpen = !aiOpen; }"
+                            @mouseenter="showTooltip($event, 'AI Assistant')"
+                            @mouseleave="hideTooltip()"
+                            class="admin-nav-link w-full justify-between {{ $aiActive ? 'is-active' : '' }}"
+                            :class="collapsed && !mobileOpen ? '!justify-center px-0' : ''"
+                            :aria-expanded="aiOpen"
+                        >
+                            <span class="flex items-center gap-[0.7rem] min-w-0">
+                                <i data-lucide="bot" class="w-[18px] h-[18px] shrink-0"></i>
+                                <span x-show="!collapsed || mobileOpen" class="truncate">AI Assistant</span>
+                            </span>
+                            <i
+                                x-show="!collapsed || mobileOpen"
+                                data-lucide="chevron-down"
+                                class="w-4 h-4 shrink-0 transition-transform duration-150"
+                                :class="aiOpen ? 'rotate-180' : ''"
+                            ></i>
+                        </button>
+
+                        <div
+                            x-show="aiOpen && (!collapsed || mobileOpen)"
+                            x-cloak
+                            class="mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5"
+                        >
+                            <a href="{{ route('admin.ai.settings') }}"
+                               class="block px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors {{ request()->routeIs('admin.ai.settings*') ? 'text-blue-600 bg-blue-50/80 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }}">
+                                Konfigurasi AI
+                            </a>
+                            <a href="{{ route('admin.ai.knowledge.index') }}"
+                               class="block px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors {{ request()->routeIs('admin.ai.knowledge.*') ? 'text-blue-600 bg-blue-50/80 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }}">
+                                Knowledge Base
+                            </a>
+                            <a href="{{ route('admin.ai.conversations.index') }}"
+                               class="block px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors {{ request()->routeIs('admin.ai.conversations.*') ? 'text-blue-600 bg-blue-50/80 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }}">
+                                Riwayat Chat
+                            </a>
+                            <a href="{{ route('admin.ai.usage') }}"
+                               class="block px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors {{ request()->routeIs('admin.ai.usage') ? 'text-blue-600 bg-blue-50/80 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }}">
+                                Statistik Penggunaan
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 5. Clients & Communication --}}
                 <div>
                     <p x-show="!collapsed || mobileOpen" class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                         Klien & Komunikasi
@@ -739,6 +797,7 @@
                 collapsed: localStorage.getItem('admin_sidebar_collapsed') === '1',
                 mobileOpen: false,
                 sosmedOpen: Boolean(config.sosmedOpen),
+                aiOpen: Boolean(config.aiOpen),
                 quickMenuOpen: false,
                 notifOpen: false,
                 profileOpen: false,

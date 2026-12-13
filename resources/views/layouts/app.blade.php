@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', setting('site_name', 'Andrew.DevLog') . ' — ' . setting('site_tagline', 'Web Engineering & Digital Agency'))</title>
 
     <!-- SEO & Social Metadata -->
@@ -90,6 +91,7 @@
     @include('component.footer')
     @include('component.search-modal')
     @include('component.whatsapp_button')
+    @include('component.ai-chat-widget')
 
     @yield('scripts')
 </body>

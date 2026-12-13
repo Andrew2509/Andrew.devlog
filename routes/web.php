@@ -25,6 +25,13 @@ Route::get('/terms', function () { return view('page.terms'); })->name('terms');
 Route::post('/inquiry', [App\Http\Controllers\InquiryController::class, 'store'])->name('inquiry.store');
 Route::get('/api/search', [App\Http\Controllers\SearchController::class, 'index'])->name('api.search');
 
+// AI Customer Service Public API (Session-bound + CSRF + Rate Limited)
+Route::get('/api/ai-chat/history', [App\Http\Controllers\AiChatController::class, 'history'])->name('api.ai_chat.history');
+Route::post('/api/ai-chat/message', [App\Http\Controllers\AiChatController::class, 'message'])
+    ->middleware('throttle:ai-chat')
+    ->name('api.ai_chat.message');
+Route::delete('/api/ai-chat/history', [App\Http\Controllers\AiChatController::class, 'clear'])->name('api.ai_chat.clear');
+
 // Auth Routes
 Route::get('/login', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [App\Http\Controllers\Auth\LoginController::class, 'login']);
@@ -89,4 +96,25 @@ Route::middleware(['admin'])->prefix('admin')->group(function () {
     Route::get('/joki/{service}/packages/{package}/edit', [App\Http\Controllers\Admin\JokiController::class, 'editPackage'])->name('admin.joki.packages.edit');
     Route::put('/joki/{service}/packages/{package}', [App\Http\Controllers\Admin\JokiController::class, 'updatePackage'])->name('admin.joki.packages.update');
     Route::delete('/joki/{service}/packages/{package}', [App\Http\Controllers\Admin\JokiController::class, 'destroyPackage'])->name('admin.joki.packages.destroy');
+
+    // AI Customer Service Management
+    Route::prefix('ai')->name('admin.ai.')->group(function () {
+        Route::get('/settings', [App\Http\Controllers\Admin\AiAssistantController::class, 'settings'])->name('settings');
+        Route::post('/settings', [App\Http\Controllers\Admin\AiAssistantController::class, 'updateSettings'])->name('settings.update');
+        Route::post('/settings/test', [App\Http\Controllers\Admin\AiAssistantController::class, 'testConnection'])->name('settings.test');
+
+        Route::get('/knowledge', [App\Http\Controllers\Admin\AiAssistantController::class, 'knowledgeIndex'])->name('knowledge.index');
+        Route::get('/knowledge/create', [App\Http\Controllers\Admin\AiAssistantController::class, 'knowledgeCreate'])->name('knowledge.create');
+        Route::post('/knowledge', [App\Http\Controllers\Admin\AiAssistantController::class, 'knowledgeStore'])->name('knowledge.store');
+        Route::get('/knowledge/{knowledge}/edit', [App\Http\Controllers\Admin\AiAssistantController::class, 'knowledgeEdit'])->name('knowledge.edit');
+        Route::put('/knowledge/{knowledge}', [App\Http\Controllers\Admin\AiAssistantController::class, 'knowledgeUpdate'])->name('knowledge.update');
+        Route::post('/knowledge/{knowledge}/toggle', [App\Http\Controllers\Admin\AiAssistantController::class, 'knowledgeToggle'])->name('knowledge.toggle');
+        Route::delete('/knowledge/{knowledge}', [App\Http\Controllers\Admin\AiAssistantController::class, 'knowledgeDestroy'])->name('knowledge.destroy');
+
+        Route::get('/conversations', [App\Http\Controllers\Admin\AiAssistantController::class, 'conversationsIndex'])->name('conversations.index');
+        Route::get('/conversations/{conversation}', [App\Http\Controllers\Admin\AiAssistantController::class, 'conversationShow'])->name('conversations.show');
+        Route::delete('/conversations/{conversation}', [App\Http\Controllers\Admin\AiAssistantController::class, 'conversationDestroy'])->name('conversations.destroy');
+
+        Route::get('/usage', [App\Http\Controllers\Admin\AiAssistantController::class, 'usage'])->name('usage');
+    });
 });

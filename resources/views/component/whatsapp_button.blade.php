@@ -1,7 +1,11 @@
+@php
+    $aiChatActive = setting('ai_chat_enabled', '1') === '1';
+@endphp
 <!-- Native Lightweight WhatsApp Floating Widget -->
 <div x-data="{ open: false }"
      @keydown.escape.window="open = false"
-     class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+     @ai-chat-toggled.window="if ($event.detail && $event.detail.open) open = false"
+     class="fixed {{ $aiChatActive ? 'bottom-[110px] sm:bottom-[118px]' : 'bottom-5' }} right-5 z-40 flex flex-col items-end gap-3">
 
     <!-- Quick Popover Card -->
     <div x-show="open"

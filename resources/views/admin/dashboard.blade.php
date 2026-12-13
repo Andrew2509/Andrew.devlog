@@ -270,6 +270,18 @@
                     @endif
                 </div>
 
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-slate-700 font-medium">
+                        <i data-lucide="bot" class="w-4 h-4 text-slate-400"></i>
+                        OpenRouter AI Chat
+                    </span>
+                    @if(!empty($integrations['openrouter_configured']))
+                        <x-admin.status-badge variant="success" dot>Aktif</x-admin.status-badge>
+                    @else
+                        <x-admin.status-badge variant="warning" dot>Perlu Key</x-admin.status-badge>
+                    @endif
+                </div>
+
                 <div class="pt-2.5 flex items-center justify-between gap-2">
                     <span class="flex items-center gap-2 text-slate-700 font-medium">
                         <i data-lucide="star" class="w-4 h-4 text-slate-400"></i>
