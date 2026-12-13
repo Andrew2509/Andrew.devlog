@@ -33,7 +33,7 @@
     $userInitials = $currentUser ? strtoupper(mb_substr($currentUser->name, 0, 2)) : 'AD';
     $sosmedActive = request()->routeIs('admin.sosmed.*');
     $siteName = setting('site_name', 'Andrew.DevLog');
-    $siteLogo = setting('site_logo');
+    $brandLogo = asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
 @endphp
 <body
     data-admin-shell="true"
@@ -92,19 +92,19 @@
         >
             {{-- Brand Header --}}
             <div class="h-16 px-4 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 min-w-0">
-                    @if($siteLogo)
-                        <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center p-1.5 shrink-0 shadow-xs">
-                            <img src="{{ $siteLogo }}" alt="{{ $siteName }}" class="w-full h-full object-contain">
-                        </div>
-                    @else
-                        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-display font-bold text-sm shrink-0 shadow-xs">
-                            AD
-                        </div>
-                    @endif
-                    <div x-show="!collapsed || mobileOpen" x-transition.opacity class="min-w-0">
-                        <p class="font-display text-sm font-bold text-slate-900 truncate leading-tight">{{ $siteName }}</p>
-                        <p class="text-[11px] font-medium text-slate-500 leading-tight mt-0.5">Studio Admin</p>
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center min-w-0" aria-label="{{ $siteName }} Admin">
+                    <img
+                        x-show="!collapsed || mobileOpen"
+                        src="{{ $brandLogo }}"
+                        alt="{{ $siteName }} Studio"
+                        class="h-9 w-auto max-w-[175px] object-contain"
+                    >
+                    <div
+                        x-show="collapsed && !mobileOpen"
+                        x-cloak
+                        class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-display font-bold text-sm shrink-0 shadow-xs"
+                    >
+                        AD
                     </div>
                 </a>
 

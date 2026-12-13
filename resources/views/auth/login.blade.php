@@ -17,11 +17,8 @@
     <div class="w-full max-w-md relative z-10 space-y-6">
         {{-- Brand Header --}}
         <div class="text-center space-y-3">
-            <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 p-1.5 flex items-center justify-center shadow-xs">
-                    <img src="{{ site_logo_url() }}" alt="{{ setting('site_name', 'Andrew.DevLog') }}" class="w-full h-full object-contain {{ setting('site_logo') ? '' : 'invert' }}">
-                </div>
-                <span class="font-display font-bold text-xl text-slate-900 tracking-tight">{{ setting('site_name', 'Andrew.DevLog') }}</span>
+            <a href="{{ route('home') }}" class="inline-flex items-center justify-center" aria-label="{{ setting('site_name', 'Andrew.DevLog') }}">
+                <img src="{{ asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png')) }}" alt="{{ setting('site_name', 'Andrew.DevLog') }} Studio" class="h-12 w-auto object-contain">
             </a>
             <div>
                 <h1 class="font-display text-2xl font-bold text-slate-900 tracking-tight">Masuk ke Admin Console</h1>

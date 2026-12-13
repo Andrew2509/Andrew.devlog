@@ -84,6 +84,6 @@ if (!function_exists('site_logo_url')) {
      */
     function site_logo_url(): string
     {
-        return setting('site_logo') ?: asset('assets/image/logo.png');
+        return setting('site_logo') ?: asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
     }
 }

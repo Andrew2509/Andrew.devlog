@@ -1,5 +1,6 @@
 @php
     $siteName = setting('site_name', 'Andrew.DevLog');
+    $brandLogo = asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
     $footerCategories = \App\Models\ServiceCategory::whereNull('parent_id')->orderBy('order')->take(5)->get();
 @endphp
 
@@ -9,11 +10,8 @@
 
             <!-- Brand Info -->
             <div class="lg:col-span-4 space-y-5">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 rounded-xl bg-white/5 border border-zinc-800 flex items-center justify-center p-1.5">
-                        <img src="{{ setting('footer_logo') ?: site_logo_url() }}" alt="{{ $siteName }} Logo" class="w-full h-full object-contain {{ (setting('footer_logo') || setting('site_logo')) ? '' : 'invert' }}">
-                    </div>
-                    <span class="font-display font-bold text-lg text-white tracking-tight">{{ $siteName }}</span>
+                <a href="{{ route('home') }}" class="inline-flex items-center px-4 py-2 rounded-xl bg-white/95 hover:bg-white transition-colors shadow-sm group" aria-label="{{ $siteName }}">
+                    <img src="{{ $brandLogo }}" alt="{{ $siteName }} Studio" class="h-9 sm:h-10 w-auto object-contain">
                 </a>
 
                 <p class="text-sm leading-relaxed text-zinc-400 max-w-sm">

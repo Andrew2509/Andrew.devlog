@@ -8,6 +8,7 @@
         ['label' => 'Blog', 'url' => route('blog'), 'active' => Request::is('blog*')],
     ];
     $siteName = setting('site_name', 'Andrew.DevLog');
+    $brandLogo = asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
 @endphp
 
 <header id="main-nav"
@@ -19,15 +20,9 @@
      class="sticky top-0 z-50 w-full border-b border-transparent bg-white/75 backdrop-blur-md transition-all duration-300 [&.is-scrolled]:bg-white/95 [&.is-scrolled]:border-[#E5E7EB] [&.is-scrolled]:shadow-[0_8px_30px_-14px_rgba(15,23,42,0.1)]">
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
-        <!-- Brand Lockup -->
-        <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0 focus:outline-none">
-            <div class="w-9 h-9 rounded-xl bg-[#080B12] border border-zinc-800 flex items-center justify-center p-1.5 shadow-sm group-hover:border-primary/70 group-hover:scale-[1.03] transition-all">
-                <img src="{{ site_logo_url() }}" alt="{{ $siteName }} Logo" class="w-full h-full object-contain {{ setting('site_logo') ? '' : 'invert' }}">
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="font-display font-bold text-[19px] tracking-tight text-[#111111]">{{ $siteName }}</span>
-                <span class="hidden xl:inline-flex items-center font-mono text-[10px] font-semibold tracking-wider text-zinc-500 bg-[#F8FAFC] border border-[#E5E7EB] rounded-md px-1.5 py-0.5">STUDIO</span>
-            </div>
+        <!-- Brand Logo (Full Image) -->
+        <a href="{{ route('home') }}" class="inline-flex items-center group shrink-0 focus:outline-none" aria-label="{{ $siteName }}">
+            <img src="{{ $brandLogo }}" alt="{{ $siteName }} Studio" class="h-10 sm:h-11 lg:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]">
         </a>
 
         <!-- Clean Floating Desktop Navigation -->
@@ -97,11 +92,8 @@
 
                 <!-- Drawer Header with Dedicated Close Button -->
                 <div class="h-16 px-5 border-b border-zinc-200 flex items-center justify-between shrink-0">
-                    <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-zinc-950 flex items-center justify-center p-1.5">
-                            <img src="{{ site_logo_url() }}" alt="{{ $siteName }}" class="w-full h-full object-contain {{ setting('site_logo') ? '' : 'invert' }}">
-                        </div>
-                        <span class="font-display font-bold text-base text-zinc-950">{{ $siteName }}</span>
+                    <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="inline-flex items-center" aria-label="{{ $siteName }}">
+                        <img src="{{ $brandLogo }}" alt="{{ $siteName }} Studio" class="h-9 w-auto object-contain">
                     </a>
                     <button type="button"
                             @click="mobileMenuOpen = false"
