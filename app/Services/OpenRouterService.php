@@ -17,6 +17,7 @@ class OpenRouterService
     public const DEFAULT_AICODING_MODEL = 'sonnet-55';
     public const DEFAULT_FREE_MODEL = 'openrouter/free';
     public const HEALTH_CACHE_KEY = 'ai_openrouter_last_health';
+    public const OPENROUTER_MODELS_CACHE_KEY = 'ai_openrouter_models_catalog_v1';
 
     /**
      * Strictly free fast-first fallback chain for OpenRouter (max 3 entries per OpenRouter API limit).
@@ -32,12 +33,23 @@ class OpenRouterService
     ];
 
     public const RECOMMENDED_FREE_MODELS = [
-        'openrouter/free' => 'Auto Fast Free Router (Rekomendasi — Prioritas model gratis tercepat)',
-        'nvidia/nemotron-3.5-super-vl:free' => 'NVIDIA Nemotron 3.5 Super (:free — Cepat & bahasa rapi)',
-        'nvidia/nemotron-3.5-lightning:free' => 'NVIDIA Nemotron 3.5 Lightning (:free — Ultra cepat)',
-        'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free' => 'NVIDIA Nemotron 3 Nano 30B (:free — Ringan & responsif)',
-        'google/gemma-4-31b-it:free' => 'Google Gemma 4 31B IT (:free — Bahasa Indonesia natural)',
-        'google/gemma-4-26b-a4b-it:free' => 'Google Gemma 4 26B A4B IT (:free — Ringkas & stabil)',
+        'openrouter/free' => 'Free Models Router (Otomatis model gratis)',
+        'openrouter/auto' => 'Auto Router (Otomatis pilih model terbaik)',
+        'openrouter/auto-code' => 'Auto Code (Router khusus coding & teknis)',
+        'openrouter/pareto-code' => 'Pareto Code Router',
+        'openrouter/fusion' => 'OpenRouter Fusion Router',
+        'openrouter/auto-beta' => 'Auto Router (Beta)',
+        'openrouter/bodybuilder' => 'Body Builder Router (Beta)',
+        'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free' => 'NVIDIA Nemotron 3 Nano Omni (:free)',
+        'nvidia/nemotron-3.5-lightning:free' => 'NVIDIA Nemotron 3.5 Lightning (:free)',
+        'nvidia/nemotron-3.5-super-vl:free' => 'NVIDIA Nemotron 3.5 Super VL (:free)',
+        'nvidia/nemotron-3-ultra-550b-a55b:free' => 'NVIDIA Nemotron 3 Ultra 550B (:free)',
+        'google/gemma-4-31b-it:free' => 'Google Gemma 4 31B (:free)',
+        'google/gemma-4-26b-a4b-it:free' => 'Google Gemma 4 26B A4B (:free)',
+        'meta/muse-ember-1.1:free' => 'Meta Muse Ember 1.1 (:free)',
+        'recursive/flint-v1.1:free' => 'Recursive Flint 1.1 (:free)',
+        '~recursive/flint-latest:free' => 'Recursive Flint Latest (:free)',
+        'liquid/lfm-3-1.7b:free' => 'LiquidAI LFM3 1.7B (:free)',
     ];
 
     public function isEnabled(): bool
@@ -104,7 +116,9 @@ class OpenRouterService
                 $configured = trim((string) config('services.openrouter.model', self::DEFAULT_FREE_MODEL));
             }
 
-            return self::isFreeModel($configured) ? $configured : self::DEFAULT_FREE_MODEL;
+            return self::isAllowedOpenRouterModel($configured, $this->isAllowPaidOpenRouterModels())
+                ? $configured
+                : self::DEFAULT_FREE_MODEL;
         }
 
         if ($configured === '') {
@@ -112,6 +126,11 @@ class OpenRouterService
         }
 
         return $configured !== '' ? $configured : self::DEFAULT_AICODING_MODEL;
+    }
+
+    public function isAllowPaidOpenRouterModels(): bool
+    {
+        return setting('ai_openrouter_allow_paid', '0') === '1';
     }
 
     public static function isFreeModel(string $model): bool
@@ -122,6 +141,169 @@ class OpenRouterService
         }
 
         return $clean === self::DEFAULT_FREE_MODEL || str_ends_with($clean, ':free');
+    }
+
+    public static function isOpenRouterRouterModel(string $model): bool
+    {
+        $clean = trim($model);
+
+        return str_starts_with($clean, 'openrouter/');
+    }
+
+    public static function isAllowedOpenRouterModel(string $model, bool $allowPaid = false): bool
+    {
+        $clean = trim($model);
+        if ($clean === '') {
+            return false;
+        }
+
+        if ($allowPaid) {
+            return true;
+        }
+
+        return self::isFreeModel($clean) || self::isOpenRouterRouterModel($clean);
+    }
+
+    /**
+     * Build static fallback catalog of OpenRouter routers & verified free models.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function buildFallbackOpenRouterCatalog(): array
+    {
+        $items = [];
+        foreach (self::RECOMMENDED_FREE_MODELS as $id => $name) {
+            $isFree = self::isFreeModel($id);
+            $isRouter = self::isOpenRouterRouterModel($id);
+            $items[] = [
+                'id' => $id,
+                'name' => $name,
+                'context_length' => null,
+                'is_free' => $isFree,
+                'is_router' => $isRouter,
+                'category' => $isFree ? 'free' : ($isRouter ? 'router' : 'paid'),
+                'price_label' => $isFree ? 'Gratis' : ($isRouter ? 'Auto Router' : 'Berbayar'),
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * Fetch ALL live models from OpenRouter API (free, routers like auto/auto-code, and paid), cached 15 minutes.
+     *
+     * @return array{source: string, total: int, free_count: int, router_count: int, models: array<int, array<string, mixed>>}
+     */
+    public function fetchOpenRouterModels(bool $forceRefresh = false): array
+    {
+        if ($forceRefresh) {
+            Cache::forget(self::OPENROUTER_MODELS_CACHE_KEY);
+        }
+
+        $cached = Cache::get(self::OPENROUTER_MODELS_CACHE_KEY);
+        if (is_array($cached) && !empty($cached['models'])) {
+            return $cached;
+        }
+
+        $modelsUrl = 'https://openrouter.ai/api/v1/models';
+
+        try {
+            $req = Http::withHeaders(['Accept' => 'application/json'])
+                ->connectTimeout(5)
+                ->timeout(8);
+
+            if ($this->isOpenRouter() && $this->hasApiKey()) {
+                $req = $req->withToken($this->getApiKey());
+            }
+
+            $response = $req->get($modelsUrl);
+            if ($response->successful()) {
+                $rawData = $response->json('data');
+                if (is_array($rawData) && count($rawData) > 0) {
+                    $models = [];
+                    foreach ($rawData as $m) {
+                        $id = trim((string) ($m['id'] ?? ''));
+                        if ($id === '') {
+                            continue;
+                        }
+
+                        $promptPrice = (string) data_get($m, 'pricing.prompt', '');
+                        $completionPrice = (string) data_get($m, 'pricing.completion', '');
+                        $isZeroPrice = in_array($promptPrice, ['0', '0.0'], true) && in_array($completionPrice, ['0', '0.0'], true);
+                        $isRouter = self::isOpenRouterRouterModel($id);
+                        $isFree = self::isFreeModel($id) || ($isZeroPrice && !$isRouter);
+
+                        $category = $isFree ? 'free' : ($isRouter ? 'router' : 'paid');
+                        $priceLabel = 'Berbayar';
+                        if ($isFree) {
+                            $priceLabel = 'Gratis';
+                        } elseif ($isRouter) {
+                            $priceLabel = 'Auto Router';
+                        } elseif (is_numeric($promptPrice) && (float) $promptPrice > 0) {
+                            $perMillion = (float) $promptPrice * 1_000_000;
+                            $priceLabel = '$' . number_format($perMillion, $perMillion < 1 ? 2 : 1) . '/1M';
+                        }
+
+                        $ctx = is_numeric($m['context_length'] ?? null) ? (int) $m['context_length'] : null;
+
+                        $models[] = [
+                            'id' => $id,
+                            'name' => trim((string) ($m['name'] ?? $id)),
+                            'context_length' => $ctx,
+                            'is_free' => $isFree,
+                            'is_router' => $isRouter,
+                            'category' => $category,
+                            'price_label' => $priceLabel,
+                        ];
+                    }
+
+                    // Sort: openrouter/free -> openrouter/auto -> openrouter/auto-code -> other routers -> free models -> paid
+                    $priorityIds = [
+                        'openrouter/free' => 0,
+                        'openrouter/auto' => 1,
+                        'openrouter/auto-code' => 2,
+                        'openrouter/pareto-code' => 3,
+                        'openrouter/fusion' => 4,
+                        'openrouter/auto-beta' => 5,
+                        'openrouter/bodybuilder' => 6,
+                    ];
+
+                    usort($models, static function (array $a, array $b) use ($priorityIds): int {
+                        $rankA = $priorityIds[$a['id']] ?? ($a['is_router'] ? 10 : ($a['is_free'] ? 20 : 30));
+                        $rankB = $priorityIds[$b['id']] ?? ($b['is_router'] ? 10 : ($b['is_free'] ? 20 : 30));
+                        if ($rankA !== $rankB) {
+                            return $rankA <=> $rankB;
+                        }
+
+                        return strcasecmp($a['id'], $b['id']);
+                    });
+
+                    $result = [
+                        'source' => 'live',
+                        'total' => count($models),
+                        'free_count' => count(array_filter($models, static fn ($m) => $m['is_free'])),
+                        'router_count' => count(array_filter($models, static fn ($m) => $m['is_router'])),
+                        'models' => $models,
+                    ];
+
+                    Cache::put(self::OPENROUTER_MODELS_CACHE_KEY, $result, now()->addMinutes(15));
+
+                    return $result;
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::info('Unable to fetch live OpenRouter models catalog; using fallback list.', ['message' => $e->getMessage()]);
+        }
+
+        $fallback = $this->buildFallbackOpenRouterCatalog();
+
+        return [
+            'source' => 'fallback',
+            'total' => count($fallback),
+            'free_count' => count(array_filter($fallback, static fn ($m) => $m['is_free'])),
+            'router_count' => count(array_filter($fallback, static fn ($m) => $m['is_router'])),
+            'models' => $fallback,
+        ];
     }
 
     public function getBaseUrl(): string
@@ -225,8 +407,8 @@ class OpenRouterService
             return $this->fallbackResult($model, $startedAt, 'MISSING_API_KEY', "API Key {$providerLabel} belum dikonfigurasi oleh administrator.");
         }
 
-        if ($isOpenRouter && !self::isFreeModel($model)) {
-            return $this->fallbackResult($model, $startedAt, 'NON_FREE_MODEL_BLOCKED', 'Model OpenRouter yang dipilih bukan model gratis.');
+        if ($isOpenRouter && !self::isAllowedOpenRouterModel($model, $this->isAllowPaidOpenRouterModels())) {
+            return $this->fallbackResult($model, $startedAt, 'NON_FREE_MODEL_BLOCKED', 'Model OpenRouter yang dipilih memerlukan izin model berbayar.');
         }
 
         $endpoint = $this->getCompletionsEndpoint();
@@ -246,9 +428,12 @@ class OpenRouterService
         if ($isOpenRouter) {
             $headers['HTTP-Referer'] = $this->getSiteUrl();
             $headers['X-Title'] = $this->getAppName();
-            // Skip slow hidden chain-of-thought reasoning tokens on OpenRouter free models
-            $requestPayload['reasoning'] = ['effort' => 'none'];
-            $requestPayload['provider'] = ['sort' => 'latency'];
+
+            if (self::isFreeModel($model)) {
+                // Skip slow hidden chain-of-thought reasoning tokens on OpenRouter free models
+                $requestPayload['reasoning'] = ['effort' => 'none'];
+                $requestPayload['provider'] = ['sort' => 'latency'];
+            }
 
             if ($model === self::DEFAULT_FREE_MODEL) {
                 $freeChain = array_values(array_filter(
@@ -304,12 +489,18 @@ class OpenRouterService
                 'error_code' => $errorCode,
             ]);
 
+            $upstreamDetail = trim((string) (data_get($response->json(), 'error.metadata.raw') ?? data_get($response->json(), 'error.message') ?? ''));
+            if ($upstreamDetail !== '') {
+                $upstreamDetail = preg_replace('/sk-[a-zA-Z0-9\-_]+/', '[REDACTED]', $upstreamDetail);
+                $upstreamDetail = ' Detail: ' . mb_substr((string) $upstreamDetail, 0, 140);
+            }
+
             $adminNote = match ($httpCode) {
-                401 => "API Key {$providerLabel} tidak valid atau ditolak (HTTP 401).",
-                402 => "Batas kredit/billing {$providerLabel} tercapai (HTTP 402).",
-                404 => "Model {$model} atau endpoint tidak ditemukan di {$providerLabel} (HTTP 404).",
-                429 => "Batas permintaan {$providerLabel} sementara penuh (HTTP 429).",
-                default => "Penyedia AI {$providerLabel} merespons error HTTP {$httpCode}.",
+                401 => "API Key {$providerLabel} tidak valid atau ditolak (HTTP 401).{$upstreamDetail}",
+                402 => "Batas kredit/billing {$providerLabel} tercapai (HTTP 402). Pilih model gratis (:free) atau isi saldo kredit.{$upstreamDetail}",
+                404 => "Model {$model} atau endpoint tidak ditemukan di {$providerLabel} (HTTP 404).{$upstreamDetail}",
+                429 => "Batas permintaan {$providerLabel} sementara penuh (HTTP 429). Coba pilih model lain di daftar model atau tunggu sebentar.{$upstreamDetail}",
+                default => "Penyedia AI {$providerLabel} merespons error HTTP {$httpCode}.{$upstreamDetail}",
             };
 
             return $this->fallbackResult($model, $startedAt, $errorCode, $adminNote, $httpCode === 429);

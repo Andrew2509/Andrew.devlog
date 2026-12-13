@@ -532,4 +532,65 @@ class AiCustomerServiceTest extends TestCase
             ->assertRedirect(route('admin.ai.conversations.index'));
         $this->assertDatabaseCount('ai_conversations', 0);
     }
+
+    public function test_openrouter_live_models_catalog_supports_auto_router_auto_code_and_all_free_models(): void
+    {
+        $admin = $this->createAdmin();
+
+        Http::fake([
+            'https://openrouter.ai/api/v1/models' => Http::response([
+                'data' => [
+                    ['id' => 'openai/gpt-4o', 'name' => 'OpenAI GPT-4o', 'context_length' => 128000, 'pricing' => ['prompt' => '0.0000025', 'completion' => '0.00001']],
+                    ['id' => 'google/gemma-4-31b-it:free', 'name' => 'Google Gemma 4 31B (free)', 'context_length' => 262144, 'pricing' => ['prompt' => '0', 'completion' => '0']],
+                    ['id' => 'openrouter/auto-code', 'name' => 'Auto Code', 'context_length' => 2000000, 'pricing' => ['prompt' => '-1', 'completion' => '-1']],
+                    ['id' => 'openrouter/auto', 'name' => 'Auto Router', 'context_length' => 2000000, 'pricing' => ['prompt' => '-1', 'completion' => '-1']],
+                    ['id' => 'openrouter/free', 'name' => 'Free Models Router', 'context_length' => 200000, 'pricing' => ['prompt' => '0', 'completion' => '0']],
+                ],
+            ], 200),
+            'https://openrouter.ai/api/v1/chat/completions' => Http::response([
+                'model' => 'openrouter/auto-code',
+                'choices' => [['message' => ['content' => 'OK']]],
+            ], 200),
+        ]);
+
+        // Live catalog endpoint returns sorted models: openrouter/free -> openrouter/auto -> openrouter/auto-code -> free -> paid
+        $catalogRes = $this->actingAs($admin)->getJson(route('admin.ai.settings.openrouter_models', ['refresh' => 1]));
+        $catalogRes->assertOk()
+            ->assertJsonPath('source', 'live')
+            ->assertJsonPath('total', 5)
+            ->assertJsonPath('models.0.id', 'openrouter/free')
+            ->assertJsonPath('models.1.id', 'openrouter/auto')
+            ->assertJsonPath('models.2.id', 'openrouter/auto-code')
+            ->assertJsonPath('models.3.id', 'google/gemma-4-31b-it:free')
+            ->assertJsonPath('models.4.id', 'openai/gpt-4o');
+
+        // Admin can save openrouter/auto-code directly without needing allow_paid
+        $this->actingAs($admin)->post(route('admin.ai.settings.update'), [
+            'ai_chat_enabled' => '1',
+            'ai_provider' => 'openrouter',
+            'ai_openrouter_model' => 'openrouter/auto-code',
+            'ai_openrouter_api_key' => 'sk-or-v1-router-test',
+            'ai_openrouter_base_url' => 'https://openrouter.ai/api/v1',
+            'ai_openrouter_site_url' => 'https://andrewdevlog.pabm.space',
+            'ai_openrouter_app_name' => 'Andrew.DevLog Studio',
+            'ai_welcome_message' => 'Halo!',
+            'ai_max_tokens' => 350,
+            'ai_temperature' => 0.4,
+            'ai_rate_limit_per_min' => 12,
+        ])->assertRedirect(route('admin.ai.settings'));
+
+        $this->actingAs($admin)->post(route('admin.ai.settings.test'))
+            ->assertRedirect(route('admin.ai.settings'))
+            ->assertSessionHas('success');
+
+        Http::assertSent(function ($request) {
+            if ($request->url() !== 'https://openrouter.ai/api/v1/chat/completions') {
+                return false;
+            }
+            $body = $request->data();
+
+            return ($body['model'] ?? null) === 'openrouter/auto-code'
+                && !array_key_exists('models', $body);
+        });
+    }
 }

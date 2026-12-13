@@ -102,6 +102,7 @@ Route::middleware(['admin'])->prefix('admin')->group(function () {
         Route::get('/settings', [App\Http\Controllers\Admin\AiAssistantController::class, 'settings'])->name('settings');
         Route::post('/settings', [App\Http\Controllers\Admin\AiAssistantController::class, 'updateSettings'])->name('settings.update');
         Route::post('/settings/test', [App\Http\Controllers\Admin\AiAssistantController::class, 'testConnection'])->name('settings.test');
+        Route::get('/settings/openrouter-models', [App\Http\Controllers\Admin\AiAssistantController::class, 'openRouterModels'])->name('settings.openrouter_models');
 
         Route::get('/knowledge', [App\Http\Controllers\Admin\AiAssistantController::class, 'knowledgeIndex'])->name('knowledge.index');
         Route::get('/knowledge/create', [App\Http\Controllers\Admin\AiAssistantController::class, 'knowledgeCreate'])->name('knowledge.create');

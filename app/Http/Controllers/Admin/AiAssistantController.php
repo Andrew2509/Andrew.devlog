@@ -41,14 +41,24 @@ class AiAssistantController extends Controller
             'hasEnvKey' => $hasEnvKey,
             'hasAnyKey' => $hasDbKey || $hasEnvKey,
             'lastHealth' => $this->openRouter->getLastHealth(),
+            'allowPaidOpenRouter' => $this->openRouter->isAllowPaidOpenRouterModels(),
             'recommendedAicodingModels' => OpenRouterService::RECOMMENDED_AICODING_MODELS,
             'recommendedModels' => OpenRouterService::RECOMMENDED_FREE_MODELS,
+            'fallbackOpenRouterCatalog' => $this->openRouter->buildFallbackOpenRouterCatalog(),
         ]);
+    }
+
+    public function openRouterModels(Request $request)
+    {
+        return response()->json(
+            $this->openRouter->fetchOpenRouterModels($request->boolean('refresh'))
+        );
     }
 
     public function updateSettings(Request $request)
     {
         $selectedProvider = (string) $request->input('ai_provider', OpenRouterService::PROVIDER_AICODING);
+        $allowPaid = $request->boolean('ai_openrouter_allow_paid');
 
         $request->validate([
             'ai_provider' => 'required|in:aicoding,openrouter',
@@ -56,9 +66,9 @@ class AiAssistantController extends Controller
                 'required',
                 'string',
                 'max:120',
-                function (string $attribute, mixed $value, \Closure $fail) use ($selectedProvider) {
-                    if ($selectedProvider === OpenRouterService::PROVIDER_OPENROUTER && !OpenRouterService::isFreeModel((string) $value)) {
-                        $fail('Untuk provider OpenRouter, hanya model gratis yang diizinkan (gunakan "openrouter/free" atau model berakhiran ":free").');
+                function (string $attribute, mixed $value, \Closure $fail) use ($selectedProvider, $allowPaid) {
+                    if ($selectedProvider === OpenRouterService::PROVIDER_OPENROUTER && !OpenRouterService::isAllowedOpenRouterModel((string) $value, $allowPaid)) {
+                        $fail('Untuk OpenRouter mode aman, pilih model gratis (openrouter/free atau :free), router (openrouter/auto, openrouter/auto-code), atau centang opsi "Izinkan model berbayar OpenRouter".');
                     }
                 },
             ],
@@ -74,6 +84,7 @@ class AiAssistantController extends Controller
 
         Setting::setValue('ai_chat_enabled', $request->boolean('ai_chat_enabled') ? '1' : '0', 'ai');
         Setting::setValue('ai_provider', $selectedProvider, 'ai');
+        Setting::setValue('ai_openrouter_allow_paid', $allowPaid ? '1' : '0', 'ai');
         Setting::setValue('ai_openrouter_model', trim((string) $request->input('ai_openrouter_model')), 'ai');
         Setting::setValue('ai_openrouter_base_url', rtrim(trim((string) $request->input('ai_openrouter_base_url')), '/'), 'ai');
         Setting::setValue('ai_openrouter_site_url', trim((string) $request->input('ai_openrouter_site_url', '')), 'ai');

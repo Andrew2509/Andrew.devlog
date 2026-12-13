@@ -97,22 +97,97 @@
         selectedProvider: @js(old('ai_provider', $provider)),
         selectedModel: @js(old('ai_openrouter_model', $model)),
         selectedBaseUrl: @js(old('ai_openrouter_base_url', $baseUrl)),
+        allowPaid: @js((bool) old('ai_openrouter_allow_paid', $allowPaidOpenRouter)),
+        orModels: @js($fallbackOpenRouterCatalog),
+        orSource: 'preset',
+        orLoading: false,
+        orLoaded: false,
+        orFilter: 'free_router',
+        orSearch: '',
+        orCatalogUrl: @js(route('admin.ai.settings.openrouter_models')),
+
+        init() {
+            if (this.selectedProvider === 'openrouter') {
+                this.loadOpenRouterModels(false);
+            }
+        },
+
         onProviderChange() {
             if (this.selectedProvider === 'aicoding') {
                 if (!this.selectedBaseUrl || this.selectedBaseUrl.includes('openrouter.ai')) {
                     this.selectedBaseUrl = 'https://partner.api-github.com/v1';
                 }
-                if (!this.selectedModel || this.selectedModel === 'openrouter/free' || this.selectedModel.endsWith(':free')) {
+                if (!this.selectedModel || this.selectedModel.startsWith('openrouter/') || this.selectedModel.endsWith(':free')) {
                     this.selectedModel = 'sonnet-55';
                 }
             } else if (this.selectedProvider === 'openrouter') {
                 if (!this.selectedBaseUrl || this.selectedBaseUrl.includes('partner.api-github.com')) {
                     this.selectedBaseUrl = 'https://openrouter.ai/api/v1';
                 }
-                if (!this.selectedModel || (this.selectedModel !== 'openrouter/free' && !this.selectedModel.endsWith(':free'))) {
+                if (!this.selectedModel || this.selectedModel === 'sonnet-55') {
                     this.selectedModel = 'openrouter/free';
                 }
+                if (!this.orLoaded) {
+                    this.loadOpenRouterModels(false);
+                }
             }
+        },
+
+        async loadOpenRouterModels(forceRefresh = false) {
+            this.orLoading = true;
+            try {
+                const url = forceRefresh ? `${this.orCatalogUrl}?refresh=1` : this.orCatalogUrl;
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data.models) && data.models.length > 0) {
+                        this.orModels = data.models;
+                        this.orSource = data.source || 'live';
+                        this.orLoaded = true;
+                    }
+                }
+            } catch {
+                // Keep static fallback catalog on network failure
+            } finally {
+                this.orLoading = false;
+            }
+        },
+
+        selectOpenRouterModel(m) {
+            this.selectedModel = m.id;
+            if (m.category === 'paid') {
+                this.allowPaid = true;
+            }
+        },
+
+        formatCtx(ctx) {
+            if (!ctx) return '';
+            if (ctx >= 1000000) return `${(ctx / 1000000).toFixed(ctx % 1000000 === 0 ? 0 : 1)}M ctx`;
+            if (ctx >= 1000) return `${Math.round(ctx / 1000)}K ctx`;
+            return `${ctx} ctx`;
+        },
+
+        get filteredOrModels() {
+            const q = this.orSearch.trim().toLowerCase();
+            return this.orModels.filter((m) => {
+                if (this.orFilter === 'free_router' && !(m.is_free || m.is_router)) return false;
+                if (this.orFilter === 'router' && !m.is_router) return false;
+                if (this.orFilter === 'free' && !m.is_free) return false;
+                if (q && !m.id.toLowerCase().includes(q) && !(m.name || '').toLowerCase().includes(q)) return false;
+                return true;
+            });
+        },
+
+        get freeRouterCount() {
+            return this.orModels.filter((m) => m.is_free || m.is_router).length;
+        },
+
+        get routerCount() {
+            return this.orModels.filter((m) => m.is_router).length;
+        },
+
+        get freeCount() {
+            return this.orModels.filter((m) => m.is_free).length;
         }
     }"
 >
@@ -195,20 +270,89 @@
                     @endforeach
                 </div>
 
-                {{-- Preset chips for OpenRouter Free Models --}}
-                <div x-show="selectedProvider === 'openrouter'" x-cloak class="mt-2 flex flex-wrap gap-1.5">
-                    @foreach($recommendedModels as $mId => $mLabel)
-                        <button type="button" @click="selectedModel = @js($mId)"
-                                :class="selectedModel === @js($mId) ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'"
-                                class="px-2.5 py-1 rounded-md border text-[11px] font-mono transition-colors cursor-pointer"
-                                title="{{ $mLabel }}">
-                            {{ $mId }}
+                {{-- Full Interactive OpenRouter Model Browser (Free, Auto Router, Auto Code, & All Live Models) --}}
+                <div x-show="selectedProvider === 'openrouter'" x-cloak class="mt-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" @click="orFilter = 'free_router'"
+                                    :class="orFilter === 'free_router' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'"
+                                    class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer">
+                                Gratis &amp; Router (<span x-text="freeRouterCount"></span>)
+                            </button>
+                            <button type="button" @click="orFilter = 'router'"
+                                    :class="orFilter === 'router' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'"
+                                    class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer">
+                                Auto / Auto Code (<span x-text="routerCount"></span>)
+                            </button>
+                            <button type="button" @click="orFilter = 'free'"
+                                    :class="orFilter === 'free' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'"
+                                    class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer">
+                                Khusus Gratis (<span x-text="freeCount"></span>)
+                            </button>
+                            <button type="button" @click="orFilter = 'all'"
+                                    :class="orFilter === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'"
+                                    class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer">
+                                Semua Model (<span x-text="orModels.length"></span>)
+                            </button>
+                        </div>
+
+                        <button type="button" @click="loadOpenRouterModels(true)" :disabled="orLoading"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 transition-colors cursor-pointer disabled:opacity-50 self-start sm:self-auto">
+                            <span x-show="!orLoading">&#x21bb; Muat Ulang Live</span>
+                            <span x-show="orLoading" x-cloak>Memuat katalog...</span>
                         </button>
-                    @endforeach
+                    </div>
+
+                    <div class="relative">
+                        <input type="search" x-model="orSearch" placeholder="Cari model OpenRouter (contoh: auto-code, auto, free, gemma, nemotron, sonnet)..."
+                               class="admin-input py-2 text-xs bg-white">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1 custom-scrollbar">
+                        <template x-for="m in filteredOrModels" :key="m.id">
+                            <button
+                                type="button"
+                                @click="selectOpenRouterModel(m)"
+                                :class="selectedModel === m.id
+                                    ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500/30'
+                                    : 'bg-white border-slate-200 hover:border-blue-300 hover:bg-blue-50/30'"
+                                class="text-left p-2.5 rounded-lg border transition-all cursor-pointer flex flex-col gap-1"
+                            >
+                                <div class="flex items-center justify-between gap-2 w-full">
+                                    <span class="font-mono text-[11px] font-semibold text-slate-900 truncate" x-text="m.id"></span>
+                                    <span
+                                        :class="m.category === 'free'
+                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                            : (m.category === 'router'
+                                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                                : 'bg-amber-50 text-amber-700 border-amber-200')"
+                                        class="px-1.5 py-0.5 rounded border text-[10px] font-semibold shrink-0"
+                                        x-text="m.price_label"
+                                    ></span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                                    <span class="truncate" x-text="m.name"></span>
+                                    <span x-show="m.context_length" class="font-mono text-[10px] text-slate-400 shrink-0" x-text="formatCtx(m.context_length)"></span>
+                                </div>
+                            </button>
+                        </template>
+                    </div>
+
+                    <p x-show="filteredOrModels.length === 0" x-cloak class="text-xs text-slate-500 text-center py-4">
+                        Tidak ada model yang cocok dengan pencarian "<span x-text="orSearch"></span>".
+                    </p>
+
+                    <div class="pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                            <input type="checkbox" name="ai_openrouter_allow_paid" value="1" x-model="allowPaid" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                            <span>Izinkan model berbayar OpenRouter (di luar <code class="font-mono">:free</code> &amp; <code class="font-mono">openrouter/*</code>)</span>
+                        </label>
+                        <span class="text-[10px] font-mono text-slate-400" x-text="orSource === 'live' ? 'Sumber: Live API OpenRouter' : 'Sumber: Preset bawaan'"></span>
+                    </div>
                 </div>
 
                 <p class="admin-help" x-show="selectedProvider === 'aicoding'">Default model Partner API: <code class="font-mono">sonnet-55</code>. Kamu dapat mengganti ke model lain yang didukung endpoint.</p>
-                <p class="admin-help" x-show="selectedProvider === 'openrouter'" x-cloak>Untuk OpenRouter, sistem hanya mengizinkan <code class="font-mono">openrouter/free</code> atau model berakhiran <code class="font-mono">:free</code>.</p>
+                <p class="admin-help" x-show="selectedProvider === 'openrouter'" x-cloak>Mendukung seluruh model gratis (<code class="font-mono">openrouter/free</code>, <code class="font-mono">:free</code>) serta router OpenRouter (<code class="font-mono">openrouter/auto</code>, <code class="font-mono">openrouter/auto-code</code>). Catatan: <code class="font-mono">openrouter/auto</code> &amp; <code class="font-mono">openrouter/auto-code</code> dapat mengarah ke model berbayar jika saldo kredit OpenRouter tersedia.</p>
                 @error('ai_openrouter_model')<p class="admin-error">{{ $message }}</p>@enderror
             </div>
 
