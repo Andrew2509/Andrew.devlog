@@ -55,7 +55,6 @@
             <!-- Primary CTA -->
             <a href="{{ route('pesan') }}"
                data-magnetic
-               data-cursor="Mulai"
                class="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-zinc-950 hover:bg-primary text-white text-[13px] font-semibold transition-colors shadow-xs">
                 <span>Mulai Proyek</span>
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>

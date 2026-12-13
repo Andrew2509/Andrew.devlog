@@ -25,11 +25,11 @@ Dokumen ini mendokumentasikan arsitektur teknis sistem 3D WebGL, motion graphics
    - `supportsWebGL()` — Probe aman konteks `webgl2` / `webgl` beserta cleanup `WEBGL_lose_context`.
 
 2. **`hero3d.js`** *(Dynamic Chunk `hero3d-*.js`)*
-   - `mountHero3D(canvas, fallbackEl)` — Membangun adegan WebGL Three.js pada Hero Section:
+   - `mountHero3D(canvas, fallbackEl)` — Membangun adegan WebGL Three.js di dalam viewport obsidian khusus `#hero-3d-stage` pada Hero Section:
      - **Geodesic Digital Sphere & Crystalline Core:** Icosahedron wireframe bertingkat dengan inti octahedron `MeshPhysicalMaterial`.
      - **Orbital Telemetry Rings & Satellites:** Cincin ganda dengan node geometri yang mengorbit.
-     - **Floating Isometric 3D Developer Laptop:** Rangka laptop gelap dengan engsel terbuka, layar bercahaya, baris kode holografik mengambang, dan prism code card.
-     - **GPU Spatial Particle Network (`THREE.Points`):** Jaringan partikel 3D (`300` partikel desktop, `120` partikel mobile/low-power).
+     - **Centerpiece 3D Developer Laptop + Live `CanvasTexture`:** Rangka laptop metalik dengan engsel terbuka dan layar bertekstur kode prosedural resolusi tinggi (`CanvasTexture`) yang berubah otomatis saat pengguna mengganti tab mode (`stack.config.ts`, `joki-pipeline.sh`, `templates-audit.json`), dilengkapi kartu analitik holografik mengambang.
+     - **GPU Spatial Particle Network (`THREE.Points`):** Jaringan partikel 3D (`320` partikel desktop, `140` partikel mobile/low-power).
      - **Interaksi & Sinkronisasi:** Mengikuti pergerakan kursor, mendukung klik-dan-geser (drag orbit), parallax kamera berbasis posisi scroll, pencahayaan dinamis mengikuti kursor (`PointLight`), serta transisi warna aksen real-time saat pengguna mengganti tab Hero Workspace (`hero:tab-change`).
      - **Optimasi & Disposal:** Capping `devicePixelRatio` (maks. `2` desktop / `1.35` compact), jeda render otomatis saat tab tersembunyi (`visibilitychange`) atau di luar viewport (`IntersectionObserver`), dan pembersihan penuh geometry, material, serta renderer saat `pagehide`.
 

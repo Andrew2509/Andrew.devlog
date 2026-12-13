@@ -58,37 +58,20 @@
     ]);
 @endphp
 
-<!-- 1. HERO SECTION (IMMERSIVE 3D + INTERACTIVE WORKSPACE) -->
-<section id="hero-section" data-cursor="Drag 3D" class="relative bg-[#FAFAFA] border-b border-zinc-200/80 overflow-hidden">
-    <!-- Subtle Architectural Grid & Moving Ambient Depth Aura -->
-    <div class="absolute inset-0 bg-architectural-grid opacity-70 pointer-events-none"></div>
-    <div class="absolute -top-24 -right-24 w-[460px] h-[460px] rounded-full bg-primary/8 blur-3xl animate-mesh-drift pointer-events-none"></div>
-    <div class="absolute -bottom-32 left-1/4 w-[380px] h-[380px] rounded-full bg-indigo-500/6 blur-3xl pointer-events-none"></div>
+<!-- 1. HERO SECTION (IMMERSIVE UNOBSTRUCTED 3D STUDIO SHOWCASE) -->
+<section id="hero-section" class="relative bg-[#FAFAFA] border-b border-zinc-200/80 overflow-hidden">
+    <!-- Architectural Grid & Soft Harmonic Waves -->
+    <div class="absolute inset-0 bg-architectural-grid opacity-65 pointer-events-none"></div>
+    <canvas data-canvas-waves aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-40"></canvas>
+    <div class="absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-primary/7 blur-3xl animate-mesh-drift pointer-events-none"></div>
+    <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-white/85 to-transparent pointer-events-none z-[1]"></div>
 
-    <!-- Real-Time Interactive Three.js 3D WebGL Stage -->
-    <canvas id="hero-3d-canvas" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-[1]"></canvas>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
 
-    <!-- Progressive CSS 3D Isometric Fallback (displayed automatically if WebGL disabled or reduced-motion) -->
-    <div id="hero-3d-fallback" aria-hidden="true" class="hidden absolute inset-0 overflow-hidden pointer-events-none z-[1]">
-        <div class="hidden lg:flex items-center justify-end max-w-7xl mx-auto h-full px-8">
-            <div class="w-80 h-80 rounded-full border border-primary/20 iso-stage-3d flex items-center justify-center bg-gradient-to-br from-primary/5 to-transparent">
-                <div class="w-52 h-52 rounded-2xl border border-zinc-300/80 bg-white/40 backdrop-blur-xs flex items-center justify-center font-mono text-xs text-primary/70">
-                    &lt;studio-3d-core /&gt;
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Protective Readability Scrim on Left Editorial Column -->
-    <div class="absolute inset-y-0 left-0 w-full lg:w-[64%] bg-gradient-to-r from-[#FAFAFA]/94 via-[#FAFAFA]/80 to-transparent pointer-events-none z-[2]"></div>
-    <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-white/90 to-transparent pointer-events-none z-[2]"></div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-
-            <!-- Left Editorial Copy -->
-            <div class="lg:col-span-7 space-y-7">
-                <div data-hero-enter class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-zinc-200 shadow-2xs backdrop-blur-xs">
+            <!-- Left Editorial Copy (Clean Unobstructed Canvas) -->
+            <div class="lg:col-span-6 space-y-7">
+                <div data-hero-enter class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 shadow-2xs">
                     <span class="relative flex h-2 w-2">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -98,34 +81,31 @@
                     </span>
                 </div>
 
-                <h1 data-hero-enter class="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-zinc-950 leading-[1.08]">
+                <h1 data-hero-enter class="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight text-zinc-950 leading-[1.08]">
                     {{ setting('hero_title_1', 'Jasa Pembuatan') }}
                     <span class="text-primary">{{ setting('hero_title_2', 'Website & Aplikasi') }}</span>
                     <span class="block mt-1 text-zinc-800">{{ setting('hero_title_3', 'Joki Coding & SEO') }}</span>
                 </h1>
 
-                <p data-hero-enter class="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-2xl">
+                <p data-hero-enter class="text-base sm:text-lg text-zinc-600 leading-relaxed max-w-xl">
                     {{ setting('hero_subtitle', 'Tingkatkan konversi dan visibilitas online bisnis Anda dengan website berkinerja tinggi, arsitektur kode rapi, dan solusi pengembangan perangkat lunak yang terpercaya.') }}
                 </p>
 
-                <!-- Clear Primary & Secondary CTAs (with Magnetic Micro-Interaction) -->
+                <!-- Clear Primary & Secondary CTAs (Magnetic Micro-Interaction) -->
                 <div data-hero-enter class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
                     <a href="{{ route('pesan') }}"
                        data-magnetic
-                       data-cursor="Mulai"
                        class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-zinc-950 hover:bg-primary text-white text-sm font-semibold transition-colors shadow-sm">
                         <span>Mulai Konsultasi Proyek</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </a>
                     <a href="{{ route('portfolio') }}"
                        data-magnetic
-                       data-cursor="Karya"
-                       class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/95 border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-900 text-sm font-semibold transition-colors backdrop-blur-xs">
+                       class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white border border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50 text-zinc-900 text-sm font-semibold transition-colors">
                         <i data-lucide="briefcase" class="w-4 h-4 text-zinc-500"></i>
                         <span>Lihat Portofolio</span>
                     </a>
                     <a href="{{ route('joki') }}"
-                       data-cursor="Joki"
                        class="inline-flex items-center justify-center gap-1.5 px-4 py-3.5 text-sm font-semibold text-zinc-600 hover:text-primary transition-colors">
                         <i data-lucide="terminal" class="w-4 h-4"></i>
                         <span>Joki Coding</span>
@@ -133,152 +113,141 @@
                 </div>
 
                 <!-- Concise Trust Capability Bar -->
-                <div data-hero-enter class="pt-4 border-t border-zinc-200/80 grid grid-cols-3 gap-4 max-w-lg">
+                <div data-hero-enter class="pt-5 border-t border-zinc-200/80 grid grid-cols-3 gap-4 max-w-lg">
                     <div>
-                        <p class="font-mono text-xs text-zinc-400 uppercase tracking-wider">Arsitektur</p>
+                        <p class="font-mono text-[11px] text-zinc-400 uppercase tracking-wider">Arsitektur</p>
                         <p class="text-sm font-semibold text-zinc-900 mt-0.5">Clean &amp; Scalable</p>
                     </div>
                     <div>
-                        <p class="font-mono text-xs text-zinc-400 uppercase tracking-wider">Responsif</p>
+                        <p class="font-mono text-[11px] text-zinc-400 uppercase tracking-wider">Responsif</p>
                         <p class="text-sm font-semibold text-zinc-900 mt-0.5">Mobile-First UI</p>
                     </div>
                     <div>
-                        <p class="font-mono text-xs text-zinc-400 uppercase tracking-wider">Dukungan</p>
+                        <p class="font-mono text-[11px] text-zinc-400 uppercase tracking-wider">Dukungan</p>
                         <p class="text-sm font-semibold text-zinc-900 mt-0.5">Revisi &amp; Handover</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Interactive Studio Workspace Preview (3D Tilt + Synchronized with Three.js Stage) -->
-            <div data-hero-enter class="lg:col-span-5 relative" x-data="{ activeTab: 'web', switchTab(t) { this.activeTab = t; window.dispatchEvent(new CustomEvent('hero:tab-change', { detail: t })); } }">
-                <div data-tilt
-                     data-tilt-max="4.5"
-                     data-cursor="Explore"
-                     class="tilt-dark studio-animated-border bg-zinc-950/95 backdrop-blur-md text-zinc-100 rounded-2xl border border-zinc-800 shadow-[0_24px_60px_-20px_rgba(9,9,11,0.45)] overflow-hidden">
-                    <!-- Window Header -->
-                    <div class="px-4 py-3 border-b border-zinc-800/90 bg-zinc-900/75 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+            <!-- Right Showcase: Unobstructed Dedicated Obsidian Interactive 3D Viewport -->
+            <div data-hero-enter
+                 class="lg:col-span-6"
+                 x-data="{ activeTab: 'web', switchTab(t) { this.activeTab = t; window.dispatchEvent(new CustomEvent('hero:tab-change', { detail: t })); } }">
+
+                <div id="hero-3d-stage"
+                     data-cursor="Drag 3D"
+                     class="studio-animated-border relative rounded-3xl bg-[#09090B] text-white border border-zinc-800 shadow-[0_28px_72px_-24px_rgba(9,9,11,0.45)] overflow-hidden flex flex-col justify-between h-[420px] sm:h-[490px] lg:h-[520px] select-none cursor-grab active:cursor-grabbing">
+
+                    <!-- Obsidian Volumetric Glow Backdrop -->
+                    <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(circle_at_52%_44%,rgba(37,99,235,0.22),transparent_64%)] pointer-events-none z-0"></div>
+                    <div aria-hidden="true" class="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:36px_36px] pointer-events-none z-0"></div>
+
+                    <!-- Real-Time Three.js WebGL Canvas (Full-Bleed Centerpiece) -->
+                    <canvas id="hero-3d-canvas" aria-hidden="true" class="absolute inset-0 w-full h-full z-[1]"></canvas>
+
+                    <!-- Fallback Visual if WebGL disabled or prefers-reduced-motion -->
+                    <div id="hero-3d-fallback" aria-hidden="true" class="hidden absolute inset-0 flex items-center justify-center p-8 pointer-events-none z-[1]">
+                        <div class="w-56 h-56 sm:w-64 sm:h-64 rounded-full border border-primary/35 iso-stage-3d flex items-center justify-center bg-gradient-to-br from-primary/15 to-transparent">
+                            <div class="w-40 h-28 rounded-xl border border-zinc-700 bg-zinc-900/90 flex flex-col items-center justify-center gap-2 shadow-2xl">
+                                <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+                                <span class="font-mono text-xs text-zinc-300">&lt;Andrew.DevLog /&gt;</span>
+                            </div>
                         </div>
-                        <span class="font-mono text-[11px] text-zinc-400 truncate">andrew-devlog.studio — 3D workspace</span>
-                        <span class="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            WEBGL
+                    </div>
+
+                    <!-- Slim Top Viewport HUD Header -->
+                    <div data-cursor="" class="relative z-10 px-4 py-3 border-b border-white/10 bg-zinc-950/55 backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-zinc-700"></span>
+                            </div>
+                            <span class="font-mono text-[11px] text-zinc-400 hidden sm:inline">andrew-devlog.studio</span>
+                            <span class="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                3D LIVE
+                            </span>
+                        </div>
+
+                        <!-- Synchronized Workspace Mode Switcher -->
+                        <div class="flex items-center gap-1">
+                            <button type="button"
+                                    @click="switchTab('web')"
+                                    :class="activeTab === 'web' ? 'bg-primary text-white border-primary' : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'"
+                                    class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer">
+                                Web &amp; SaaS
+                            </button>
+                            <button type="button"
+                                    @click="switchTab('joki')"
+                                    :class="activeTab === 'joki' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'"
+                                    class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer">
+                                Joki &amp; Tugas
+                            </button>
+                            <button type="button"
+                                    @click="switchTab('seo')"
+                                    :class="activeTab === 'seo' ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white/5 text-zinc-300 border-white/10 hover:bg-white/10'"
+                                    class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer">
+                                Template &amp; SEO
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Unobstructed Center Interaction Area (~340px open for 3D Laptop, Geodesic Sphere & Particles) -->
+                    <div class="flex-1 pointer-events-none relative z-[2] flex items-end justify-end p-4">
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-950/55 border border-white/10 backdrop-blur-xs font-mono text-[10px] text-zinc-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-primary-light"></span>
+                            Drag / gerakkan kursor untuk interaksi 3D
                         </span>
                     </div>
 
-                    <!-- Mode Switcher Tabs (drives live Three.js accent & camera focus) -->
-                    <div class="px-4 pt-4 flex items-center gap-1.5">
-                        <button type="button"
-                                @click="switchTab('web')"
-                                :class="activeTab === 'web' ? 'bg-zinc-800 text-white border-zinc-700' : 'text-zinc-400 border-transparent hover:text-zinc-200'"
-                                class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer">
-                            Web &amp; SaaS
-                        </button>
-                        <button type="button"
-                                @click="switchTab('joki')"
-                                :class="activeTab === 'joki' ? 'bg-zinc-800 text-white border-zinc-700' : 'text-zinc-400 border-transparent hover:text-zinc-200'"
-                                class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer">
-                            Joki &amp; Tugas
-                        </button>
-                        <button type="button"
-                                @click="switchTab('seo')"
-                                :class="activeTab === 'seo' ? 'bg-zinc-800 text-white border-zinc-700' : 'text-zinc-400 border-transparent hover:text-zinc-200'"
-                                class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer">
-                            Template &amp; SEO
-                        </button>
-                    </div>
-
-                    <!-- Tab Content Panels -->
-                    <div class="p-5 space-y-5">
-                        <div x-show="activeTab === 'web'" class="space-y-4">
-                            <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-4 font-mono text-xs space-y-2">
-                                <div class="flex items-center justify-between text-zinc-500">
-                                    <span>stack.config.ts</span>
-                                    <span class="text-primary-light">production</span>
+                    <!-- Slim Bottom Telemetry Dock -->
+                    <div data-cursor="" class="relative z-10 m-3.5 mt-0 px-4 py-3 rounded-2xl border border-white/10 bg-zinc-950/75 backdrop-blur-md">
+                        <div x-show="activeTab === 'web'" class="flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 font-mono text-[11px]">
+                                    <span class="text-primary-light font-semibold">stack.config.ts</span>
+                                    <span class="text-zinc-500">·</span>
+                                    <span class="text-emerald-400 hidden sm:inline">production</span>
                                 </div>
-                                <p class="text-zinc-300"><span class="text-zinc-500">01</span> framework: <span class="text-emerald-400">'Laravel / Next.js'</span>,</p>
-                                <p class="text-zinc-300"><span class="text-zinc-500">02</span> uiSystem: <span class="text-emerald-400">'Responsive + Accessible'</span>,</p>
-                                <p class="text-zinc-300"><span class="text-zinc-500">03</span> integration: <span class="text-emerald-400">'Payment · WA · REST API'</span></p>
+                                <p class="text-xs text-zinc-300 truncate mt-0.5">Laravel / Next.js · Responsive UI · Payment &amp; API</p>
                             </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
-                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Deliverable</p>
-                                    <p class="text-sm font-semibold text-white mt-1">Source Code + Deploy</p>
-                                </div>
-                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
-                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Target</p>
-                                    <p class="text-sm font-semibold text-white mt-1">Bisnis &amp; Startup</p>
-                                </div>
-                            </div>
-                            <a href="{{ route('harga') }}" class="flex items-center justify-between px-4 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors">
-                                <span>Lihat Kategori &amp; Paket Website</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            <a href="{{ route('harga') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors shrink-0">
+                                <span>Lihat Paket</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
                             </a>
                         </div>
 
-                        <div x-show="activeTab === 'joki'" x-cloak class="space-y-4">
-                            <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-4 font-mono text-xs space-y-2">
-                                <div class="flex items-center justify-between text-zinc-500">
-                                    <span>joki-pipeline.sh</span>
-                                    <span class="text-amber-400">confidential</span>
+                        <div x-show="activeTab === 'joki'" x-cloak class="flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 font-mono text-[11px]">
+                                    <span class="text-emerald-400 font-semibold">joki-pipeline.sh</span>
+                                    <span class="text-zinc-500">·</span>
+                                    <span class="text-amber-400 hidden sm:inline">confidential</span>
                                 </div>
-                                <p class="text-zinc-300"><span class="text-zinc-500">$</span> scope: Web, Mobile, API, UI/UX, Tugas IT</p>
-                                <p class="text-zinc-300"><span class="text-zinc-500">$</span> output: Clean Repo + Video Demo + Docs</p>
-                                <p class="text-emerald-400"><span class="text-zinc-500">✓</span> Privasi identitas &amp; revisi terjamin</p>
+                                <p class="text-xs text-zinc-300 truncate mt-0.5">Web, Mobile, API, UI/UX &amp; Tugas IT · Clean Repo + Demo</p>
                             </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
-                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Alur Order</p>
-                                    <p class="text-sm font-semibold text-white mt-1">3 Step Wizard</p>
-                                </div>
-                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
-                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Timeline</p>
-                                    <p class="text-sm font-semibold text-white mt-1">Fleksibel / Kilat</p>
-                                </div>
-                            </div>
-                            <a href="{{ route('joki') }}" class="flex items-center justify-between px-4 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors">
-                                <span>Mulai Order Joki Coding</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            <a href="{{ route('joki') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors shrink-0">
+                                <span>Order Joki</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
                             </a>
                         </div>
 
-                        <div x-show="activeTab === 'seo'" x-cloak class="space-y-4">
-                            <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-4 font-mono text-xs space-y-2">
-                                <div class="flex items-center justify-between text-zinc-500">
-                                    <span>templates-audit.json</span>
-                                    <span class="text-emerald-400">ready-to-ship</span>
+                        <div x-show="activeTab === 'seo'" x-cloak class="flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 font-mono text-[11px]">
+                                    <span class="text-indigo-400 font-semibold">templates-audit.json</span>
+                                    <span class="text-zinc-500">·</span>
+                                    <span class="text-emerald-400 hidden sm:inline">ready-to-ship</span>
                                 </div>
-                                <p class="text-zinc-300"><span class="text-zinc-500">01</span> catalog: Company, E-Commerce, Landing</p>
-                                <p class="text-zinc-300"><span class="text-zinc-500">02</span> seo: Semantic HTML + Schema + Sitemap</p>
-                                <p class="text-zinc-300"><span class="text-zinc-500">03</span> launch: Siap kustomisasi sesuai brand</p>
+                                <p class="text-xs text-zinc-300 truncate mt-0.5">Katalog Template · Semantic Schema SEO · Core Web Vitals</p>
                             </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
-                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Desain</p>
-                                    <p class="text-sm font-semibold text-white mt-1">Live Preview</p>
-                                </div>
-                                <div class="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800">
-                                    <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">Optimasi</p>
-                                    <p class="text-sm font-semibold text-white mt-1">Core Web Vitals</p>
-                                </div>
-                            </div>
-                            <a href="{{ route('templates') }}" class="flex items-center justify-between px-4 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors">
-                                <span>Jelajahi Katalog Template</span>
-                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            <a href="{{ route('templates') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shrink-0">
+                                <span>Katalog</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
                             </a>
                         </div>
                     </div>
-                </div>
-                <!-- Live Interactive Orbit Hint -->
-                <div class="hidden sm:flex items-center justify-between px-4 py-2 mt-3 rounded-xl bg-white/80 border border-zinc-200/80 backdrop-blur-xs text-[11px] font-mono text-zinc-500">
-                    <span class="inline-flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                        <span>3D Stage Interaktif</span>
-                    </span>
-                    <span class="text-zinc-400">Gerakkan kursor / drag untuk rotasi objek</span>
                 </div>
             </div>
         </div>
@@ -432,7 +401,6 @@
                 <div data-stagger-item
                      data-tilt
                      data-tilt-max="4"
-                     data-cursor="Step {{ $step['num'] }}"
                      class="studio-card studio-card-hover p-7 sm:p-8 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-6">
@@ -758,7 +726,6 @@
                 <div data-stagger-item
                      data-tilt
                      data-tilt-max="4"
-                     data-cursor="Pilih"
                      class="rounded-2xl p-7 sm:p-8 flex flex-col justify-between transition-all {{ $isPopular ? 'tilt-dark studio-animated-border bg-zinc-950 text-white border border-zinc-800 shadow-[0_20px_50px_-20px_rgba(9,9,11,0.35)]' : 'bg-white text-zinc-900 border border-zinc-200 hover:border-zinc-300' }}">
                     <div>
                         <div class="flex items-center justify-between gap-3 mb-5">
@@ -803,7 +770,6 @@
 
                     <a href="{{ $price->resolved_link }}"
                        data-magnetic
-                       data-cursor="Pilih"
                        class="inline-flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-xl text-sm font-semibold transition-colors {{ $isPopular ? 'bg-primary hover:bg-primary-dark text-white' : 'bg-zinc-950 hover:bg-primary text-white' }}">
                         <span>{{ $price->button_text ?: ($isPopular ? 'Mulai Konsultasi' : 'Pilih Paket Ini') }}</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -881,14 +847,12 @@
                 <div class="flex flex-col sm:flex-row gap-3.5 shrink-0">
                     <a href="{{ route('pesan') }}"
                        data-magnetic
-                       data-cursor="Brief"
                        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors">
                         <span>Kirim Brief Proyek</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </a>
                     <a href="{{ whatsapp_url('Halo Andrew.DevLog, saya siap berdiskusi mengenai proyek saya.') }}"
                        data-magnetic
-                       data-cursor="Chat"
                        target="_blank"
                        rel="noopener noreferrer"
                        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors">

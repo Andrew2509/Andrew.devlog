@@ -167,7 +167,7 @@ unlockBodyScroll();
 
 let runtimeCleanups = [];
 
-document.addEventListener('DOMContentLoaded', async () => {
+function bootstrapStudioUI() {
     unlockBodyScroll();
     window.lucide.createIcons();
 
@@ -182,23 +182,30 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     runtimeCleanups.push(scrollCtrl.destroy, cleanupMotion, cleanupCanvases, cleanupNav);
 
-    // Dynamically code-split Three.js only when a 3D Hero canvas exists on this route
+    // Dynamically code-split Three.js and start fetching immediately without waiting for slow external fonts
     const heroCanvas = document.getElementById('hero-3d-canvas');
     const heroFallback = document.getElementById('hero-3d-fallback');
     if (heroCanvas) {
         if (supportsWebGL() && !prefersReducedMotion()) {
-            try {
-                const { mountHero3D } = await import('./motion/hero3d.js');
-                const cleanupHero = mountHero3D(heroCanvas, heroFallback);
-                runtimeCleanups.push(cleanupHero);
-            } catch {
-                if (heroFallback) heroFallback.classList.remove('hidden');
-            }
+            import('./motion/hero3d.js')
+                .then(({ mountHero3D }) => {
+                    const cleanupHero = mountHero3D(heroCanvas, heroFallback);
+                    runtimeCleanups.push(cleanupHero);
+                })
+                .catch(() => {
+                    if (heroFallback) heroFallback.classList.remove('hidden');
+                });
         } else if (heroFallback) {
             heroFallback.classList.remove('hidden');
         }
     }
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrapStudioUI);
+} else {
+    bootstrapStudioUI();
+}
 
 window.addEventListener('pageshow', unlockBodyScroll);
 window.addEventListener('pagehide', () => {
