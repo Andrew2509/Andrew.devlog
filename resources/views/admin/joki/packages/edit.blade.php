@@ -1,57 +1,78 @@
 @extends('layouts.admin')
 
 @section('title', 'Edit Paket - ' . $package->title . ' - Admin')
-@section('header_title', 'Edit Paket')
-@section('header_subtitle', 'Layanan: ' . $service->title)
+@section('header_title', 'Edit Paket Joki')
+
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <a href="{{ route('admin.joki.index') }}" class="text-slate-500 hover:text-slate-900">Layanan Joki</a>
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <a href="{{ route('admin.joki.packages.index', $service) }}" class="text-slate-500 hover:text-slate-900 truncate max-w-[140px]">{{ $service->title }}</a>
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700 truncate max-w-[160px]">{{ $package->title }}</span>
+@endsection
 
 @section('admin_content')
-<div class="max-w-4xl">
-    <form action="{{ route('admin.joki.packages.update', [$service, $package]) }}" method="POST" class="space-y-8">
+@php
+    $featuresText = is_array($package->features) ? implode("\n", $package->features) : (string) $package->features;
+@endphp
+
+<x-admin.page-header
+    title="Edit Paket Joki"
+    :subtitle="'Layanan induk: ' . $service->title"
+    :backUrl="route('admin.joki.packages.index', $service)"
+    backLabel="Kembali ke Daftar Paket"
+/>
+
+<div class="max-w-3xl">
+    <form action="{{ route('admin.joki.packages.update', [$service, $package]) }}" method="POST" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
         @method('PUT')
-        
-        <div class="bg-gray-900 border border-white/5 rounded-[40px] p-8 md:p-12 shadow-2xl space-y-10">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Nama Paket</label>
-                    <input type="text" name="title" value="{{ old('title', $package->title) }}" placeholder="e.g. Paket CRUD Santai" required
-                        class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-primary outline-none font-bold text-white transition-all">
-                </div>
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Harga (Teks)</label>
-                    <input type="text" name="price" value="{{ old('price', $package->price) }}" placeholder="e.g. Rp 1.000.000" required
-                        class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-primary outline-none font-bold text-white transition-all">
-                </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+                <label for="title" class="admin-label">Nama Paket <span class="text-red-500">*</span></label>
+                <input type="text" name="title" id="title" required value="{{ old('title', $package->title) }}"
+                       class="admin-input @error('title') is-invalid @enderror">
+                @error('title')<p class="admin-error">{{ $message }}</p>@enderror
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Urutan Tampil</label>
-                    <input type="number" name="order" value="{{ old('order', $package->order) }}" required
-                        class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-primary outline-none font-bold text-white transition-all">
-                </div>
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Deskripsi Singkat (Opsional)</label>
-                    <input type="text" name="desc" value="{{ old('desc', $package->desc) }}" placeholder="e.g. Sistem administrasi data dasar..."
-                        class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-primary outline-none font-bold text-white transition-all">
-                </div>
+            <div>
+                <label for="price" class="admin-label">Harga (Teks) <span class="text-red-500">*</span></label>
+                <input type="text" name="price" id="price" required value="{{ old('price', $package->price) }}"
+                       class="admin-input font-mono @error('price') is-invalid @enderror">
+                @error('price')<p class="admin-error">{{ $message }}</p>@enderror
             </div>
 
-            <div class="space-y-3">
-                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Fitur Paket (Pisahkan dengan baris baru)</label>
-                <textarea name="features" rows="6" placeholder="Operasi CRUD Lengkap&#10;Validasi Form&#10;Database Ready..." required
-                    class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-primary outline-none font-bold text-white transition-all resize-none">{{ old('features', implode("\n", $package->features)) }}</textarea>
-                <p class="text-[9px] text-gray-600 font-bold italic">Setiap baris akan menjadi satu poin fitur bertanda ceklis di halaman depan.</p>
+            <div>
+                <label for="order" class="admin-label">Urutan Tampil <span class="text-red-500">*</span></label>
+                <input type="number" name="order" id="order" required min="0" value="{{ old('order', $package->order) }}"
+                       class="admin-input font-mono @error('order') is-invalid @enderror">
+                @error('order')<p class="admin-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="desc" class="admin-label">Deskripsi Singkat <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <input type="text" name="desc" id="desc" value="{{ old('desc', $package->desc) }}"
+                       class="admin-input @error('desc') is-invalid @enderror">
+                @error('desc')<p class="admin-error">{{ $message }}</p>@enderror
             </div>
         </div>
 
-        <div class="flex items-center gap-4">
-            <button type="submit" class="px-10 py-4 bg-primary hover:bg-primary-dark text-white text-sm font-black rounded-2xl transition-all shadow-lg shadow-primary/20">
-                Update Paket
+        <div>
+            <label for="features" class="admin-label">Daftar Fitur Paket <span class="text-red-500">*</span></label>
+            <textarea name="features" id="features" required rows="6"
+                      class="admin-textarea @error('features') is-invalid @enderror">{{ old('features', $featuresText) }}</textarea>
+            <p class="admin-help">Pisahkan setiap fitur dengan baris baru (Enter).</p>
+            @error('features')<p class="admin-error">{{ $message }}</p>@enderror
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            <a href="{{ route('admin.joki.packages.index', $service) }}" class="admin-btn-secondary">Batal</a>
+            <button type="submit" class="admin-btn-primary">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Perubahan</span>
             </button>
-            <a href="{{ route('admin.joki.packages.index', $service) }}" class="px-10 py-4 bg-white/5 hover:bg-white/10 text-gray-400 text-sm font-black rounded-2xl transition-all">
-                Batal
-            </a>
         </div>
     </form>
 </div>

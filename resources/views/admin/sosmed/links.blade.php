@@ -1,72 +1,63 @@
 @extends('layouts.admin')
 
-@section('title', 'Daftar Link - Sosmed Bio')
-@section('header_title', 'Sosmed: Daftar Link')
-@section('header_subtitle', 'Kelola 7 tombol link utama yang muncul di halaman Bio Anda.')
+@section('title', 'Sosmed Bio — Daftar Link - ' . setting('site_name', 'Andrew.DevLog') . ' Admin')
+@section('header_title', 'Sosmed Bio — Daftar Link')
+
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="text-slate-500">Sosmed Bio</span>
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700">Daftar Link</span>
+@endsection
 
 @section('admin_content')
-<div class="max-w-6xl">
-    @if(session('success'))
-        <div class="mb-8 bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 px-6 py-4 rounded-2xl text-sm font-bold flex items-center gap-3 animate-fade-in">
-            <i class="fas fa-check-circle text-lg"></i>
-            {{ session('success') }}
-        </div>
-    @endif
+<x-admin.page-header
+    title="Sosmed Bio — Daftar Tautan"
+    subtitle="Atur label tombol dan URL tujuan yang tampil pada halaman tautan publik (/me)."
+>
+    <x-slot:actions>
+        <a href="{{ url('/me') }}" target="_blank" rel="noopener noreferrer" class="admin-btn-secondary">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>Lihat Halaman /me</span>
+        </a>
+    </x-slot:actions>
+</x-admin.page-header>
 
-    <form action="{{ route('admin.sosmed.links.update') }}" method="POST">
+<div class="mb-6 inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 max-w-full overflow-x-auto">
+    <a href="{{ route('admin.sosmed.about') }}" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap">About Me</a>
+    <a href="{{ route('admin.sosmed.services') }}" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap">Layanan Saya</a>
+    <a href="{{ route('admin.sosmed.links') }}" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-xs whitespace-nowrap">Daftar Link</a>
+</div>
+
+<div class="max-w-4xl">
+    <form action="{{ route('admin.sosmed.links.update') }}" method="POST" class="space-y-4">
         @csrf
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            @php
-                $icons = [
-                    'fas fa-globe text-cyan-500',
-                    'fab fa-whatsapp text-emerald-500',
-                    'fas fa-tag text-amber-500',
-                    'fas fa-briefcase text-indigo-500',
-                    'fab fa-github text-white',
-                    'fab fa-linkedin text-blue-500',
-                    'fas fa-envelope text-rose-500'
-                ];
-            @endphp
-            @foreach($links as $index => $link)
-            <div class="bg-gray-900 border border-white/5 rounded-[40px] p-8 relative overflow-hidden shadow-2xl transition-all hover:border-primary/30 group">
-                <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/5 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                
-                <div class="flex items-center gap-4 mb-6 relative z-10">
-                    <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-xl border border-white/5 group-hover:bg-primary/10 group-hover:border-primary/30 transition-all">
-                        <i class="{{ $icons[$index] ?? 'fas fa-link text-primary' }}"></i>
-                    </div>
-                    <div>
-                        <h4 class="text-white font-black text-xs tracking-widest uppercase opacity-70">
-                            Tombol 0{{ $index + 1 }}
-                        </h4>
-                    </div>
+
+        @foreach($links as $index => $link)
+            <div class="admin-card p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                <input type="hidden" name="links[{{ $index }}][id]" value="{{ $link['id'] }}">
+
+                <div class="md:col-span-5">
+                    <label for="link-title-{{ $index }}" class="admin-label">Judul Tautan #{{ $index + 1 }} <span class="text-red-500">*</span></label>
+                    <input type="text" id="link-title-{{ $index }}" name="links[{{ $index }}][title]" required
+                           value="{{ old("links.{$index}.title", $link['title']) }}"
+                           class="admin-input">
                 </div>
 
-                <div class="space-y-6 relative z-10">
-                    <div class="space-y-2">
-                        <label class="text-[9px] font-bold text-gray-500 uppercase tracking-[0.2em] ml-1">Label Tombol</label>
-                        <input type="text" name="links[{{ $index }}][title]" value="{{ $link['title'] }}" 
-                            class="w-full bg-white text-gray-900 px-5 py-3.5 rounded-xl border-0 focus:ring-2 focus:ring-primary transition-all font-bold text-xs outline-none shadow-lg"
-                            required>
-                    </div>
-                    
-                    <div class="space-y-2">
-                        <label class="text-[9px] font-bold text-gray-500 uppercase tracking-[0.2em] ml-1">URL / Link Tujuan</label>
-                        <input type="text" name="links[{{ $index }}][url]" value="{{ $link['url'] }}" 
-                            class="w-full bg-slate-100 text-gray-600 px-5 py-3.5 rounded-xl border-0 focus:ring-2 focus:ring-primary transition-all font-medium text-[10px] outline-none shadow-inner"
-                            required>
-                    </div>
-
-                    <input type="hidden" name="links[{{ $index }}][id]" value="{{ $link['id'] }}">
+                <div class="md:col-span-7">
+                    <label for="link-url-{{ $index }}" class="admin-label">URL Tujuan <span class="text-red-500">*</span></label>
+                    <input type="text" id="link-url-{{ $index }}" name="links[{{ $index }}][url]" required
+                           value="{{ old("links.{$index}.url", $link['url']) }}"
+                           class="admin-input font-mono text-xs"
+                           placeholder="https://... atau /harga">
                 </div>
             </div>
-            @endforeach
-        </div>
+        @endforeach
 
-        <div class="mt-12 flex justify-center">
-            <button type="submit" class="flex items-center gap-4 px-12 py-5 bg-primary hover:bg-primary-dark text-white font-black rounded-2xl transition-all neon-shadow group">
-                <i class="fas fa-save text-xl group-hover:scale-110 transition-transform"></i>
-                <span class="uppercase tracking-[0.3em] text-xs">Update Semua Link</span>
+        <div class="flex items-center justify-end pt-2">
+            <button type="submit" class="admin-btn-primary px-6 py-2.5">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Daftar Link</span>
             </button>
         </div>
     </form>

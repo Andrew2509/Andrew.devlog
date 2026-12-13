@@ -9,13 +9,34 @@ use Illuminate\Http\Request;
 
 class PriceController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $prices = Price::with('category')->orderBy('price')->get();
-        return view('admin.pricing.index', compact('prices'));
+        $query = Price::with('category');
+
+        if ($search = trim((string) $request->query('q', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('service_name', 'like', "%{$search}%")
+                    ->orWhere('title', 'like', "%{$search}%")
+                    ->orWhereHas('category', fn ($cat) => $cat->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($categoryId = $request->query('category_id')) {
+            $query->where('service_category_id', $categoryId);
+        }
+
+        if ($request->query('filter') === 'popular') {
+            $query->where('is_popular', true);
+        } elseif ($request->query('filter') === 'joki') {
+            $query->where('is_joki', true);
+        } elseif ($request->query('filter') === 'home') {
+            $query->where('is_visible_home', true);
+        }
+
+        $prices = $query->orderBy('price')->get();
+        $categories = ServiceCategory::orderBy('name')->get();
+
+        return view('admin.pricing.index', compact('prices', 'categories'));
     }
 
     public function create()
@@ -29,29 +50,28 @@ class PriceController extends Controller
         $request->validate([
             'service_category_id' => 'required|exists:service_categories,id',
             'service_name' => 'required|string|max:255',
-            'price' => 'required|numeric',
+            'price' => 'required|numeric|min:0',
             'features' => 'required|string',
             'button_text' => 'required|string|max:255',
             'button_link' => 'required|string|max:255',
+            'joki_service_slug' => 'nullable|string|max:255',
         ]);
 
-        $features = array_filter(array_map('trim', explode("\n", $request->features)));
-        
-        $data = [
+        $features = array_values(array_filter(array_map('trim', explode("\n", $request->features))));
+
+        Price::create([
             'service_category_id' => $request->service_category_id,
             'service_name' => $request->service_name,
             'price' => $request->price,
             'features' => $features,
             'button_text' => $request->button_text,
             'button_link' => $request->button_link,
-            'is_popular' => $request->has('is_popular'),
-            'is_joki' => $request->has('is_joki'),
+            'is_popular' => $request->boolean('is_popular'),
+            'is_joki' => $request->boolean('is_joki'),
             'joki_service_slug' => $request->joki_service_slug,
-            'is_visible_home' => $request->has('is_visible_home'),
-            'is_visible_pricing' => $request->has('is_visible_pricing'),
-        ];
-
-        Price::create($data);
+            'is_visible_home' => $request->boolean('is_visible_home'),
+            'is_visible_pricing' => $request->boolean('is_visible_pricing'),
+        ]);
 
         return redirect()->route('admin.pricing.index')->with('success', 'Paket harga berhasil ditambahkan.');
     }
@@ -67,44 +87,43 @@ class PriceController extends Controller
         $request->validate([
             'service_category_id' => 'required|exists:service_categories,id',
             'service_name' => 'required|string|max:255',
-            'price' => 'required|numeric',
+            'price' => 'required|numeric|min:0',
             'features' => 'required|string',
             'button_text' => 'required|string|max:255',
             'button_link' => 'required|string|max:255',
+            'joki_service_slug' => 'nullable|string|max:255',
         ]);
 
-        $features = array_filter(array_map('trim', explode("\n", $request->features)));
+        $features = array_values(array_filter(array_map('trim', explode("\n", $request->features))));
 
-        $data = [
+        $pricing->update([
             'service_category_id' => $request->service_category_id,
             'service_name' => $request->service_name,
             'price' => $request->price,
             'features' => $features,
             'button_text' => $request->button_text,
             'button_link' => $request->button_link,
-            'is_popular' => $request->has('is_popular'),
-            'is_joki' => $request->has('is_joki'),
+            'is_popular' => $request->boolean('is_popular'),
+            'is_joki' => $request->boolean('is_joki'),
             'joki_service_slug' => $request->joki_service_slug,
-            'is_visible_home' => $request->has('is_visible_home'),
-            'is_visible_pricing' => $request->has('is_visible_pricing'),
-        ];
-
-        $pricing->update($data);
+            'is_visible_home' => $request->boolean('is_visible_home'),
+            'is_visible_pricing' => $request->boolean('is_visible_pricing'),
+        ]);
 
         return redirect()->route('admin.pricing.index')->with('success', 'Paket harga berhasil diperbarui.');
     }
 
     public function toggleStatus(Price $pricing, $field)
     {
-        if (!in_array($field, ['is_visible_home', 'is_visible_pricing', 'is_popular', 'is_joki'])) {
+        if (!in_array($field, ['is_visible_home', 'is_visible_pricing', 'is_popular', 'is_joki'], true)) {
             return back()->with('error', 'Field tidak valid.');
         }
 
         $pricing->update([
-            $field => !$pricing->$field
+            $field => !$pricing->$field,
         ]);
 
-        return back()->with('success', 'Status berhasil diperbarui.');
+        return back()->with('success', 'Status paket berhasil diperbarui.');
     }
 
     public function destroy(Price $pricing)

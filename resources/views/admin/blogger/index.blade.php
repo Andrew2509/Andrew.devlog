@@ -1,137 +1,184 @@
 @extends('layouts.admin')
 
-@section('title', 'Kelola Blogger - ' . setting('site_name', 'Andrew.Devlog'))
+@section('title', 'Blog & Artikel Blogger - ' . setting('site_name', 'Andrew.DevLog') . ' Admin')
+@section('header_title', 'Blog & Artikel')
 
-@section('header_title', 'Blogger Management')
-@section('header_subtitle', 'Pantau artikel blog Anda yang terhubung dengan Blogger API.')
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700">Blog & Artikel</span>
+@endsection
 
 @section('admin_content')
-<div class="space-y-6">
-    <!-- Stats / Info -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white/5 border border-white/5 rounded-3xl p-6 backdrop-blur-md">
-            <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Status Koneksi</p>
-            <div class="flex items-center gap-2">
-                <div class="w-2 h-2 rounded-full {{ $error ? 'bg-red-500' : 'bg-green-500 animate-pulse' }}"></div>
-                <h3 class="text-xl font-black text-white">{{ $error ? 'Terputus' : 'Terhubung' }}</h3>
-            </div>
+<x-admin.page-header
+    title="Manajemen Blog (Blogger API)"
+    subtitle="Pantau sinkronisasi artikel publikasi yang diambil secara langsung dari Google Blogger API."
+>
+    <x-slot:actions>
+        <a href="{{ route('admin.settings.index') }}" class="admin-btn-secondary">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span>Pengaturan API</span>
+        </a>
+        <a href="https://www.blogger.com/blog/posts/{{ $blogId }}" target="_blank" rel="noopener noreferrer" class="admin-btn-primary">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>Tulis di Blogger</span>
+        </a>
+    </x-slot:actions>
+</x-admin.page-header>
+
+{{-- Connection Status Summary Strip --}}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="admin-card p-5 flex items-center justify-between gap-4">
+        <div>
+            <p class="text-xs font-medium text-slate-500">Status Integrasi</p>
+            <p class="mt-1 font-display text-base font-bold text-slate-900">
+                {{ $isConfigured ? 'Terkonfigurasi' : 'Belum Dikonfigurasi' }}
+            </p>
         </div>
-        <div class="bg-white/5 border border-white/5 rounded-3xl p-6 backdrop-blur-md">
-            <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Blog ID Aktif</p>
-            <h3 class="text-xl font-black text-primary truncate">{{ $blogId }}</h3>
-        </div>
-        <div class="bg-white/5 border border-white/5 rounded-3xl p-6 backdrop-blur-md flex items-center justify-between">
-            <div>
-                <p class="text-gray-500 text-xs font-bold uppercase tracking-widest mb-1">Tulis Artikel</p>
-                <h3 class="text-xl font-black text-white">Dashboard Blogger</h3>
-            </div>
-            <a href="https://www.blogger.com/blog/posts/{{ $blogId }}" target="_blank" class="w-10 h-10 bg-primary/20 text-primary rounded-xl flex items-center justify-center hover:bg-primary hover:text-white transition-all">
-                <i class="fas fa-external-link-alt"></i>
-            </a>
-        </div>
+        <x-admin.status-badge :variant="$isConfigured && !$error ? 'success' : 'warning'" dot>
+            {{ $isConfigured && !$error ? 'Online' : 'Perlu Cek' }}
+        </x-admin.status-badge>
     </div>
 
-    @if($error)
-        <div class="bg-red-500/10 border border-red-500/20 text-red-500 p-6 rounded-3xl flex items-center gap-4">
-            <i class="fas fa-exclamation-circle text-2xl"></i>
+    <div class="admin-card p-5">
+        <p class="text-xs font-medium text-slate-500">Blogger Blog ID</p>
+        <p class="mt-1 font-mono text-sm font-semibold text-slate-900 truncate">{{ $blogId ?: 'Belum diatur' }}</p>
+    </div>
+
+    <div class="admin-card p-5">
+        <p class="text-xs font-medium text-slate-500">Artikel Ditampilkan</p>
+        <p class="mt-1 font-display text-xl font-bold text-slate-900 tabular-nums">{{ count($posts) }} <span class="text-xs font-normal text-slate-500">pada halaman ini</span></p>
+    </div>
+</div>
+
+@if($error)
+    <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
             <div>
-                <p class="font-bold">Error Konfigurasi</p>
-                <p class="text-sm opacity-80">{{ $error }}</p>
+                <p class="text-sm font-semibold text-amber-900">Koneksi Blogger API Membutuhkan Perhatian</p>
+                <p class="text-xs text-amber-800 mt-0.5">{{ $error }}</p>
             </div>
         </div>
-    @endif
+        <a href="{{ route('admin.settings.index') }}" class="admin-btn-secondary text-xs shrink-0">Buka Pengaturan</a>
+    </div>
+@endif
 
-    <!-- Table -->
-    <div class="bg-white/5 border border-white/5 rounded-3xl overflow-hidden backdrop-blur-md">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left">
-                <thead class="bg-white/5 border-b border-white/10 uppercase text-[10px] font-black tracking-widest text-gray-500">
+{{-- Search Bar --}}
+<div class="admin-card mb-6 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <p class="text-xs text-slate-500">
+        Artikel dikelola langsung dari dashboard Blogger dan otomatis tampil pada halaman <a href="{{ route('blog') }}" target="_blank" class="text-blue-600 font-semibold hover:underline">/blog</a>.
+    </p>
+    <form action="{{ route('admin.blogger.index') }}" method="GET" class="flex items-center gap-2 w-full sm:w-auto">
+        <div class="relative flex-1 sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="search" name="q" value="{{ $search }}" placeholder="Filter judul atau label..." class="admin-input pl-9 py-2 text-xs">
+        </div>
+        <button type="submit" class="admin-btn-secondary py-2 px-3 text-xs">Filter</button>
+        @if($search !== '')
+            <a href="{{ route('admin.blogger.index') }}" class="admin-btn-secondary py-2 px-3 text-xs text-slate-500">Reset</a>
+        @endif
+    </form>
+</div>
+
+{{-- Articles Table --}}
+<div class="admin-card overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Judul Artikel</th>
+                    <th>Label / Kategori</th>
+                    <th>Penulis</th>
+                    <th>Tanggal Terbit</th>
+                    <th class="text-right">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($posts as $post)
+                    @php
+                        $postId = $post->getId();
+                        $postTitle = $post->getTitle();
+                        $postSlug = \Illuminate\Support\Str::slug($postTitle) . '-' . $postId;
+                        $postLabels = $post->getLabels() ?? [];
+                        $postAuthor = $post->getAuthor() ? $post->getAuthor()->getDisplayName() : 'Admin';
+                        $publishedAt = $post->getPublished() ? \Carbon\Carbon::parse($post->getPublished()) : null;
+                    @endphp
                     <tr>
-                        <th class="px-8 py-5">Judul Postingan</th>
-                        <th class="px-8 py-5">Penulis</th>
-                        <th class="px-8 py-5">Tanggal</th>
-                        <th class="px-8 py-5">Label</th>
-                        <th class="px-8 py-5 text-right">Aksi</th>
+                        <td>
+                            <div class="max-w-md">
+                                <p class="font-semibold text-slate-900 line-clamp-1">{{ $postTitle }}</p>
+                                <p class="text-[11px] font-mono text-slate-400 mt-0.5">ID: {{ $postId }}</p>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="flex flex-wrap gap-1.5 max-w-xs">
+                                @forelse(array_slice($postLabels, 0, 3) as $label)
+                                    <x-admin.status-badge variant="info">{{ $label }}</x-admin.status-badge>
+                                @empty
+                                    <span class="text-xs text-slate-400 italic">Tanpa label</span>
+                                @endforelse
+                                @if(count($postLabels) > 3)
+                                    <span class="text-[11px] font-semibold text-slate-400">+{{ count($postLabels) - 3 }}</span>
+                                @endif
+                            </div>
+                        </td>
+                        <td class="text-xs font-medium text-slate-700 whitespace-nowrap">
+                            {{ $postAuthor }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                            @if($publishedAt)
+                                <p class="text-xs font-medium text-slate-700">{{ $publishedAt->format('d M Y') }}</p>
+                                <p class="text-[11px] text-slate-400 font-mono">{{ $publishedAt->format('H:i') }}</p>
+                            @else
+                                <span class="text-xs text-slate-400">-</span>
+                            @endif
+                        </td>
+                        <td class="text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{{ route('blog.show', $postSlug) }}" target="_blank" rel="noopener noreferrer" class="admin-icon-btn" title="Lihat di Website">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                </a>
+                                <a href="https://www.blogger.com/blog/post/edit/{{ $blogId }}/{{ $postId }}" target="_blank" rel="noopener noreferrer" class="admin-icon-btn" title="Edit di Blogger">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </a>
+                            </div>
+                        </td>
                     </tr>
-                </thead>
-                <tbody class="divide-y divide-white/5">
-                    @forelse($posts as $post)
-                        <tr class="hover:bg-white/[0.02] transition-colors group">
-                            <td class="px-8 py-6">
-                                <div class="flex items-center gap-4">
-                                    <div class="w-12 h-12 rounded-xl overflow-hidden bg-gray-800 flex-shrink-0">
-                                        @php
-                                            $images = $post->getImages();
-                                            $image = !empty($images) ? $images[0]->getUrl() : 'https://via.placeholder.com/100x100?text=No+Img';
-                                        @endphp
-                                        <img src="{{ $image }}" class="w-full h-full object-cover" alt="">
-                                    </div>
-                                    <div class="max-w-md">
-                                        <p class="text-white font-bold truncate group-hover:text-primary transition-colors">{{ $post->getTitle() }}</p>
-                                        <p class="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">ID: {{ $post->getId() }}</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="px-8 py-6">
-                                <div class="flex items-center gap-2">
-                                    <i class="far fa-user-circle text-gray-600"></i>
-                                    <span class="text-sm font-medium">{{ $post->getAuthor()->getDisplayName() }}</span>
-                                </div>
-                            </td>
-                            <td class="px-8 py-6">
-                                <span class="text-sm text-gray-400 font-mono">{{ date('Y-m-d', strtotime($post->getPublished())) }}</span>
-                            </td>
-                            <td class="px-8 py-6">
-                                <div class="flex flex-wrap gap-1">
-                                    @php $labels = $post->getLabels(); @endphp
-                                    @if(!empty($labels))
-                                        @foreach($labels as $label)
-                                            <span class="text-[9px] bg-primary/10 text-primary px-2 py-0.5 rounded-md font-black uppercase">{{ $label }}</span>
-                                        @endforeach
-                                    @else
-                                        <span class="text-[9px] text-gray-600">No Labels</span>
-                                    @endif
-                                </div>
-                            </td>
-                            <td class="px-8 py-6 text-right">
-                                <div class="flex justify-end gap-2">
-                                    <a href="{{ route('blog.show', $post->getId()) }}" target="_blank" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-white flex items-center justify-center transition-all" title="Lihat di Web">
-                                        <i class="fas fa-eye text-xs"></i>
-                                    </a>
-                                    <a href="https://www.blogger.com/blog/post/edit/{{ $blogId }}/{{ $post->getId() }}" target="_blank" class="w-8 h-8 rounded-lg bg-primary/10 hover:bg-primary text-primary hover:text-white flex items-center justify-center transition-all" title="Edit di Blogger">
-                                        <i class="fas fa-edit text-xs"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="px-8 py-20 text-center">
-                                <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center text-2xl text-gray-600 mx-auto mb-4">
-                                    <i class="fas fa-ghost"></i>
-                                </div>
-                                <p class="text-gray-500 font-bold uppercase tracking-widest italic">Belum ada postingan ditemukan.</p>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr>
+                        <td colspan="5">
+                            <x-admin.empty-state
+                                icon="book-open"
+                                title="Belum ada artikel ditampilkan"
+                                :description="$isConfigured ? 'Belum ada artikel yang cocok atau publikasi Blogger masih kosong.' : 'Hubungkan Blog ID & Blogger API Key di menu Pengaturan untuk menampilkan artikel Anda.'"
+                                :actionUrl="$isConfigured ? null : route('admin.settings.index')"
+                                :actionLabel="$isConfigured ? null : 'Konfigurasi Blogger API'"
+                            />
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 
-    <!-- Pagination -->
     @if($nextPageToken || $prevPageToken)
-        <div class="flex justify-center gap-4 mt-10">
-            @if($prevPageToken)
-                <a href="{{ route('admin.blogger.index', ['page' => $prevPageToken]) }}" class="px-6 py-2.5 bg-white/5 border border-white/5 text-white font-bold rounded-xl hover:bg-white/10 transition-all flex items-center gap-2 text-xs">
-                    <i class="fas fa-chevron-left"></i> Sebelumnya
-                </a>
-            @endif
-            @if($nextPageToken)
-                <a href="{{ route('admin.blogger.index', ['page' => $nextPageToken]) }}" class="px-6 py-2.5 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-all flex items-center gap-2 text-xs shadow-lg shadow-primary/20">
-                    Berikutnya <i class="fas fa-chevron-right"></i>
-                </a>
-            @endif
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between gap-3">
+            <div>
+                @if($prevPageToken)
+                    <a href="{{ route('admin.blogger.index', ['page' => $prevPageToken]) }}" class="admin-btn-secondary text-xs">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        <span>Halaman Sebelumnya</span>
+                    </a>
+                @endif
+            </div>
+            <div>
+                @if($nextPageToken)
+                    <a href="{{ route('admin.blogger.index', ['page' => $nextPageToken]) }}" class="admin-btn-secondary text-xs">
+                        <span>Halaman Berikutnya</span>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </a>
+                @endif
+            </div>
         </div>
     @endif
 </div>

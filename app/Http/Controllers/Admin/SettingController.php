@@ -11,39 +11,63 @@ class SettingController extends Controller
     public function index()
     {
         $settings = Setting::all()->groupBy('group');
-        return view('admin.settings.index', compact('settings'));
+        $hasOrbitApiKey = trim((string) setting('orbit_api_key')) !== '';
+        $hasBloggerApiKey = trim((string) setting('blogger_api_key', config('services.blogger.key'))) !== '';
+
+        return view('admin.settings.index', compact('settings', 'hasOrbitApiKey', 'hasBloggerApiKey'));
     }
 
     public function update(Request $request)
     {
-        // Handle Site Logo Upload
+        $request->validate([
+            'site_logo' => 'nullable|file|mimes:png,jpg,jpeg,webp,svg|max:2048',
+            'footer_logo' => 'nullable|file|mimes:png,jpg,jpeg,webp,svg|max:2048',
+            'site_favicon' => 'nullable|file|mimes:png,jpg,jpeg,webp,svg,ico|max:1024',
+            'contact_email' => 'nullable|email|max:255',
+            'google_reviews_url' => 'nullable|url|max:1000',
+            'orbit_api_url' => 'nullable|url|max:1000',
+        ]);
+
         if ($request->hasFile('site_logo')) {
             $file = $request->file('site_logo');
-            $imageData = base64_encode(file_get_contents($file->getRealPath()));
-            $base64 = 'data:' . $file->getMimeType() . ';base64,' . $imageData;
+            $base64 = 'data:' . $file->getMimeType() . ';base64,' . base64_encode(file_get_contents($file->getRealPath()));
             Setting::setValue('site_logo', $base64, 'general');
         }
 
-        // Handle Footer Logo Upload
         if ($request->hasFile('footer_logo')) {
             $file = $request->file('footer_logo');
-            $imageData = base64_encode(file_get_contents($file->getRealPath()));
-            $base64 = 'data:' . $file->getMimeType() . ';base64,' . $imageData;
+            $base64 = 'data:' . $file->getMimeType() . ';base64,' . base64_encode(file_get_contents($file->getRealPath()));
             Setting::setValue('footer_logo', $base64, 'footer');
         }
 
-        // Handle Site Favicon Upload
         if ($request->hasFile('site_favicon')) {
             $file = $request->file('site_favicon');
-            $imageData = base64_encode(file_get_contents($file->getRealPath()));
-            $base64 = 'data:' . $file->getMimeType() . ';base64,' . $imageData;
+            $base64 = 'data:' . $file->getMimeType() . ';base64,' . base64_encode(file_get_contents($file->getRealPath()));
             Setting::setValue('site_favicon', $base64, 'general');
         }
 
-        $data = $request->except('_token', '_method', 'site_logo', 'footer_logo', 'site_favicon');
+        $secretKeys = ['orbit_api_key', 'blogger_api_key'];
+        $data = $request->except([
+            '_token',
+            '_method',
+            'site_logo',
+            'footer_logo',
+            'site_favicon',
+            'clear_orbit_api_key',
+            'clear_blogger_api_key',
+        ]);
 
         foreach ($data as $key => $value) {
-            // Determine group based on key prefix or mapping
+            if (in_array($key, $secretKeys, true)) {
+                $clearField = 'clear_' . $key;
+                if ($request->boolean($clearField)) {
+                    $value = '';
+                } elseif (trim((string) $value) === '') {
+                    // Preserve existing stored secret when field is submitted blank
+                    continue;
+                }
+            }
+
             $group = 'general';
             if (str_starts_with($key, 'contact_')) $group = 'contact';
             if (str_starts_with($key, 'social_')) $group = 'social';
@@ -59,6 +83,14 @@ class SettingController extends Controller
             );
         }
 
-        return redirect()->back()->with('success', 'Pengaturan Berhasil Diperbarui!');
+        // Handle explicit clear checkbox even if secret input was omitted
+        foreach ($secretKeys as $secretKey) {
+            if ($request->boolean('clear_' . $secretKey)) {
+                $group = $secretKey === 'blogger_api_key' ? 'blogger' : 'whatsapp';
+                Setting::updateOrCreate(['key' => $secretKey], ['value' => '', 'group' => $group]);
+            }
+        }
+
+        return redirect()->back()->with('success', 'Pengaturan website berhasil diperbarui.');
     }
 }

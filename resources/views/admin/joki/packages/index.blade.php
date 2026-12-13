@@ -1,93 +1,110 @@
 @extends('layouts.admin')
 
-@section('title', 'Manajemen Paket - ' . $service->title . ' - Admin')
-@section('header_title', 'Package Manager')
-@section('header_subtitle', 'Kelola paket untuk layanan: ' . $service->title)
+@section('title', 'Paket Joki - ' . $service->title . ' - Admin')
+@section('header_title', 'Paket Layanan Joki')
+
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <a href="{{ route('admin.joki.index') }}" class="text-slate-500 hover:text-slate-900">Layanan Joki</a>
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700 truncate max-w-[200px]">{{ $service->title }}</span>
+@endsection
 
 @section('admin_content')
-<div class="mb-8 flex items-center justify-between">
-    <a href="{{ route('admin.joki.index') }}" class="text-gray-500 hover:text-white flex items-center gap-2 text-xs font-black transition-colors uppercase tracking-widest">
-        <i class="fas fa-arrow-left text-[10px]"></i>
-        Kembali ke Layanan
-    </a>
-    <a href="{{ route('admin.joki.packages.create', $service) }}" class="px-6 py-3 bg-primary hover:bg-primary-dark text-white text-sm font-bold rounded-2xl transition-all shadow-lg shadow-primary/20 flex items-center gap-2 group">
-        <i class="fas fa-plus group-hover:rotate-90 transition-transform"></i>
-        Tambah Paket Baru
-    </a>
-</div>
+<x-admin.page-header
+    :title="'Paket: ' . $service->title"
+    subtitle="Kelola tier paket, estimasi harga, dan poin fitur yang ditawarkan pada layanan ini."
+    :backUrl="route('admin.joki.index')"
+    backLabel="Kembali ke Layanan Joki"
+>
+    <x-slot:actions>
+        <a href="{{ route('admin.joki.packages.create', $service) }}" class="admin-btn-primary">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Paket</span>
+        </a>
+    </x-slot:actions>
+</x-admin.page-header>
 
-@if(session('success'))
-    <div class="mb-8 p-4 bg-green-500/10 border border-green-500/20 text-green-500 rounded-2xl text-sm font-medium flex items-center gap-3 animate-fade-in">
-        <i class="fas fa-check-circle"></i>
-        {{ session('success') }}
-    </div>
-@endif
-
-<div class="bg-gray-900 border border-white/5 rounded-[40px] overflow-hidden shadow-2xl">
+<div class="admin-card overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="admin-table">
             <thead>
-                <tr class="border-b border-white/5">
-                    <th class="px-6 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest">Nama Paket</th>
-                    <th class="px-6 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest">Harga</th>
-                    <th class="px-6 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest">Fitur</th>
-                    <th class="px-6 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest text-center">Urutan</th>
-                    <th class="px-6 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest text-right">Aksi</th>
+                <tr>
+                    <th>Nama Paket</th>
+                    <th>Harga</th>
+                    <th>Fitur</th>
+                    <th class="text-center">Urutan</th>
+                    <th class="text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-white/2">
+            <tbody>
                 @forelse($packages as $package)
-                <tr class="group hover:bg-white/2 transition-colors">
-                    <td class="px-6 py-4">
-                        <div class="flex flex-col">
-                            <span class="text-sm font-bold text-white uppercase tracking-tight">{{ $package->title }}</span>
-                            <span class="text-[9px] font-black text-gray-500 uppercase tracking-widest mt-0.5 opacity-70">{{ $package->desc }}</span>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 text-sm font-bold text-white tracking-widest">
-                        {{ $package->price }}
-                    </td>
-                    <td class="px-6 py-4">
-                        <div class="flex flex-wrap gap-2">
-                            @foreach(array_slice($package->features, 0, 3) as $feature)
-                                <span class="bg-white/5 border border-white/5 text-gray-400 px-3 py-1 rounded-lg text-[10px] font-medium italic">{{ $feature }}</span>
-                            @endforeach
-                            @if(count($package->features) > 3)
-                                <span class="text-gray-600 text-[10px] font-bold italic ml-1">+{{ count($package->features) - 3 }} extra</span>
-                            @endif
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 text-center text-xs font-bold text-gray-400">
-                        {{ $package->order }}
-                    </td>
-                    <td class="px-6 py-4">
-                        <div class="flex items-center justify-end gap-3">
-                            <a href="{{ route('admin.joki.packages.edit', [$service, $package]) }}"
-                                class="w-10 h-10 rounded-xl bg-white/2 border border-white/5 text-gray-400 flex items-center justify-center hover:bg-white/5 hover:text-white transition-all shadow-sm">
-                                <i class="fas fa-edit text-xs"></i>
-                            </a>
-                            <form action="{{ route('admin.joki.packages.destroy', [$service, $package]) }}" method="POST" onsubmit="return confirm('Hapus paket ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                    class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all shadow-sm">
-                                    <i class="fas fa-trash-alt text-xs"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="5" class="px-8 py-20 text-center">
-                        <div class="flex flex-col items-center gap-4">
-                            <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center text-gray-700 text-2xl">
-                                <i class="fas fa-box-open"></i>
+                    @php
+                        $featuresList = is_array($package->features) ? $package->features : [];
+                    @endphp
+                    <tr>
+                        <td>
+                            <div class="min-w-[180px]">
+                                <p class="font-semibold text-slate-900">{{ $package->title }}</p>
+                                @if($package->desc)
+                                    <p class="text-xs text-slate-500 mt-0.5 line-clamp-1 max-w-xs">{{ $package->desc }}</p>
+                                @endif
                             </div>
-                            <p class="text-gray-500 text-sm font-bold uppercase tracking-widest leading-relaxed">Belum ada paket untuk layanan ini.</p>
-                        </div>
-                    </td>
-                </tr>
+                        </td>
+                        <td class="whitespace-nowrap font-mono text-sm font-semibold text-slate-900">
+                            {{ $package->price }}
+                        </td>
+                        <td>
+                            <div class="flex flex-wrap gap-1.5 max-w-md">
+                                @foreach(array_slice($featuresList, 0, 3) as $feature)
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px]">{{ $feature }}</span>
+                                @endforeach
+                                @if(count($featuresList) > 3)
+                                    <span class="text-[11px] font-semibold text-slate-400 px-1">+{{ count($featuresList) - 3 }} lainnya</span>
+                                @endif
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 font-mono text-xs font-semibold">{{ $package->order }}</span>
+                        </td>
+                        <td class="text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{{ route('admin.joki.packages.edit', [$service, $package]) }}" class="admin-icon-btn" title="Edit paket">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </a>
+                                <form id="delete-pkg-{{ $package->id }}" action="{{ route('admin.joki.packages.destroy', [$service, $package]) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button
+                                        type="button"
+                                        @click="$dispatch('admin-confirm', {
+                                            title: 'Hapus Paket Joki?',
+                                            message: 'Paket {{ addslashes($package->title) }} akan dihapus permanen dari layanan ini.',
+                                            confirmLabel: 'Hapus Paket',
+                                            variant: 'danger',
+                                            formId: 'delete-pkg-{{ $package->id }}'
+                                        })"
+                                        class="admin-icon-btn admin-icon-btn-danger"
+                                        title="Hapus paket"
+                                    >
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5">
+                            <x-admin.empty-state
+                                icon="package"
+                                title="Belum ada paket untuk layanan ini"
+                                description="Tambahkan paket pengerjaan pertama untuk {{ $service->title }}."
+                                :actionUrl="route('admin.joki.packages.create', $service)"
+                                actionLabel="Tambah Paket Baru"
+                            />
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>

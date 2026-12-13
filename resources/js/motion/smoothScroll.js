@@ -10,8 +10,12 @@ import { isFinePointerDesktop, prefersReducedMotion } from './capabilities.js';
 export function initSmoothScroll() {
     gsap.registerPlugin(ScrollTrigger);
 
-    // Respect reduced motion and never hijack touch devices
-    if (prefersReducedMotion() || !isFinePointerDesktop()) {
+    // Respect reduced motion, never hijack touch devices, and keep native scrolling in Admin Dashboard
+    if (
+        prefersReducedMotion() ||
+        !isFinePointerDesktop() ||
+        document.body.hasAttribute('data-admin-shell')
+    ) {
         return {
             lenis: null,
             destroy: () => {},

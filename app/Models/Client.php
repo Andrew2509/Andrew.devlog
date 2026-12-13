@@ -25,7 +25,11 @@ class Client extends Model
 
     public function getLogoUrlAttribute()
     {
-        if (str_starts_with($this->logo, 'http')) {
+        if (!$this->logo) {
+            return null;
+        }
+
+        if (str_starts_with((string) $this->logo, 'http')) {
             return $this->logo;
         }
 

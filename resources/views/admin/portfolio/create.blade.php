@@ -1,207 +1,144 @@
 @extends('layouts.admin')
 
-@section('title', 'Tambah Portfolio - ' . setting('site_name', 'Andrew.Devlog') . ' Admin')
+@section('title', 'Tambah Portfolio - ' . setting('site_name', 'Andrew.DevLog') . ' Admin')
 @section('header_title', 'Tambah Project')
-@section('header_subtitle', 'Publikasikan karya digital terbaru Anda.')
+
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <a href="{{ route('admin.portfolio.index') }}" class="text-slate-500 hover:text-slate-900">Portfolio</a>
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700">Tambah Project</span>
+@endsection
 
 @section('admin_content')
-<div class="mb-8">
-    <a href="{{ route('admin.portfolio.index') }}" class="text-gray-500 hover:text-primary text-xs font-bold uppercase tracking-widest flex items-center gap-2 transition-colors">
-        <i class="fas fa-arrow-left"></i>
-        Kembali ke Daftar
-    </a>
-</div>
+<x-admin.page-header
+    title="Tambah Project Portfolio"
+    subtitle="Publikasikan proyek digital terbaru lengkap dengan screenshot dan tautan live."
+    :backUrl="route('admin.portfolio.index')"
+    backLabel="Kembali ke Portfolio"
+/>
 
-<div class="max-w-4xl mx-auto">
-    <form action="{{ route('admin.portfolio.store') }}" method="POST" enctype="multipart/form-data" class="bg-gray-900 shadow-2xl border border-white/5 rounded-[40px] p-10 space-y-10">
+<div
+    class="max-w-4xl"
+    x-data="{
+        imageType: @js(old('image_type', 'file')),
+        filePreview: '',
+        urlPreview: @js(old('image_url', '')),
+        onFileChange(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => { this.filePreview = ev.target.result; };
+            reader.readAsDataURL(file);
+        }
+    }"
+>
+    <form action="{{ route('admin.portfolio.store') }}" method="POST" enctype="multipart/form-data" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
-            <!-- Basic Info -->
-            <div class="space-y-6">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {{-- Left: Details --}}
+            <div class="space-y-5">
                 <div>
-                    <label class="block text-gray-500 text-[10px] font-black uppercase tracking-widest mb-3 ml-1" for="title">Judul Proyek</label>
+                    <label for="title" class="admin-label">Judul Proyek <span class="text-red-500">*</span></label>
                     <input type="text" name="title" id="title" required value="{{ old('title') }}"
-                        class="w-full bg-white border {{ $errors->has('title') ? 'border-red-500/50' : 'border-white/5' }} text-gray-900 px-6 py-4 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none font-medium"
-                        placeholder="Contoh: E-Commerce Store V2">
-                    @error('title')
-                        <p class="mt-2 text-red-500 text-[10px] font-bold ml-1 uppercase">{{ $message }}</p>
-                    @enderror
+                           class="admin-input @error('title') is-invalid @enderror"
+                           placeholder="Contoh: SaaS Analytics Dashboard">
+                    @error('title')<p class="admin-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
-                    <label class="block text-gray-500 text-[10px] font-black uppercase tracking-widest mb-3 ml-1" for="category">Kategori</label>
+                    <label for="category" class="admin-label">Kategori <span class="text-red-500">*</span></label>
                     <input type="text" name="category" id="category" required value="{{ old('category') }}"
-                        class="w-full bg-white border {{ $errors->has('category') ? 'border-red-500/50' : 'border-white/5' }} text-gray-900 px-6 py-4 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none font-medium"
-                        placeholder="Contoh: Web Development / UI Design">
-                    @error('category')
-                        <p class="mt-2 text-red-500 text-[10px] font-bold ml-1 uppercase">{{ $message }}</p>
-                    @enderror
+                           class="admin-input @error('category') is-invalid @enderror"
+                           placeholder="Contoh: Web Development, Mobile App, UI/UX">
+                    @error('category')<p class="admin-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
-                    <label class="block text-gray-500 text-[10px] font-black uppercase tracking-widest mb-3 ml-1" for="link">Live URL (Opsional)</label>
+                    <label for="link" class="admin-label">Live Demo URL <span class="text-slate-400 font-normal">(Opsional)</span></label>
                     <input type="url" name="link" id="link" value="{{ old('link') }}"
-                        class="w-full bg-white border border-white/5 text-gray-900 px-6 py-4 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none font-medium"
-                        placeholder="https://example.com">
+                           class="admin-input @error('link') is-invalid @enderror"
+                           placeholder="https://example.com">
+                    @error('link')<p class="admin-error">{{ $message }}</p>@enderror
                 </div>
             </div>
 
-            <!-- Image Upload Section -->
-            <div class="space-y-6">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-2">
-                    <label class="block text-gray-500 text-[10px] font-black uppercase tracking-widest ml-1">Gambar Preview <span class="text-red-500">*</span></label>
-                    
-                    <!-- Toggle -->
-                    <div class="flex p-1 bg-white/5 rounded-xl border border-white/10 w-fit">
-                        <button type="button" onclick="setImageType('file')" id="btn-file" class="px-3 py-1.5 rounded-lg font-black text-[9px] uppercase tracking-widest transition-all bg-primary text-black">
-                            FILE
-                        </button>
-                        <button type="button" onclick="setImageType('url')" id="btn-url" class="px-3 py-1.5 rounded-lg font-black text-[9px] uppercase tracking-widest transition-all text-gray-400 hover:text-white">
-                            URL
-                        </button>
+            {{-- Right: Image Upload / URL --}}
+            <div class="space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="admin-label mb-0">Gambar Preview <span class="text-red-500">*</span></label>
+                    <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200">
+                        <button type="button" @click="imageType = 'file'"
+                                :class="imageType === 'file' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
+                                class="px-3 py-1 rounded-md text-xs font-semibold transition-all">Upload File</button>
+                        <button type="button" @click="imageType = 'url'"
+                                :class="imageType === 'url' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
+                                class="px-3 py-1 rounded-md text-xs font-semibold transition-all">Link URL</button>
                     </div>
-                    <input type="hidden" name="image_type" id="image_type" value="{{ old('image_type', 'file') }}">
+                    <input type="hidden" name="image_type" :value="imageType">
                 </div>
 
-                <div class="relative group">
-                    <!-- File Input Container -->
-                    <div id="file-input-container" class="{{ old('image_type', 'file') == 'file' ? '' : 'hidden' }}">
-                        <div class="w-full aspect-[4/3] bg-white/2 border-2 border-dashed border-white/5 rounded-[32px] flex flex-col items-center justify-center transition-all group-hover:bg-white/5 group-hover:border-primary/30 overflow-hidden relative cursor-pointer" onclick="document.getElementById('image').click()">
-                            <img id="preview-file" class="absolute inset-0 w-full h-full object-cover hidden">
-                            <div id="placeholder-file" class="text-center flex flex-col items-center gap-3">
-                                <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary text-xl">
-                                    <i class="fas fa-cloud-upload-alt"></i>
-                                </div>
-                                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed">Pilih Gambar<br><span class="text-gray-600 font-medium tracking-normal">(Max 4MB, Rekomendasi 4:3)</span></p>
+                {{-- File Input --}}
+                <div x-show="imageType === 'file'">
+                    <label for="image" class="relative flex flex-col items-center justify-center w-full aspect-[4/3] rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100/70 hover:border-blue-400 transition-colors cursor-pointer overflow-hidden">
+                        <template x-if="filePreview">
+                            <img :src="filePreview" alt="Preview" class="absolute inset-0 w-full h-full object-cover">
+                        </template>
+                        <div x-show="!filePreview" class="text-center p-4">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2.5">
+                                <i data-lucide="upload" class="w-5 h-5"></i>
                             </div>
+                            <p class="text-xs font-semibold text-slate-700">Klik untuk pilih gambar</p>
+                            <p class="text-[11px] text-slate-400 mt-1">JPG, PNG, WebP (Maks. 4MB, rasio 4:3)</p>
                         </div>
-                        <input type="file" name="image" id="image" class="hidden" accept="image/*" onchange="previewImage(this)">
-                    </div>
-
-                    <!-- URL Input Container -->
-                    <div id="url-input-container" class="{{ old('image_type') == 'url' ? '' : 'hidden' }} space-y-4">
-                        <div class="relative group">
-                            <input type="url" name="image_url" id="image_url" value="{{ old('image_url') }}" placeholder="https://example.com/image.jpg"
-                                class="w-full bg-white border border-white/5 text-gray-900 px-6 py-4 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none font-medium"
-                                oninput="previewUrl(this.value)">
-                        </div>
-                        <!-- URL Preview -->
-                        <div id="url-preview-container" class="hidden border-2 border-dashed border-white/5 rounded-[32px] aspect-[4/3] overflow-hidden bg-white/2 relative">
-                            <img id="preview-url" src="" class="absolute inset-0 w-full h-full object-cover" />
-                        </div>
-                    </div>
+                        <input type="file" name="image" id="image" class="hidden" accept="image/*" @change="onFileChange($event)">
+                    </label>
+                    @error('image')<p class="admin-error">{{ $message }}</p>@enderror
                 </div>
-                @error('image')<p class="mt-2 text-red-500 text-[10px] font-bold ml-1 uppercase">{{ $message }}</p>@enderror
-                @error('image_url')<p class="mt-2 text-red-500 text-[10px] font-bold ml-1 uppercase">{{ $message }}</p>@enderror
+
+                {{-- URL Input --}}
+                <div x-show="imageType === 'url'" x-cloak class="space-y-3">
+                    <input type="url" name="image_url" id="image_url" x-model="urlPreview"
+                           class="admin-input @error('image_url') is-invalid @enderror"
+                           placeholder="https://example.com/screenshot.jpg">
+                    <div x-show="urlPreview" class="w-full aspect-[4/3] rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+                        <img :src="urlPreview" alt="URL Preview" class="w-full h-full object-cover" x-on:error="$el.style.display='none'" x-on:load="$el.style.display='block'">
+                    </div>
+                    @error('image_url')<p class="admin-error">{{ $message }}</p>@enderror
+                </div>
             </div>
         </div>
 
-        <!-- Description -->
+        {{-- Description --}}
         <div>
-            <label class="block text-gray-500 text-[10px] font-black uppercase tracking-widest mb-3 ml-1" for="description">Deskripsi Project</label>
+            <label for="description" class="admin-label">Deskripsi Proyek <span class="text-red-500">*</span></label>
             <textarea name="description" id="description" required rows="4"
-                class="w-full bg-white border {{ $errors->has('description') ? 'border-red-500/50' : 'border-white/5' }} text-gray-900 px-6 py-6 rounded-[32px] focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none font-medium"
-                placeholder="Ceritakan sedikit tentang proyek ini, tantangan, and solusi...">{{ old('description') }}</textarea>
-            @error('description')
-                <p class="mt-2 text-red-500 text-[10px] font-bold ml-1 uppercase">{{ $message }}</p>
-            @enderror
+                      class="admin-textarea @error('description') is-invalid @enderror"
+                      placeholder="Ceritakan ruang lingkup proyek, tantangan teknis, serta solusi yang dibangun...">{{ old('description') }}</textarea>
+            @error('description')<p class="admin-error">{{ $message }}</p>@enderror
         </div>
 
-        <!-- Featured Status -->
-        <div class="flex items-center gap-4 bg-white/2 border border-white/5 p-6 rounded-3xl">
-            <label class="relative inline-flex items-center cursor-pointer group">
-                <input type="checkbox" name="is_featured" id="is_featured" value="1" class="sr-only peer">
-                <div class="w-14 h-7 bg-gray-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-gray-500 after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary peer-checked:after:bg-white"></div>
-            </label>
-            <div class="leading-tight">
-                <p class="text-sm font-bold text-white uppercase tracking-tighter">Project Utama (Featured)</p>
-                <p class="text-[10px] text-gray-500 font-medium">Tampilkan di posisi teratas halaman utama.</p>
+        {{-- Featured Toggle --}}
+        <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+                <p class="text-sm font-semibold text-slate-900">Tandai sebagai Project Utama (Featured)</p>
+                <p class="text-xs text-slate-500 mt-0.5">Proyek featured akan diprioritaskan pada showcase halaman beranda.</p>
             </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" name="is_featured" id="is_featured" value="1" class="sr-only peer" {{ old('is_featured') ? 'checked' : '' }}>
+                <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
         </div>
 
-        <!-- Submit Button -->
-        <div class="pt-4">
-            <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-black py-5 rounded-[32px] transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-[0.98] flex items-center justify-center gap-3 group">
-                <span>TERBITKAN PROJECT</span>
-                <i class="fas fa-bolt group-hover:scale-125 transition-transform"></i>
+        {{-- Footer Actions --}}
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            <a href="{{ route('admin.portfolio.index') }}" class="admin-btn-secondary">Batal</a>
+            <button type="submit" class="admin-btn-primary">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Terbitkan Project</span>
             </button>
         </div>
     </form>
 </div>
-@endsection
-
-@section('scripts')
-<script>
-    function setImageType(type) {
-        const imageTypeInput = document.getElementById('image_type');
-        const fileContainer = document.getElementById('file-input-container');
-        const urlContainer = document.getElementById('url-input-container');
-        const btnFile = document.getElementById('btn-file');
-        const btnUrl = document.getElementById('btn-url');
-
-        imageTypeInput.value = type;
-
-        if (type === 'file') {
-            fileContainer.classList.remove('hidden');
-            urlContainer.classList.add('hidden');
-            
-            btnFile.classList.add('bg-primary', 'text-black');
-            btnFile.classList.remove('text-gray-400', 'hover:text-white');
-            
-            btnUrl.classList.remove('bg-primary', 'text-black');
-            btnUrl.classList.add('text-gray-400', 'hover:text-white');
-        } else {
-            fileContainer.classList.add('hidden');
-            urlContainer.classList.remove('hidden');
-            
-            btnUrl.classList.add('bg-primary', 'text-black');
-            btnUrl.classList.remove('text-gray-400', 'hover:text-white');
-            
-            btnFile.classList.remove('bg-primary', 'text-black');
-            btnFile.classList.add('text-gray-400', 'hover:text-white');
-        }
-    }
-
-    function previewImage(input) {
-        const preview = document.getElementById('preview-file');
-        const placeholder = document.getElementById('placeholder-file');
-        
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            
-            reader.onload = function(e) {
-                preview.src = e.target.result;
-                preview.classList.remove('hidden');
-                placeholder.classList.add('hidden');
-            }
-            
-            reader.readAsDataURL(input.files[0]);
-        }
-    }
-
-    function previewUrl(url) {
-        const preview = document.getElementById('preview-url');
-        const container = document.getElementById('url-preview-container');
-        
-        if (url && (url.startsWith('http') || url.match(/\.(jpeg|jpg|gif|png|webp|svg)$/) != null)) {
-            preview.src = url;
-            container.classList.remove('hidden');
-            
-            preview.onerror = function() {
-                container.classList.add('hidden');
-            };
-        } else {
-            container.classList.add('hidden');
-        }
-    }
-
-    // Initialize on load
-    document.addEventListener('DOMContentLoaded', function() {
-        const currentType = document.getElementById('image_type').value;
-        const currentUrl = document.getElementById('image_url').value;
-        setImageType(currentType);
-        if (currentUrl) previewUrl(currentUrl);
-    });
-</script>
 @endsection

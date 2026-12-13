@@ -1,101 +1,160 @@
 @extends('layouts.admin')
 
-@section('title', 'Daftar Portfolio - ' . setting('site_name', 'Andrew.Devlog') . ' Admin')
-@section('header_title', 'Portfolio Manager')
-@section('header_subtitle', 'Kelola pameran proyek dan karya digital Anda.')
+@section('title', 'Daftar Portfolio - ' . setting('site_name', 'Andrew.DevLog') . ' Admin')
+@section('header_title', 'Portfolio')
+
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700">Portfolio</span>
+@endsection
 
 @section('admin_content')
-<div class="mb-8 flex justify-end">
-    <a href="{{ route('admin.portfolio.create') }}" class="px-6 py-3 bg-primary hover:bg-primary-dark text-white text-sm font-bold rounded-2xl transition-all shadow-lg shadow-primary/20 flex items-center gap-2 group">
-        <i class="fas fa-plus group-hover:rotate-90 transition-transform"></i>
-        Tambah Project Baru
-    </a>
+<x-admin.page-header
+    title="Manajemen Portfolio"
+    subtitle="Kelola showcase proyek, studi kasus, dan karya digital yang tampil di website publik."
+>
+    <x-slot:actions>
+        <a href="{{ route('portfolio') }}" target="_blank" rel="noopener noreferrer" class="admin-btn-secondary">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>Lihat Publik</span>
+        </a>
+        <a href="{{ route('admin.portfolio.create') }}" class="admin-btn-primary">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Project</span>
+        </a>
+    </x-slot:actions>
+</x-admin.page-header>
+
+{{-- Filter & Search Bar --}}
+<div class="admin-card mb-6 p-4">
+    <form action="{{ route('admin.portfolio.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+        <div class="relative lg:col-span-5">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari judul project, kategori, atau deskripsi..." class="admin-input pl-9 py-2 text-xs">
+        </div>
+
+        <div class="lg:col-span-3">
+            <select name="category" class="admin-select py-2 text-xs">
+                <option value="">Semua Kategori</option>
+                @foreach($categories as $cat)
+                    <option value="{{ $cat }}" {{ request('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="lg:col-span-2">
+            <select name="featured" class="admin-select py-2 text-xs">
+                <option value="">Semua Status</option>
+                <option value="1" {{ request('featured') === '1' ? 'selected' : '' }}>Featured</option>
+                <option value="0" {{ request('featured') === '0' ? 'selected' : '' }}>Standard</option>
+            </select>
+        </div>
+
+        <div class="lg:col-span-2 flex items-center gap-2 justify-end">
+            <button type="submit" class="admin-btn-primary py-2 px-3.5 text-xs flex-1 lg:flex-none">Terapkan</button>
+            @if(request()->hasAny(['q', 'category', 'featured']) && (request('q') || request('category') || request('featured') !== null && request('featured') !== ''))
+                <a href="{{ route('admin.portfolio.index') }}" class="admin-btn-secondary py-2 px-3 text-xs">Reset</a>
+            @endif
+        </div>
+    </form>
 </div>
 
-@if(session('success'))
-    <div class="mb-8 p-4 bg-green-500/10 border border-green-500/20 text-green-500 rounded-2xl text-sm font-medium flex items-center gap-3 animate-fade-in">
-        <i class="fas fa-check-circle"></i>
-        {{ session('success') }}
-    </div>
-@endif
-
-<div class="bg-gray-900 shadow-2xl border border-white/5 rounded-3xl overflow-hidden">
+{{-- Data Table --}}
+<div class="admin-card overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="admin-table">
             <thead>
-                <tr class="border-b border-white/5 bg-white/2">
-                    <th class="px-8 py-5 text-xs font-bold text-gray-500 uppercase tracking-widest">Project</th>
-                    <th class="px-8 py-5 text-xs font-bold text-gray-500 uppercase tracking-widest">Kategori</th>
-                    <th class="px-8 py-5 text-xs font-bold text-gray-500 uppercase tracking-widest">Status</th>
-                    <th class="px-8 py-5 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Aksi</th>
+                <tr>
+                    <th>Project</th>
+                    <th>Kategori</th>
+                    <th>Status</th>
+                    <th>Tanggal</th>
+                    <th class="text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-white/5">
+            <tbody>
                 @forelse($portfolios as $portfolio)
-                <tr class="hover:bg-white/2 transition-colors">
-                    <td class="px-8 py-5">
-                        <div class="flex items-center gap-4">
-                            <div class="w-16 h-12 rounded-xl border border-white/10 overflow-hidden flex-shrink-0 bg-white/5 flex items-center justify-center">
-                                @if($portfolio->image_url)
-                                    <img src="{{ $portfolio->image_url }}" alt="{{ $portfolio->title }}" class="w-full h-full object-cover">
-                                @else
-                                    <i class="fas fa-image text-gray-600 text-sm"></i>
-                                @endif
+                    <tr>
+                        <td>
+                            <div class="flex items-center gap-3.5 min-w-[240px]">
+                                <div class="w-16 h-12 rounded-lg border border-slate-200 bg-slate-100 overflow-hidden flex items-center justify-center shrink-0">
+                                    @if($portfolio->image_url)
+                                        <img src="{{ $portfolio->image_url }}" alt="{{ $portfolio->title }}" class="w-full h-full object-cover" loading="lazy">
+                                    @else
+                                        <i data-lucide="image" class="w-4 h-4 text-slate-400"></i>
+                                    @endif
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-slate-900 truncate max-w-[260px]">{{ $portfolio->title }}</p>
+                                    @if($portfolio->resolved_link)
+                                        <a href="{{ $portfolio->resolved_link }}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 hover:underline inline-flex items-center gap-1 mt-0.5 truncate max-w-[240px]">
+                                            <span class="truncate">{{ $portfolio->resolved_link }}</span>
+                                            <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+                                        </a>
+                                    @else
+                                        <p class="text-xs text-slate-400 mt-0.5">Tanpa tautan live</p>
+                                    @endif
+                                </div>
                             </div>
-                            <div>
-                                <h4 class="text-sm font-bold text-white">{{ $portfolio->title }}</h4>
-                                <p class="text-[10px] text-gray-500 mt-1 truncate max-w-[200px]">{{ $portfolio->link ?? 'No Link' }}</p>
+                        </td>
+                        <td>
+                            <x-admin.status-badge variant="neutral">{{ $portfolio->category }}</x-admin.status-badge>
+                        </td>
+                        <td>
+                            @if($portfolio->is_featured)
+                                <x-admin.status-badge variant="primary" dot>Featured</x-admin.status-badge>
+                            @else
+                                <x-admin.status-badge variant="neutral">Standard</x-admin.status-badge>
+                            @endif
+                        </td>
+                        <td class="whitespace-nowrap text-xs text-slate-500">
+                            {{ $portfolio->created_at->format('d M Y') }}
+                        </td>
+                        <td class="text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{{ route('admin.portfolio.edit', $portfolio) }}" class="admin-icon-btn" title="Edit project">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </a>
+                                <form id="delete-portfolio-{{ $portfolio->id }}" action="{{ route('admin.portfolio.destroy', $portfolio) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button
+                                        type="button"
+                                        @click="$dispatch('admin-confirm', {
+                                            title: 'Hapus Project Portfolio?',
+                                            message: 'Project {{ addslashes($portfolio->title) }} dan gambar lokal terkait akan dihapus permanen.',
+                                            confirmLabel: 'Hapus Project',
+                                            variant: 'danger',
+                                            formId: 'delete-portfolio-{{ $portfolio->id }}'
+                                        })"
+                                        class="admin-icon-btn admin-icon-btn-danger"
+                                        title="Hapus project"
+                                    >
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </form>
                             </div>
-                        </div>
-                    </td>
-                    <td class="px-8 py-5">
-                        <span class="px-3 py-1 bg-white/5 border border-white/5 text-gray-400 text-[10px] font-bold rounded-full uppercase tracking-wider">
-                            {{ $portfolio->category }}
-                        </span>
-                    </td>
-                    <td class="px-8 py-5">
-                        @if($portfolio->is_featured)
-                            <span class="flex items-center gap-2 text-primary text-[10px] font-black uppercase tracking-tighter">
-                                <i class="fas fa-star text-[8px]"></i>
-                                Featured
-                            </span>
-                        @else
-                            <span class="text-gray-600 text-[10px] font-bold uppercase tracking-tighter">Standard</span>
-                        @endif
-                    </td>
-                    <td class="px-8 py-5">
-                        <div class="flex items-center justify-center gap-3">
-                            <a href="{{ route('admin.portfolio.edit', $portfolio) }}" class="w-9 h-9 rounded-xl bg-gray-800 text-gray-400 flex items-center justify-center hover:bg-primary/20 hover:text-primary transition-all">
-                                <i class="fas fa-edit text-sm"></i>
-                            </a>
-                            <form action="{{ route('admin.portfolio.destroy', $portfolio) }}" method="POST" onsubmit="return confirm('Hapus project ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="w-9 h-9 rounded-xl bg-gray-800 text-gray-400 flex items-center justify-center hover:bg-red-500/20 hover:text-red-500 transition-all">
-                                    <i class="fas fa-trash-alt text-sm"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
+                        </td>
+                    </tr>
                 @empty
-                <tr>
-                    <td colspan="4" class="px-8 py-20 text-center">
-                        <div class="flex flex-col items-center gap-4">
-                            <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center text-gray-700 text-2xl">
-                                <i class="fas fa-folder-open"></i>
-                            </div>
-                            <p class="text-gray-500 text-sm font-bold uppercase tracking-widest">Belum ada project di portfolio Anda</p>
-                        </div>
-                    </td>
-                </tr>
+                    <tr>
+                        <td colspan="5">
+                            <x-admin.empty-state
+                                icon="briefcase"
+                                title="Belum ada project portfolio"
+                                :description="request('q') || request('category') ? 'Tidak ada proyek yang cocok dengan filter pencarian.' : 'Mulai publikasikan karya digital studio Anda sekarang.'"
+                                :actionUrl="route('admin.portfolio.create')"
+                                actionLabel="Tambah Project Baru"
+                            />
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
-    
+
     @if($portfolios->hasPages())
-        <div class="p-8 border-t border-white/5 bg-white/2">
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
             {{ $portfolios->links() }}
         </div>
     @endif

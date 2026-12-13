@@ -5,33 +5,32 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ServiceCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ServiceCategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $categories = ServiceCategory::with('parent', 'children')
-            ->orderBy('order')
-            ->orderBy('name')
-            ->get();
+        $query = ServiceCategory::with('parent', 'children')->withCount('prices');
+
+        if ($search = trim((string) $request->query('q', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('slug', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $categories = $query->orderBy('order')->orderBy('name')->get();
         return view('admin.service-categories.index', compact('categories'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $parentCategories = ServiceCategory::whereNull('parent_id')->orderBy('name')->get();
         return view('admin.service-categories.create', compact('parentCategories'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -39,21 +38,19 @@ class ServiceCategoryController extends Controller
             'parent_id' => 'nullable|exists:service_categories,id',
             'icon' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'image' => 'nullable|string|max:1000',
+            'image' => 'nullable|url|max:1000',
             'order' => 'nullable|integer|min:0',
         ]);
 
+        $validated['order'] = (int) ($validated['order'] ?? 0);
         $validated['slug'] = $this->uniqueSlug($request->name);
 
         ServiceCategory::create($validated);
 
         return redirect()->route('admin.service_categories.index')
-            ->with('success', 'Kategori Berhasil Ditambahkan!');
+            ->with('success', 'Kategori layanan berhasil ditambahkan.');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(ServiceCategory $serviceCategory)
     {
         $parentCategories = ServiceCategory::whereNull('parent_id')
@@ -63,9 +60,6 @@ class ServiceCategoryController extends Controller
         return view('admin.service-categories.edit', compact('serviceCategory', 'parentCategories'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, ServiceCategory $serviceCategory)
     {
         $validated = $request->validate([
@@ -73,31 +67,33 @@ class ServiceCategoryController extends Controller
             'parent_id' => 'nullable|exists:service_categories,id',
             'icon' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'image' => 'nullable|string|max:1000',
+            'image' => 'nullable|url|max:1000',
             'order' => 'nullable|integer|min:0',
         ]);
 
+        if (isset($validated['parent_id']) && (int) $validated['parent_id'] === $serviceCategory->id) {
+            $validated['parent_id'] = null;
+        }
+
+        $validated['order'] = (int) ($validated['order'] ?? 0);
         $validated['slug'] = $this->uniqueSlug($request->name, $serviceCategory->id);
 
         $serviceCategory->update($validated);
 
         return redirect()->route('admin.service_categories.index')
-            ->with('success', 'Kategori Berhasil Diperbarui!');
+            ->with('success', 'Kategori layanan berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(ServiceCategory $serviceCategory)
     {
         $serviceCategory->delete();
         return redirect()->route('admin.service_categories.index')
-            ->with('success', 'Kategori Berhasil Dihapus!');
+            ->with('success', 'Kategori layanan berhasil dihapus.');
     }
 
     private function uniqueSlug(string $name, ?int $ignoreId = null): string
     {
-        $base = \Illuminate\Support\Str::slug($name) ?: 'kategori';
+        $base = Str::slug($name) ?: 'kategori';
         $slug = $base;
         $counter = 2;
 

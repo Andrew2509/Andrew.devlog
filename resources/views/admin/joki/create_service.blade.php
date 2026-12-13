@@ -1,55 +1,79 @@
 @extends('layouts.admin')
 
-@section('title', 'Tambah Layanan Joki - ' . setting('site_name', 'Andrew.Devlog') . ' Admin')
+@section('title', 'Tambah Layanan Joki - ' . setting('site_name', 'Andrew.DevLog') . ' Admin')
 @section('header_title', 'Tambah Layanan Joki')
-@section('header_subtitle', 'Tambahkan kategori layanan joki baru.')
+
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <a href="{{ route('admin.joki.index') }}" class="text-slate-500 hover:text-slate-900">Layanan Joki</a>
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700">Tambah Layanan</span>
+@endsection
 
 @section('admin_content')
-<div class="max-w-4xl">
-    <form action="{{ route('admin.joki.store') }}" method="POST" class="space-y-8">
+<x-admin.page-header
+    title="Tambah Layanan Joki"
+    subtitle="Buat kategori layanan baru untuk halaman Joki Development."
+    :backUrl="route('admin.joki.index')"
+    backLabel="Kembali ke Layanan Joki"
+/>
+
+<div class="max-w-3xl" x-data="{ iconInput: @js(old('icon', 'fas fa-code')) }">
+    <form action="{{ route('admin.joki.store') }}" method="POST" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
-        
-        <div class="bg-gray-900 border border-white/5 rounded-[40px] p-8 md:p-12 shadow-2xl space-y-10">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Judul Layanan</label>
-                    <input type="text" name="title" value="{{ old('title') }}" placeholder="e.g. Bantuan Tugas Koding" required
-                        class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-primary outline-none font-bold text-white transition-all">
-                </div>
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Icon (FontAwesome)</label>
-                    <input type="text" name="icon" value="{{ old('icon') }}" placeholder="e.g. fa-code" required
-                        class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-primary outline-none font-bold text-white transition-all">
-                </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+                <label for="title" class="admin-label">Judul Layanan <span class="text-red-500">*</span></label>
+                <input type="text" name="title" id="title" required value="{{ old('title') }}"
+                       class="admin-input @error('title') is-invalid @enderror"
+                       placeholder="Contoh: Bantuan Tugas & Debugging">
+                @error('title')<p class="admin-error">{{ $message }}</p>@enderror
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Harga Dasar (Opsional)</label>
-                    <input type="text" name="price" value="{{ old('price') }}" placeholder="e.g. Rp 10k"
-                        class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-primary outline-none font-bold text-white transition-all">
+            <div>
+                <label for="icon" class="admin-label">Ikon (Font Awesome) <span class="text-red-500">*</span></label>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                        <i :class="iconInput.includes(' ') ? iconInput : 'fas ' + iconInput"></i>
+                    </div>
+                    <input type="text" name="icon" id="icon" required x-model="iconInput"
+                           class="admin-input font-mono text-xs @error('icon') is-invalid @enderror"
+                           placeholder="fas fa-code">
                 </div>
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Urutan Tampil</label>
-                    <input type="number" name="order" value="{{ old('order', 0) }}" required
-                        class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-primary outline-none font-bold text-white transition-all">
-                </div>
+                @error('icon')<p class="admin-error">{{ $message }}</p>@enderror
             </div>
 
-            <div class="space-y-3">
-                <label class="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Deskripsi Singkat</label>
-                <textarea name="desc" rows="4" placeholder="Jelaskan secara singkat apa yang ditawarkan layanan ini..." required
-                    class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:border-primary outline-none font-bold text-white transition-all resize-none">{{ old('desc') }}</textarea>
+            <div>
+                <label for="price" class="admin-label">Harga Dasar <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <input type="text" name="price" id="price" value="{{ old('price') }}"
+                       class="admin-input @error('price') is-invalid @enderror"
+                       placeholder="Contoh: Mulai Rp 150.000">
+                @error('price')<p class="admin-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="order" class="admin-label">Urutan Tampil <span class="text-red-500">*</span></label>
+                <input type="number" name="order" id="order" required min="0" value="{{ old('order', 0) }}"
+                       class="admin-input font-mono @error('order') is-invalid @enderror">
+                @error('order')<p class="admin-error">{{ $message }}</p>@enderror
             </div>
         </div>
 
-        <div class="flex items-center gap-4">
-            <button type="submit" class="px-10 py-4 bg-primary hover:bg-primary-dark text-white text-sm font-black rounded-2xl transition-all shadow-lg shadow-primary/20">
-                Simpan Layanan
+        <div>
+            <label for="desc" class="admin-label">Deskripsi Singkat <span class="text-red-500">*</span></label>
+            <textarea name="desc" id="desc" required rows="4"
+                      class="admin-textarea @error('desc') is-invalid @enderror"
+                      placeholder="Jelaskan cakupan layanan dan jenis masalah yang ditangani...">{{ old('desc') }}</textarea>
+            @error('desc')<p class="admin-error">{{ $message }}</p>@enderror
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            <a href="{{ route('admin.joki.index') }}" class="admin-btn-secondary">Batal</a>
+            <button type="submit" class="admin-btn-primary">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Layanan</span>
             </button>
-            <a href="{{ route('admin.joki.index') }}" class="px-10 py-4 bg-white/5 hover:bg-white/10 text-gray-400 text-sm font-black rounded-2xl transition-all">
-                Batal
-            </a>
         </div>
     </form>
 </div>

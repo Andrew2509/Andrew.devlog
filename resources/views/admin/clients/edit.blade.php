@@ -1,207 +1,140 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Client - Admin Dashboard')
-@section('header_title', 'Edit Client')
-@section('header_subtitle', 'Perbarui detail perusahaan partner atau client Anda.')
+@section('title', 'Edit Mitra / Teknologi - ' . $client->name . ' - Admin')
+@section('header_title', 'Edit Mitra / Teknologi')
 
-@section('admin_content')
-<div class="max-w-4xl mx-auto">
-    <div class="bg-white/5 backdrop-blur-xl rounded-[2.5rem] border border-white/5 overflow-hidden shadow-2xl">
-        <form action="{{ route('admin.clients.update', $client->id) }}" method="POST" enctype="multipart/form-data" class="p-10 space-y-8">
-            @csrf
-            @method('PUT')
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- Name -->
-                <div class="space-y-3">
-                    <label class="text-sm font-bold text-gray-400 uppercase tracking-widest px-1">Nama <span class="text-red-500">*</span></label>
-                    <input type="text" name="name" value="{{ old('name', $client->name) }}" placeholder="Contoh: Google, PHP, Laravel, dll." required
-                        class="w-full bg-white/5 border border-white/10 text-white px-6 py-4 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-gray-600">
-                    @error('name')<p class="text-red-500 text-xs mt-1 px-1">{{ $message }}</p>@enderror
-                </div>
-
-                <!-- Type -->
-                <div class="space-y-3">
-                    <label class="text-sm font-bold text-gray-400 uppercase tracking-widest px-1">Tipe <span class="text-red-500">*</span></label>
-                    <select name="type" required class="w-full bg-white/5 border border-white/10 text-white px-6 py-4 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all appearance-none cursor-pointer">
-                        <option value="partner" {{ old('type', $client->type) == 'partner' ? 'selected' : '' }} class="bg-slate-900 text-white">Mitra Global</option>
-                        <option value="tech" {{ old('type', $client->type) == 'tech' ? 'selected' : '' }} class="bg-slate-900 text-white">Bahasa Pemrograman (Tech Stack)</option>
-                    </select>
-                    @error('type')<p class="text-red-500 text-xs mt-1 px-1">{{ $message }}</p>@enderror
-                </div>
-
-                <!-- Order -->
-                <div class="space-y-3">
-                    <label class="text-sm font-bold text-gray-400 uppercase tracking-widest px-1">Urutan Tampil</label>
-                    <input type="number" name="order" value="{{ old('order', $client->order) }}" placeholder="0"
-                        class="w-full bg-white/5 border border-white/10 text-white px-6 py-4 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-gray-600">
-                    @error('order')<p class="text-red-500 text-xs mt-1 px-1">{{ $message }}</p>@enderror
-                </div>
-
-                <!-- URL -->
-                <div class="space-y-3 md:col-span-2">
-                    <label class="text-sm font-bold text-gray-400 uppercase tracking-widest px-1">Website URL (Optional)</label>
-                    <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none text-gray-600 group-focus-within:text-primary transition-colors">
-                            <i class="fas fa-link"></i>
-                        </div>
-                        <input type="url" name="url" value="{{ old('url', $client->url) }}" placeholder="https://example.com"
-                            class="w-full bg-white/5 border border-white/10 text-white pl-14 pr-6 py-4 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-gray-600">
-                    </div>
-                    @error('url')<p class="text-red-500 text-xs mt-1 px-1">{{ $message }}</p>@enderror
-                </div>
-
-                @php
-                    $isUrl = str_starts_with($client->logo, 'http');
-                @endphp
-                
-                <!-- Logo -->
-                <div class="space-y-3 md:col-span-2 border-t border-white/5 pt-8">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-                        <label class="text-sm font-bold text-gray-400 uppercase tracking-widest px-1">Logo Perusahaan</label>
-                        
-                        <!-- Toggle -->
-                        <div class="flex p-1 bg-white/5 rounded-xl border border-white/10 w-fit">
-                            <button type="button" onclick="setLogoType('file')" id="btn-file" class="px-4 py-2 rounded-lg font-black text-[10px] uppercase tracking-widest transition-all {{ !$isUrl ? 'bg-primary text-black' : 'text-gray-400 hover:text-white' }}">
-                                <i class="fas fa-upload mr-2"></i> Upload File
-                            </button>
-                            <button type="button" onclick="setLogoType('url')" id="btn-url" class="px-4 py-2 rounded-lg font-black text-[10px] uppercase tracking-widest transition-all {{ $isUrl ? 'bg-primary text-black' : 'text-gray-400 hover:text-white' }}">
-                                <i class="fas fa-link mr-2"></i> Link URL
-                            </button>
-                        </div>
-                        <input type="hidden" name="logo_type" id="logo_type" value="{{ old('logo_type', $isUrl ? 'url' : 'file') }}">
-                    </div>
-
-                    <div class="relative group">
-                        <!-- File Input Container -->
-                        <div id="file-input-container" class="{{ old('logo_type', $isUrl ? 'url' : 'file') == 'file' ? '' : 'hidden' }}">
-                            <label for="logo" class="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-white/10 rounded-3xl cursor-pointer bg-white/5 hover:bg-white/[0.08] hover:border-primary/30 transition-all group overflow-hidden">
-                                <div id="preview-placeholder" class="flex flex-col items-center justify-center pt-5 pb-6 {{ !$isUrl && $client->logo ? 'hidden' : '' }}">
-                                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-600 group-hover:text-primary mb-3 transition-colors"></i>
-                                    <p class="mb-2 text-sm text-gray-400 font-bold tracking-tight">Ketik atau seret logo baru ke sini</p>
-                                    <p class="text-xs text-gray-600">Atau biarkan kosong untuk tetap menggunakan yang lama</p>
-                                </div>
-                                <img id="logo-preview-file" src="{{ !$isUrl ? $client->logo_url : '' }}" class="absolute inset-0 w-full h-full object-contain p-6 bg-white {{ !$isUrl && $client->logo ? '' : 'hidden' }}" />
-                                <input id="logo" name="logo" type="file" class="hidden" accept="image/*" onchange="previewImage(this)" />
-                            </label>
-                        </div>
-
-                        <!-- URL Input Container -->
-                        <div id="url-input-container" class="{{ old('logo_type', $isUrl ? 'url' : 'file') == 'url' ? '' : 'hidden' }} space-y-4">
-                            <div class="relative group">
-                                <div class="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none text-gray-600 group-focus-within:text-primary transition-colors">
-                                    <i class="fas fa-image"></i>
-                                </div>
-                                <input type="url" name="logo_url" id="logo_url" value="{{ old('logo_url', $isUrl ? $client->logo : '') }}" placeholder="https://example.com/logo.png"
-                                    class="w-full bg-white/5 border border-white/10 text-white pl-14 pr-6 py-4 rounded-2xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all placeholder:text-gray-600"
-                                    oninput="previewUrl(this.value)">
-                            </div>
-                            <!-- URL Preview -->
-                            <div id="url-preview-container" class="{{ $isUrl || old('logo_url') ? '' : 'hidden' }} border-2 border-dashed border-white/10 rounded-3xl h-48 overflow-hidden bg-white p-6">
-                                <img id="logo-preview-url" src="{{ old('logo_url', $isUrl ? $client->logo : '') }}" class="w-full h-full object-contain" />
-                            </div>
-                        </div>
-                    </div>
-                    @error('logo')<p class="text-red-500 text-xs mt-1 px-1">{{ $message }}</p>@enderror
-                    @error('logo_url')<p class="text-red-500 text-xs mt-1 px-1">{{ $message }}</p>@enderror
-                </div>
-
-                <!-- Status -->
-                <div class="md:col-span-2">
-                    <div class="flex items-center gap-4 bg-white/5 p-6 rounded-2xl border border-white/10">
-                        <div class="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center text-primary">
-                            <i class="fas fa-eye"></i>
-                        </div>
-                        <div class="flex-1">
-                            <p class="text-white font-bold">Status Aktif</p>
-                            <p class="text-gray-500 text-xs mt-1">Tampilkan client ini di marquee beranda.</p>
-                        </div>
-                        <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" name="is_active" value="1" {{ $client->is_active ? 'checked' : '' }} class="sr-only peer">
-                            <div class="w-14 h-7 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary shadow-lg"></div>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-4 pt-6">
-                <a href="{{ route('admin.clients.index') }}" class="flex-1 px-8 py-4 bg-white/5 hover:bg-white/10 text-white rounded-2xl font-bold text-center transition-all">Batal</a>
-                <button type="submit" class="flex-[2] px-8 py-4 bg-primary hover:bg-primary-dark text-white rounded-2xl font-bold transition-all shadow-xl shadow-primary/20 hover:-translate_y-1 active:scale-95">Perbarui Client</button>
-            </div>
-        </form>
-    </div>
-</div>
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <a href="{{ route('admin.clients.index', ['type' => $client->type]) }}" class="text-slate-500 hover:text-slate-900">Mitra & Teknologi</a>
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700 truncate max-w-[180px]">{{ $client->name }}</span>
 @endsection
 
-@section('scripts')
-<script>
-    function setLogoType(type) {
-        const logoTypeInput = document.getElementById('logo_type');
-        const fileContainer = document.getElementById('file-input-container');
-        const urlContainer = document.getElementById('url-input-container');
-        const btnFile = document.getElementById('btn-file');
-        const btnUrl = document.getElementById('btn-url');
+@section('admin_content')
+@php
+    $isUrl = str_starts_with((string) $client->logo, 'http');
+    $initialType = old('logo_type', $isUrl ? 'url' : 'file');
+@endphp
 
-        logoTypeInput.value = type;
+<x-admin.page-header
+    title="Edit Mitra / Teknologi"
+    :subtitle="'Perbarui data dan logo: ' . $client->name"
+    :backUrl="route('admin.clients.index', ['type' => $client->type])"
+    backLabel="Kembali ke Daftar"
+/>
 
-        if (type === 'file') {
-            fileContainer.classList.remove('hidden');
-            urlContainer.classList.add('hidden');
-            
-            btnFile.classList.add('bg-primary', 'text-black');
-            btnFile.classList.remove('text-gray-400', 'hover:text-white');
-            
-            btnUrl.classList.remove('bg-primary', 'text-black');
-            btnUrl.classList.add('text-gray-400', 'hover:text-white');
-        } else {
-            fileContainer.classList.add('hidden');
-            urlContainer.classList.remove('hidden');
-            
-            btnUrl.classList.add('bg-primary', 'text-black');
-            btnUrl.classList.remove('text-gray-400', 'hover:text-white');
-            
-            btnFile.classList.remove('bg-primary', 'text-black');
-            btnFile.classList.add('text-gray-400', 'hover:text-white');
-        }
-    }
-
-    function previewImage(input) {
-        const preview = document.getElementById('logo-preview-file');
-        const placeholder = document.getElementById('preview-placeholder');
-        
-        if (input.files && input.files[0]) {
+<div
+    class="max-w-3xl"
+    x-data="{
+        logoType: @js($initialType),
+        filePreview: @js(!$isUrl && $client->logo_url ? $client->logo_url : ''),
+        urlPreview: @js(old('logo_url', $isUrl ? $client->logo : '')),
+        onFileChange(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(e) {
-                preview.src = e.target.result;
-                preview.classList.remove('hidden');
-                placeholder.classList.add('hidden');
-            }
-            reader.readAsDataURL(input.files[0]);
+            reader.onload = (ev) => { this.filePreview = ev.target.result; };
+            reader.readAsDataURL(file);
         }
-    }
+    }"
+>
+    <form action="{{ route('admin.clients.update', $client->id) }}" method="POST" enctype="multipart/form-data" class="admin-card p-6 sm:p-8 space-y-6">
+        @csrf
+        @method('PUT')
 
-    function previewUrl(url) {
-        const preview = document.getElementById('logo-preview-url');
-        const container = document.getElementById('url-preview-container');
-        
-        if (url && (url.match(/\.(jpeg|jpg|gif|png|webp|svg)$/) != null || url.includes('http'))) {
-            preview.src = url;
-            container.classList.remove('hidden');
-            
-            preview.onerror = function() {
-                container.classList.add('hidden');
-            };
-        } else {
-            container.classList.add('hidden');
-        }
-    }
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+                <label for="name" class="admin-label">Nama <span class="text-red-500">*</span></label>
+                <input type="text" name="name" id="name" required value="{{ old('name', $client->name) }}"
+                       class="admin-input @error('name') is-invalid @enderror">
+                @error('name')<p class="admin-error">{{ $message }}</p>@enderror
+            </div>
 
-    // Initialize on load
-    document.addEventListener('DOMContentLoaded', function() {
-        const currentType = document.getElementById('logo_type').value;
-        const currentUrl = document.getElementById('logo_url').value;
-        setLogoType(currentType);
-        if (currentUrl) previewUrl(currentUrl);
-    });
-</script>
+            <div>
+                <label for="type" class="admin-label">Tipe <span class="text-red-500">*</span></label>
+                <select name="type" id="type" required class="admin-select @error('type') is-invalid @enderror">
+                    <option value="partner" {{ old('type', $client->type) === 'partner' ? 'selected' : '' }}>Mitra Global (Baris 1)</option>
+                    <option value="tech" {{ old('type', $client->type) === 'tech' ? 'selected' : '' }}>Teknologi / Tech Stack (Baris 2)</option>
+                </select>
+                @error('type')<p class="admin-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="order" class="admin-label">Urutan Tampil</label>
+                <input type="number" name="order" id="order" min="0" value="{{ old('order', $client->order) }}"
+                       class="admin-input font-mono @error('order') is-invalid @enderror">
+                @error('order')<p class="admin-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="url" class="admin-label">Website URL <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <input type="url" name="url" id="url" value="{{ old('url', $client->url) }}"
+                       class="admin-input @error('url') is-invalid @enderror"
+                       placeholder="https://example.com">
+                @error('url')<p class="admin-error">{{ $message }}</p>@enderror
+            </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <label class="admin-label mb-0">Logo</label>
+                <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200">
+                    <button type="button" @click="logoType = 'file'"
+                            :class="logoType === 'file' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
+                            class="px-3 py-1 rounded-md text-xs font-semibold transition-all">Upload File</button>
+                    <button type="button" @click="logoType = 'url'"
+                            :class="logoType === 'url' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
+                            class="px-3 py-1 rounded-md text-xs font-semibold transition-all">Link URL</button>
+                </div>
+                <input type="hidden" name="logo_type" :value="logoType">
+            </div>
+
+            <div x-show="logoType === 'file'">
+                <label for="logo" class="relative flex flex-col items-center justify-center w-full h-44 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100/70 hover:border-blue-400 transition-colors cursor-pointer overflow-hidden p-4">
+                    <template x-if="filePreview">
+                        <img :src="filePreview" alt="Preview Logo" class="max-h-32 max-w-full object-contain">
+                    </template>
+                    <div x-show="!filePreview" class="text-center">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2">
+                            <i data-lucide="upload" class="w-5 h-5"></i>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-700">Klik untuk ganti logo</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Biarkan kosong untuk tetap menggunakan logo saat ini</p>
+                    </div>
+                    <input id="logo" name="logo" type="file" class="hidden" accept="image/*" @change="onFileChange($event)">
+                </label>
+                @error('logo')<p class="admin-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div x-show="logoType === 'url'" x-cloak class="space-y-3">
+                <input type="url" name="logo_url" id="logo_url" x-model="urlPreview"
+                       class="admin-input @error('logo_url') is-invalid @enderror"
+                       placeholder="https://example.com/logo.png">
+                <div x-show="urlPreview" class="h-32 rounded-xl border border-slate-200 bg-white p-4 flex items-center justify-center">
+                    <img :src="urlPreview" alt="Logo URL Preview" class="max-h-full max-w-full object-contain" x-on:error="$el.style.display='none'" x-on:load="$el.style.display='block'">
+                </div>
+                @error('logo_url')<p class="admin-error">{{ $message }}</p>@enderror
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+                <p class="text-sm font-semibold text-slate-900">Status Aktif</p>
+                <p class="text-xs text-slate-500 mt-0.5">Nonaktifkan jika ingin menyembunyikan sementara dari marquee beranda.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" name="is_active" value="1" class="sr-only peer" {{ old('is_active', $client->is_active) ? 'checked' : '' }}>
+                <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            <a href="{{ route('admin.clients.index', ['type' => $client->type]) }}" class="admin-btn-secondary">Batal</a>
+            <button type="submit" class="admin-btn-primary">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Perubahan</span>
+            </button>
+        </div>
+    </form>
+</div>
 @endsection

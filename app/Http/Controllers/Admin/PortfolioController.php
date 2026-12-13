@@ -5,18 +5,37 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Portfolio;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
 
 class PortfolioController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $portfolios = Portfolio::latest()->paginate(10);
-        return view('admin.portfolio.index', compact('portfolios'));
+        $query = Portfolio::query();
+
+        if ($search = trim((string) $request->query('q', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('category', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($category = trim((string) $request->query('category', ''))) {
+            $query->where('category', $category);
+        }
+
+        if ($request->query('featured') === '1') {
+            $query->where('is_featured', true);
+        } elseif ($request->query('featured') === '0') {
+            $query->where('is_featured', false);
+        }
+
+        $portfolios = $query->latest()->paginate(10)->withQueryString();
+        $categories = Portfolio::select('category')->distinct()->orderBy('category')->pluck('category');
+
+        return view('admin.portfolio.index', compact('portfolios', 'categories'));
     }
 
     public function create()
@@ -37,10 +56,7 @@ class PortfolioController extends Controller
         ]);
 
         if ($request->image_type === 'file' && $request->hasFile('image')) {
-            $image = $request->file('image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('assets/image/portfolios'), $imageName);
-            $imagePath = $imageName;
+            $imagePath = $this->storePortfolioImage($request->file('image'));
         } else {
             $imagePath = $request->image_url;
         }
@@ -52,7 +68,7 @@ class PortfolioController extends Controller
             'image' => $imagePath,
             'description' => $request->description,
             'link' => $request->link,
-            'is_featured' => $request->has('is_featured'),
+            'is_featured' => $request->boolean('is_featured'),
         ]);
 
         return redirect()->route('admin.portfolio.index')->with('success', 'Project berhasil ditambahkan.');
@@ -81,29 +97,14 @@ class PortfolioController extends Controller
             'category' => $request->category,
             'description' => $request->description,
             'link' => $request->link,
-            'is_featured' => $request->has('is_featured'),
+            'is_featured' => $request->boolean('is_featured'),
         ];
 
         if ($request->image_type === 'file' && $request->hasFile('image')) {
-            // Delete old file if exists
-            if ($portfolio->image && !str_starts_with($portfolio->image, 'http')) {
-                $oldPath = public_path('assets/image/portfolios/' . $portfolio->image);
-                if (file_exists($oldPath)) {
-                    unlink($oldPath);
-                }
-            }
-            $image = $request->file('image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('assets/image/portfolios'), $imageName);
-            $data['image'] = $imageName;
+            $this->deleteLocalImage($portfolio->image);
+            $data['image'] = $this->storePortfolioImage($request->file('image'));
         } elseif ($request->image_type === 'url' && $request->image_url) {
-            // Delete old file if exists
-            if ($portfolio->image && !str_starts_with($portfolio->image, 'http')) {
-                $oldPath = public_path('assets/image/portfolios/' . $portfolio->image);
-                if (file_exists($oldPath)) {
-                    unlink($oldPath);
-                }
-            }
+            $this->deleteLocalImage($portfolio->image);
             $data['image'] = $request->image_url;
         }
 
@@ -114,15 +115,35 @@ class PortfolioController extends Controller
 
     public function destroy(Portfolio $portfolio)
     {
-        if ($portfolio->image && !str_starts_with($portfolio->image, 'http')) {
-            $path = public_path('assets/image/portfolios/' . $portfolio->image);
-            if (file_exists($path)) {
-                unlink($path);
-            }
-        }
+        $this->deleteLocalImage($portfolio->image);
         $portfolio->delete();
 
         return redirect()->route('admin.portfolio.index')->with('success', 'Project berhasil dihapus.');
+    }
+
+    private function storePortfolioImage($image): string
+    {
+        $dir = public_path('assets/image/portfolios');
+        File::ensureDirectoryExists($dir);
+
+        $baseName = Str::slug(pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'portfolio';
+        $ext = strtolower($image->getClientOriginalExtension() ?: 'png');
+        $imageName = time() . '_' . Str::random(6) . '_' . $baseName . '.' . $ext;
+        $image->move($dir, $imageName);
+
+        return $imageName;
+    }
+
+    private function deleteLocalImage(?string $image): void
+    {
+        if (!$image || str_starts_with($image, 'http://') || str_starts_with($image, 'https://')) {
+            return;
+        }
+
+        $oldPath = public_path('assets/image/portfolios/' . ltrim($image, '/'));
+        if (File::exists($oldPath)) {
+            File::delete($oldPath);
+        }
     }
 
     private function uniqueSlug(string $title, ?int $ignoreId = null): string

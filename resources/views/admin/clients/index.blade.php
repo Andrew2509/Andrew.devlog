@@ -1,88 +1,145 @@
 @extends('layouts.admin')
 
-@section('title', 'Dipercaya oleh - Admin Dashboard')
-@section('header_title', 'Dipercaya oleh')
-@section('header_subtitle', 'Kelola daftar perusahaan yang telah bekerja sama dengan Anda.')
+@section('title', 'Mitra & Teknologi - ' . setting('site_name', 'Andrew.DevLog') . ' Admin')
+@section('header_title', 'Mitra & Teknologi')
+
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700">Mitra & Teknologi</span>
+@endsection
 
 @section('admin_content')
-<div class="bg-white/5 backdrop-blur-xl rounded-[2.5rem] border border-white/5 overflow-hidden shadow-2xl">
-    <div class="p-8 flex flex-col md:flex-row justify-between items-center gap-6 border-b border-white/5">
-        <div class="flex p-1 bg-white/5 rounded-2xl border border-white/10">
-            <a href="{{ route('admin.clients.index', ['type' => 'partner']) }}" 
-                class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all {{ request('type', 'partner') == 'partner' ? 'bg-primary text-black shadow-lg shadow-primary/20' : 'text-gray-400 hover:text-white' }}">
-                <i class="fas fa-handshake mr-2"></i> Mitra Global
-            </a>
-            <a href="{{ route('admin.clients.index', ['type' => 'tech']) }}" 
-                class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all {{ request('type') == 'tech' ? 'bg-primary text-black shadow-lg shadow-primary/20' : 'text-gray-400 hover:text-white' }}">
-                <i class="fas fa-code mr-2"></i> Bahasa Pemrograman
-            </a>
-        </div>
-        <a href="{{ route('admin.clients.create', ['type' => request('type', 'partner')]) }}" class="w-full md:w-auto px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-2xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:-translate-y-1">
-            <i class="fas fa-plus text-xs"></i>
-            <span>Tambah {{ request('type') == 'tech' ? 'Bahasa' : 'Client' }}</span>
+<x-admin.page-header
+    title="Mitra & Tech Stack"
+    subtitle="Kelola logo mitra global dan teknologi yang tampil pada dua baris marquee halaman beranda."
+>
+    <x-slot:actions>
+        <a href="{{ route('admin.clients.create', ['type' => $type]) }}" class="admin-btn-primary">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah {{ $type === 'tech' ? 'Teknologi' : 'Mitra' }}</span>
+        </a>
+    </x-slot:actions>
+</x-admin.page-header>
+
+{{-- Type Tabs + Search Toolbar --}}
+<div class="admin-card mb-6 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/70 w-fit max-w-full overflow-x-auto">
+        <a href="{{ route('admin.clients.index', array_filter(['type' => 'partner', 'q' => request('q')])) }}"
+           class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-2 {{ $type === 'partner' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+            <i data-lucide="handshake" class="w-3.5 h-3.5"></i>
+            <span>Mitra Global</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono {{ $type === 'partner' ? 'bg-blue-50 text-blue-600' : 'bg-slate-200/70 text-slate-500' }}">{{ $partnerCount }}</span>
+        </a>
+        <a href="{{ route('admin.clients.index', array_filter(['type' => 'tech', 'q' => request('q')])) }}"
+           class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-2 {{ $type === 'tech' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+            <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+            <span>Teknologi & Bahasa</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono {{ $type === 'tech' ? 'bg-blue-50 text-blue-600' : 'bg-slate-200/70 text-slate-500' }}">{{ $techCount }}</span>
         </a>
     </div>
 
+    <form action="{{ route('admin.clients.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
+        <input type="hidden" name="type" value="{{ $type }}">
+        <div class="relative flex-1 md:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama atau URL..." class="admin-input pl-9 py-2 text-xs">
+        </div>
+        <button type="submit" class="admin-btn-secondary py-2 px-3 text-xs">Cari</button>
+        @if(request('q'))
+            <a href="{{ route('admin.clients.index', ['type' => $type]) }}" class="admin-btn-secondary py-2 px-3 text-xs text-slate-500">Reset</a>
+        @endif
+    </form>
+</div>
+
+{{-- Table --}}
+<div class="admin-card overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="admin-table">
             <thead>
-                <tr class="bg-white/5">
-                    <th class="px-8 py-5 text-gray-400 font-bold text-xs uppercase tracking-widest">Logo</th>
-                    <th class="px-8 py-5 text-gray-400 font-bold text-xs uppercase tracking-widest">Nama Perusahaan</th>
-                    <th class="px-8 py-5 text-gray-400 font-bold text-xs uppercase tracking-widest text-center">Urutan</th>
-                    <th class="px-8 py-5 text-gray-400 font-bold text-xs uppercase tracking-widest text-center">Status</th>
-                    <th class="px-8 py-5 text-gray-400 font-bold text-xs uppercase tracking-widest text-right">Aksi</th>
+                <tr>
+                    <th>Logo</th>
+                    <th>{{ $type === 'tech' ? 'Teknologi' : 'Perusahaan / Mitra' }}</th>
+                    <th class="text-center">Urutan</th>
+                    <th class="text-center">Status Aktif</th>
+                    <th class="text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-white/5">
+            <tbody>
                 @forelse($clients as $client)
-                <tr class="hover:bg-white/[0.02] transition-colors group">
-                    <td class="px-8 py-5">
-                        <div class="w-16 h-16 bg-white rounded-xl p-2 flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform">
-                            <img src="{{ $client->logo_url }}" alt="{{ $client->name }}" class="max-h-full max-w-full object-contain grayscale group-hover:grayscale-0 transition-all">
-                        </div>
-                    </td>
-                    <td class="px-8 py-5">
-                        <p class="text-white font-bold">{{ $client->name }}</p>
-                        @if($client->url)
-                            <a href="{{ $client->url }}" target="_blank" class="text-xs text-primary hover:underline italic">{{ $client->url }}</a>
-                        @endif
-                    </td>
-                    <td class="px-8 py-5 text-center">
-                        <span class="bg-white/5 text-gray-400 px-3 py-1 rounded-lg font-mono">{{ $client->order }}</span>
-                    </td>
-                    <td class="px-8 py-5 text-center">
-                        <button onclick="toggleVisibility('{{ $client->id }}')" class="w-12 h-6 rounded-full relative transition-all {{ $client->is_active ? 'bg-primary' : 'bg-gray-700' }}" id="toggle-{{ $client->id }}">
-                            <div class="w-4 h-4 bg-white rounded-full absolute top-1 transition-all {{ $client->is_active ? 'left-7' : 'left-1' }}"></div>
-                        </button>
-                    </td>
-                    <td class="px-8 py-5">
-                        <div class="flex justify-end items-center gap-3">
-                            <a href="{{ route('admin.clients.edit', $client->id) }}" class="w-10 h-10 bg-white/5 hover:bg-primary/20 text-gray-400 hover:text-primary rounded-xl flex items-center justify-center transition-all">
-                                <i class="fas fa-edit text-sm"></i>
-                            </a>
-                            <form action="{{ route('admin.clients.destroy', $client->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus client ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="w-10 h-10 bg-white/5 hover:bg-red-500/20 text-gray-400 hover:text-red-500 rounded-xl flex items-center justify-center transition-all">
-                                    <i class="fas fa-trash-alt text-sm"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="5" class="px-8 py-20 text-center">
-                        <div class="flex flex-col items-center gap-4">
-                            <div class="w-20 h-20 bg-white/5 rounded-3xl flex items-center justify-center text-gray-600">
-                                <i class="fas fa-building text-3xl"></i>
+                    <tr>
+                        <td>
+                            <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 p-2 flex items-center justify-center shrink-0">
+                                @if($client->logo_url)
+                                    <img src="{{ $client->logo_url }}" alt="{{ $client->name }}" class="max-h-full max-w-full object-contain" loading="lazy">
+                                @else
+                                    <i data-lucide="image" class="w-4 h-4 text-slate-400"></i>
+                                @endif
                             </div>
-                            <p class="text-gray-500 font-medium">Belum ada client yang ditambahkan.</p>
-                            <a href="{{ route('admin.clients.create') }}" class="text-primary hover:underline font-bold">Mulai Tambahkan Sekarang</a>
-                        </div>
-                    </td>
-                </tr>
+                        </td>
+                        <td>
+                            <p class="font-semibold text-slate-900">{{ $client->name }}</p>
+                            @if($client->url)
+                                <a href="{{ $client->url }}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 hover:underline inline-flex items-center gap-1 mt-0.5">
+                                    <span class="truncate max-w-[260px]">{{ $client->url }}</span>
+                                    <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+                                </a>
+                            @else
+                                <p class="text-xs text-slate-400 mt-0.5">Tanpa tautan website</p>
+                            @endif
+                        </td>
+                        <td class="text-center">
+                            <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 font-mono text-xs font-semibold">{{ $client->order }}</span>
+                        </td>
+                        <td class="text-center">
+                            <button
+                                type="button"
+                                onclick="toggleClientActive({{ $client->id }}, this)"
+                                data-active="{{ $client->is_active ? '1' : '0' }}"
+                                aria-pressed="{{ $client->is_active ? 'true' : 'false' }}"
+                                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer {{ $client->is_active ? 'bg-blue-600' : 'bg-slate-300' }}"
+                                title="Klik untuk mengubah status aktif"
+                            >
+                                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform {{ $client->is_active ? 'translate-x-6' : 'translate-x-1' }}"></span>
+                            </button>
+                        </td>
+                        <td class="text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{{ route('admin.clients.edit', $client->id) }}" class="admin-icon-btn" title="Edit data">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </a>
+                                <form id="delete-client-{{ $client->id }}" action="{{ route('admin.clients.destroy', $client->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button
+                                        type="button"
+                                        @click="$dispatch('admin-confirm', {
+                                            title: 'Hapus Item Ini?',
+                                            message: '{{ addslashes($client->name) }} akan dihapus permanen dari daftar {{ $type === 'tech' ? 'teknologi' : 'mitra' }}.',
+                                            confirmLabel: 'Hapus',
+                                            variant: 'danger',
+                                            formId: 'delete-client-{{ $client->id }}'
+                                        })"
+                                        class="admin-icon-btn admin-icon-btn-danger"
+                                        title="Hapus data"
+                                    >
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5">
+                            <x-admin.empty-state
+                                :icon="$type === 'tech' ? 'code-2' : 'handshake'"
+                                :title="$type === 'tech' ? 'Belum ada teknologi terdaftar' : 'Belum ada mitra terdaftar'"
+                                description="Tambahkan logo untuk ditampilkan di bagian marquee beranda."
+                                :actionUrl="route('admin.clients.create', ['type' => $type])"
+                                :actionLabel="'Tambah ' . ($type === 'tech' ? 'Teknologi' : 'Mitra')"
+                            />
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
@@ -92,28 +149,37 @@
 
 @section('scripts')
 <script>
-    function toggleVisibility(id) {
+    function toggleClientActive(id, button) {
+        if (button.dataset.loading === '1') return;
+        button.dataset.loading = '1';
+        button.style.opacity = '0.6';
+
         fetch(`{{ url('admin/clients') }}/${id}/toggle/is_active`, {
             method: 'POST',
             headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Content-Type': 'application/json'
-            }
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+            },
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const button = document.getElementById(`toggle-${id}`);
-                const dot = button.querySelector('div');
-                
-                if (button.classList.contains('bg-primary')) {
-                    button.classList.replace('bg-primary', 'bg-gray-700');
-                    dot.classList.replace('left-7', 'left-1');
-                } else {
-                    button.classList.replace('bg-gray-700', 'bg-primary');
-                    dot.classList.replace('left-1', 'left-7');
+        .then((res) => res.json())
+        .then((data) => {
+            if (data && data.success) {
+                const active = Boolean(data.is_active);
+                const dot = button.querySelector('span');
+                button.dataset.active = active ? '1' : '0';
+                button.setAttribute('aria-pressed', active ? 'true' : 'false');
+                button.classList.toggle('bg-blue-600', active);
+                button.classList.toggle('bg-slate-300', !active);
+                if (dot) {
+                    dot.classList.toggle('translate-x-6', active);
+                    dot.classList.toggle('translate-x-1', !active);
                 }
             }
+        })
+        .finally(() => {
+            button.dataset.loading = '0';
+            button.style.opacity = '';
         });
     }
 </script>

@@ -8,18 +8,34 @@ use Illuminate\Http\Request;
 
 class TemplateController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $templates = Template::latest()->paginate(10);
-        return view('admin.templates.index', compact('templates'));
+        $query = Template::query();
+
+        if ($search = trim((string) $request->query('q', ''))) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('content', 'like', "%{$search}%")
+                    ->orWhere('type', 'like', "%{$search}%");
+            });
+        }
+
+        if ($type = trim((string) $request->query('type', ''))) {
+            $query->where('type', $type);
+        }
+
+        if ($request->query('status') === '1') {
+            $query->where('status', true);
+        } elseif ($request->query('status') === '0') {
+            $query->where('status', false);
+        }
+
+        $templates = $query->latest()->paginate(10)->withQueryString();
+        $types = Template::getTypes();
+
+        return view('admin.templates.index', compact('templates', 'types'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $types = Template::getTypes();
@@ -27,9 +43,6 @@ class TemplateController extends Controller
         return view('admin.templates.create', compact('types', 'contentTypes'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -38,8 +51,8 @@ class TemplateController extends Controller
             'content_type' => 'required|string|in:' . implode(',', array_keys(Template::getContentTypes())),
             'thumbnail_url' => 'nullable|url',
             'tags' => 'nullable|string',
-            'status' => 'boolean',
-            'is_new_tab' => 'boolean',
+            'status' => 'nullable',
+            'is_new_tab' => 'nullable',
         ]);
 
         $tagsInput = $request->tags;
@@ -56,20 +69,19 @@ class TemplateController extends Controller
         $template = Template::create([
             'name' => $request->name,
             'type' => $request->type,
-            'tags' => $tags,
+            'tags' => array_values(array_filter(array_map('trim', $tags))),
             'content_type' => $request->input('content_type'),
             'content' => $content,
             'thumbnail_url' => $request->thumbnail_url,
-            'status' => $request->has('status'),
-            'is_new_tab' => $request->has('is_new_tab'),
+            'status' => $request->boolean('status'),
+            'is_new_tab' => $request->boolean('is_new_tab'),
         ]);
 
-        return redirect()->route('admin.templates.edit', $template->id)->with('success', 'Template berhasil ditambahkan dan data tetap tersimpan di form ini.');
+        return redirect()
+            ->route('admin.templates.edit', $template->id)
+            ->with('success', 'Template berhasil ditambahkan.');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Template $template)
     {
         $types = Template::getTypes();
@@ -77,9 +89,6 @@ class TemplateController extends Controller
         return view('admin.templates.edit', compact('template', 'types', 'contentTypes'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Template $template)
     {
         $request->validate([
@@ -88,8 +97,8 @@ class TemplateController extends Controller
             'content_type' => 'required|string|in:' . implode(',', array_keys(Template::getContentTypes())),
             'thumbnail_url' => 'nullable|url',
             'tags' => 'nullable|string',
-            'status' => 'boolean',
-            'is_new_tab' => 'boolean',
+            'status' => 'nullable',
+            'is_new_tab' => 'nullable',
         ]);
 
         $tagsInput = $request->tags;
@@ -106,20 +115,17 @@ class TemplateController extends Controller
         $template->update([
             'name' => $request->name,
             'type' => $request->type,
-            'tags' => $tags,
+            'tags' => array_values(array_filter(array_map('trim', $tags))),
             'content_type' => $request->input('content_type'),
             'content' => $content,
             'thumbnail_url' => $request->thumbnail_url,
-            'status' => $request->has('status'),
-            'is_new_tab' => $request->has('is_new_tab'),
+            'status' => $request->boolean('status'),
+            'is_new_tab' => $request->boolean('is_new_tab'),
         ]);
 
-        return redirect()->back()->with('success', 'Perubahan berhasil disimpan dan data tetap nempel di form ini.');
+        return redirect()->back()->with('success', 'Perubahan template berhasil disimpan.');
     }
 
-    /**
-     * Transform link to demo if it matches known patterns
-     */
     private function transformContent($content, $contentType)
     {
         if ($contentType !== 'link') {
@@ -128,40 +134,32 @@ class TemplateController extends Controller
 
         $finalUrl = $content;
 
-        // Pattern 1: HTML Codex Landing Page (e.g. bootstrap-restaurant-template)
         if (str_contains($content, 'htmlcodex.com/') && !str_contains($content, 'htmlcodex.com/demo')) {
             try {
                 $context = stream_context_create([
                     'http' => [
-                        'method' => "GET",
+                        'method' => 'GET',
                         'header' => "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36\r\n" .
-                                   "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8\r\n",
-                        'timeout' => 10
-                    ]
+                            "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8\r\n",
+                        'timeout' => 10,
+                    ],
                 ]);
                 $html = @file_get_contents($content, false, $context);
-                
-                // Scrape the "Live Demo" button link which contains the numeric ID (?item=ID)
+
                 if ($html && preg_match('/href=["\'](https:\/\/htmlcodex\.com\/demo\/\?item=[0-9]+)["\']/i', $html, $matches)) {
                     $finalUrl = $matches[1];
-                } 
-                // Fallback Pattern: try to construct ?template= slug if scraping fails
-                elseif (preg_match('/htmlcodex\.com\/([^\/?]+)\/?$/i', $content, $matches)) {
+                } elseif (preg_match('/htmlcodex\.com\/([^\/?]+)\/?$/i', $content, $matches)) {
                     $slug = str_replace('-website-template', '', $matches[1]);
-                    $finalUrl = "https://htmlcodex.com/demo/?template=" . $slug;
+                    $finalUrl = 'https://htmlcodex.com/demo/?template=' . $slug;
                 }
             } catch (\Exception $e) {
-                // Keep the original URL or fallback if blocked
+                // Keep original URL on network block
             }
         }
 
-        // Return the best found URL (landing page, item ID, or slug-based demo)
         return $finalUrl;
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Template $template)
     {
         $template->delete();

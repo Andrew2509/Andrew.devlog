@@ -1,90 +1,153 @@
 @extends('layouts.admin')
 
-@section('title', 'Inbox Pesan - ' . setting('site_name', 'Andrew.Devlog') . ' Admin')
-@section('header_title', 'Inquiry Inbox')
-@section('header_subtitle', 'Kelola semua pertanyaan dan pesanan dari calon klien.')
+@section('title', 'Pesan Masuk (Inbox) - ' . setting('site_name', 'Andrew.DevLog') . ' Admin')
+@section('header_title', 'Pesan Masuk')
+
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700">Pesan Masuk</span>
+@endsection
 
 @section('admin_content')
-@if(session('success'))
-    <div class="mb-8 p-4 bg-green-500/10 border border-green-500/20 text-green-500 rounded-2xl text-sm font-medium flex items-center gap-3 animate-fade-in">
-        <i class="fas fa-check-circle"></i>
-        {{ session('success') }}
-    </div>
-@endif
+<x-admin.page-header
+    title="Pesan Masuk (Inbox)"
+    subtitle="Kelola permintaan proyek, konsultasi layanan, dan pertanyaan klien yang masuk."
+/>
 
-<div class="bg-gray-900 shadow-2xl border border-white/5 rounded-[40px] overflow-hidden">
+{{-- Filter Tabs + Search Toolbar --}}
+<div class="admin-card mb-6 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/70 w-fit max-w-full overflow-x-auto">
+        <a href="{{ route('admin.inquiries.index', array_filter(['q' => request('q')])) }}"
+           class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 {{ $status === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+            <span>Semua</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono {{ $status === 'all' ? 'bg-slate-100 text-slate-700' : 'bg-slate-200/70 text-slate-500' }}">{{ $totalCount }}</span>
+        </a>
+        <a href="{{ route('admin.inquiries.index', array_filter(['status' => 'new', 'q' => request('q')])) }}"
+           class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 {{ $status === 'new' ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+            <span>Belum Dibaca</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono {{ $status === 'new' ? 'bg-blue-50 text-blue-600' : 'bg-slate-200/70 text-slate-500' }}">{{ $newCount }}</span>
+        </a>
+        <a href="{{ route('admin.inquiries.index', array_filter(['status' => 'read', 'q' => request('q')])) }}"
+           class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 {{ $status === 'read' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+            <span>Sudah Dibaca</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono {{ $status === 'read' ? 'bg-slate-100 text-slate-700' : 'bg-slate-200/70 text-slate-500' }}">{{ $readCount }}</span>
+        </a>
+    </div>
+
+    <form action="{{ route('admin.inquiries.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
+        @if($status !== 'all')
+            <input type="hidden" name="status" value="{{ $status }}">
+        @endif
+        <div class="relative flex-1 md:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+                type="search"
+                name="q"
+                value="{{ request('q') }}"
+                placeholder="Cari pengirim, email, layanan..."
+                class="admin-input pl-9 py-2 text-xs"
+            >
+        </div>
+        <button type="submit" class="admin-btn-secondary py-2 px-3 text-xs">Cari</button>
+        @if(request('q') || $status !== 'all')
+            <a href="{{ route('admin.inquiries.index') }}" class="admin-btn-secondary py-2 px-3 text-xs text-slate-500">Reset</a>
+        @endif
+    </form>
+</div>
+
+{{-- Inquiries Data Table --}}
+<div class="admin-card overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="admin-table">
             <thead>
-                <tr class="border-b border-white/5 bg-white/2">
-                    <th class="px-4 py-4 text-[10px] font-black text-gray-500 uppercase tracking-widest w-16 text-center">Status</th>
-                    <th class="px-4 py-4 text-[10px] font-black text-gray-500 uppercase tracking-widest">Pengirim</th>
-                    <th class="px-4 py-4 text-[10px] font-black text-gray-500 uppercase tracking-widest">Pesan Singkat</th>
-                    <th class="px-4 py-4 text-[10px] font-black text-gray-500 uppercase tracking-widest">Waktu</th>
-                    <th class="px-4 py-4 text-[10px] font-black text-gray-500 uppercase tracking-widest text-center">Aksi</th>
+                <tr>
+                    <th>Pengirim</th>
+                    <th>Layanan & Pesan</th>
+                    <th>Status</th>
+                    <th>Waktu</th>
+                    <th class="text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-white/5">
+            <tbody>
                 @forelse($inquiries as $inquiry)
-                <tr class="hover:bg-white/2 transition-colors cursor-pointer group {{ $inquiry->status == 'new' ? 'bg-primary/5' : '' }}" onclick="window.location='{{ route('admin.inquiries.show', $inquiry) }}'">
-                    <td class="px-4 py-4 text-center">
-                        @if($inquiry->status == 'new')
-                            <div class="w-3 h-3 bg-primary rounded-full mx-auto shadow-[0_0_10px_#0ea5e9]"></div>
-                        @else
-                            <i class="fas fa-check-double text-gray-700 text-xs"></i>
-                        @endif
-                    </td>
-                    <td class="px-4 py-4">
-                        <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-primary font-black uppercase text-xs">
-                                {{ substr($inquiry->name, 0, 1) }}
+                    <tr class="{{ $inquiry->status === 'new' ? 'bg-blue-50/30' : '' }}">
+                        <td>
+                            <div class="flex items-center gap-3 min-w-[200px]">
+                                <div class="w-9 h-9 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 {{ $inquiry->status === 'new' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600' }}">
+                                    {{ strtoupper(mb_substr($inquiry->name, 0, 1)) }}
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-slate-900 truncate max-w-[180px]">{{ $inquiry->name }}</p>
+                                    <p class="text-xs text-slate-500 truncate max-w-[200px]">{{ $inquiry->email }}</p>
+                                    @if($inquiry->phone)
+                                        <p class="text-[11px] font-mono text-slate-400">{{ $inquiry->phone }}</p>
+                                    @endif
+                                </div>
                             </div>
-                            <div>
-                                <h4 class="text-sm {{ $inquiry->status == 'new' ? 'font-black text-white' : 'font-bold text-gray-400' }}">{{ $inquiry->name }}</h4>
-                                <p class="text-[10px] text-gray-500 font-medium uppercase mt-0.5 tracking-tighter">{{ $inquiry->email ?? 'No Email' }}</p>
+                        </td>
+                        <td>
+                            <div class="max-w-md">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold mb-1">
+                                    {{ $inquiry->service_name ?: ($inquiry->serviceCategory->name ?? 'Konsultasi Umum') }}
+                                </span>
+                                <p class="text-xs text-slate-600 line-clamp-2">{{ $inquiry->message }}</p>
                             </div>
-                        </div>
-                    </td>
-                    <td class="px-4 py-4">
-                        <p class="text-sm {{ $inquiry->status == 'new' ? 'text-gray-300 font-medium' : 'text-gray-500' }} truncate max-w-[300px]">
-                            {{ $inquiry->message }}
-                        </p>
-                    </td>
-                    <td class="px-4 py-4">
-                        <span class="text-[10px] font-black text-gray-600 uppercase tracking-widest">
-                            {{ $inquiry->created_at->format('d M, H:i') }}
-                        </span>
-                    </td>
-                    <td class="px-4 py-4">
-                        <div class="flex items-center justify-center gap-3">
-                            <form action="{{ route('admin.inquiries.destroy', $inquiry) }}" method="POST" onclick="event.stopPropagation()" onsubmit="return confirm('Hapus pesan ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="w-9 h-9 rounded-xl bg-gray-800 text-gray-500 flex items-center justify-center hover:bg-red-500/20 hover:text-red-500 transition-all">
-                                    <i class="fas fa-trash-alt text-sm"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
+                        </td>
+                        <td>
+                            @if($inquiry->status === 'new')
+                                <x-admin.status-badge variant="primary" dot>Baru</x-admin.status-badge>
+                            @else
+                                <x-admin.status-badge variant="neutral">Dibaca</x-admin.status-badge>
+                            @endif
+                        </td>
+                        <td class="whitespace-nowrap">
+                            <p class="text-xs font-medium text-slate-700">{{ $inquiry->created_at->format('d M Y') }}</p>
+                            <p class="text-[11px] text-slate-400 font-mono">{{ $inquiry->created_at->format('H:i') }}</p>
+                        </td>
+                        <td class="text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{{ route('admin.inquiries.show', $inquiry) }}" class="admin-btn-secondary py-1.5 px-3 text-xs">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                    <span>Detail</span>
+                                </a>
+                                <form id="delete-inquiry-{{ $inquiry->id }}" action="{{ route('admin.inquiries.destroy', $inquiry) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button
+                                        type="button"
+                                        @click="$dispatch('admin-confirm', {
+                                            title: 'Hapus Pesan Ini?',
+                                            message: 'Pesan dari {{ addslashes($inquiry->name) }} akan dihapus secara permanen dari inbox.',
+                                            confirmLabel: 'Hapus Pesan',
+                                            variant: 'danger',
+                                            formId: 'delete-inquiry-{{ $inquiry->id }}'
+                                        })"
+                                        class="admin-icon-btn admin-icon-btn-danger"
+                                        title="Hapus pesan"
+                                    >
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
                 @empty
-                <tr>
-                    <td colspan="5" class="px-8 py-20 text-center">
-                        <div class="flex flex-col items-center gap-4">
-                            <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center text-gray-700 text-2xl">
-                                <i class="fas fa-envelope-open"></i>
-                            </div>
-                            <p class="text-gray-500 text-sm font-bold uppercase tracking-widest">Tidak ada pesan masuk</p>
-                        </div>
-                    </td>
-                </tr>
+                    <tr>
+                        <td colspan="5">
+                            <x-admin.empty-state
+                                icon="inbox"
+                                title="Tidak ada pesan ditemukan"
+                                :description="request('q') || $status !== 'all' ? 'Coba ubah kata kunci pencarian atau filter status Anda.' : 'Pesan masuk dari halaman kontak/pesan akan tampil di sini.'"
+                            />
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
-    
+
     @if($inquiries->hasPages())
-        <div class="p-8 border-t border-white/5 bg-white/2">
+        <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50">
             {{ $inquiries->links() }}
         </div>
     @endif

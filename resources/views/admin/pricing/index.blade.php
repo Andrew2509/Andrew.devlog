@@ -1,134 +1,199 @@
 @extends('layouts.admin')
 
-@section('title', 'Daftar Harga - ' . setting('site_name', 'Andrew.Devlog') . ' Admin')
-@section('header_title', 'Pricing Manager')
-@section('header_subtitle', 'Kelola paket layanan dan penawaran harga Anda.')
+@section('title', 'Paket Harga - ' . setting('site_name', 'Andrew.DevLog') . ' Admin')
+@section('header_title', 'Paket Harga')
+
+@section('breadcrumbs')
+    <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+    <span class="font-medium text-slate-700">Paket Harga</span>
+@endsection
 
 @section('admin_content')
-<div class="mb-8 flex justify-end">
-    <a href="{{ route('admin.pricing.create') }}" class="px-6 py-3 bg-primary hover:bg-primary-dark text-white text-sm font-bold rounded-2xl transition-all shadow-lg shadow-primary/20 flex items-center gap-2 group">
-        <i class="fas fa-plus group-hover:rotate-90 transition-transform"></i>
-        Tambah Paket Baru
-    </a>
+<x-admin.page-header
+    title="Manajemen Paket Harga"
+    subtitle="Atur penawaran harga layanan, visibilitas halaman beranda/harga, dan integrasi alur Joki."
+>
+    <x-slot:actions>
+        <a href="{{ route('harga') }}" target="_blank" rel="noopener noreferrer" class="admin-btn-secondary">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>Lihat Halaman Harga</span>
+        </a>
+        <a href="{{ route('admin.pricing.create') }}" class="admin-btn-primary">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Paket</span>
+        </a>
+    </x-slot:actions>
+</x-admin.page-header>
+
+{{-- Filter Bar --}}
+<div class="admin-card mb-6 p-4">
+    <form action="{{ route('admin.pricing.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+        <div class="relative lg:col-span-5">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama paket atau kategori..." class="admin-input pl-9 py-2 text-xs">
+        </div>
+
+        <div class="lg:col-span-3">
+            <select name="category_id" class="admin-select py-2 text-xs">
+                <option value="">Semua Kategori</option>
+                @foreach($categories as $category)
+                    <option value="{{ $category->id }}" {{ (string) request('category_id') === (string) $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="lg:col-span-2">
+            <select name="filter" class="admin-select py-2 text-xs">
+                <option value="">Semua Flag</option>
+                <option value="popular" {{ request('filter') === 'popular' ? 'selected' : '' }}>Populer</option>
+                <option value="home" {{ request('filter') === 'home' ? 'selected' : '' }}>Tampil Beranda</option>
+                <option value="joki" {{ request('filter') === 'joki' ? 'selected' : '' }}>Alur Joki</option>
+            </select>
+        </div>
+
+        <div class="lg:col-span-2 flex items-center gap-2 justify-end">
+            <button type="submit" class="admin-btn-primary py-2 px-3.5 text-xs flex-1 lg:flex-none">Terapkan</button>
+            @if(request('q') || request('category_id') || request('filter'))
+                <a href="{{ route('admin.pricing.index') }}" class="admin-btn-secondary py-2 px-3 text-xs">Reset</a>
+            @endif
+        </div>
+    </form>
 </div>
 
-@if(session('success'))
-    <div class="mb-8 p-4 bg-green-500/10 border border-green-500/20 text-green-500 rounded-2xl text-sm font-medium flex items-center gap-3 animate-fade-in">
-        <i class="fas fa-check-circle"></i>
-        {{ session('success') }}
-    </div>
-@endif
-
-<div class="bg-gray-900 border border-white/5 rounded-[40px] overflow-hidden shadow-2xl">
+{{-- Pricing Table --}}
+<div class="admin-card overflow-hidden">
     <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="admin-table">
             <thead>
-                <tr class="border-b border-white/5">
-                    <th class="px-4 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest">Layanan</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest">Harga</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest text-center">Status</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest text-center">Home</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest text-center">Page</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest text-center">Joki</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest">Fitur</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-gray-500 uppercase tracking-widest text-right">Aksi</th>
+                <tr>
+                    <th>Layanan</th>
+                    <th>Harga</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Beranda</th>
+                    <th class="text-center">Hal. Harga</th>
+                    <th class="text-center">Joki</th>
+                    <th>Fitur</th>
+                    <th class="text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-white/2">
+            <tbody>
                 @forelse($prices as $price)
-                <tr class="group hover:bg-white/2 transition-colors">
-                    <td class="px-4 py-4">
-                        <div class="flex items-center gap-4">
-                            @if($price->category && $price->category->image)
-                                <img src="{{ $price->category->image }}" class="w-12 h-12 rounded-xl object-cover border border-white/10 shadow-lg">
-                            @elseif($price->category && $price->category->icon)
-                                <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary border border-primary/20">
-                                    <i class="{{ $price->category->icon }} text-lg"></i>
+                    @php
+                        $featuresList = is_array($price->features) ? $price->features : [];
+                    @endphp
+                    <tr>
+                        <td>
+                            <div class="flex items-center gap-3 min-w-[200px]">
+                                @if($price->category && $price->category->image)
+                                    <img src="{{ $price->category->image }}" alt="{{ $price->display_name }}" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0" loading="lazy">
+                                @elseif($price->category && $price->category->icon)
+                                    <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0 text-sm">
+                                        <i class="{{ $price->category->icon }}"></i>
+                                    </div>
+                                @else
+                                    <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center shrink-0">
+                                        <i data-lucide="tag" class="w-4 h-4"></i>
+                                    </div>
+                                @endif
+                                <div class="min-w-0">
+                                    <p class="font-semibold text-slate-900 truncate max-w-[200px]">{{ $price->display_name }}</p>
+                                    <p class="text-xs text-slate-500 truncate">{{ $price->category->name ?? 'Tanpa Kategori' }}</p>
                                 </div>
-                            @else
-                                <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-gray-700 border border-white/5">
-                                    <i class="fas fa-tag text-lg"></i>
-                                </div>
-                            @endif
-                            <div class="flex flex-col">
-                                <span class="text-sm font-bold text-white uppercase tracking-tight">{{ $price->display_name }}</span>
-                                <span class="text-[9px] font-black text-primary uppercase tracking-widest mt-0.5 opacity-70">{{ $price->category->name ?? 'Tanpa Kategori' }}</span>
                             </div>
-                        </div>
-                    </td>
-                    <td class="px-4 py-4 text-sm font-bold text-white tracking-widest">
-                        Rp {{ number_format($price->price, 0, ',', '.') }}
-                    </td>
-                    <td class="px-4 py-4 text-center">
-                        <form action="{{ route('admin.pricing.toggle', [$price, 'is_popular']) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="px-3 py-1 {{ $price->is_popular ? 'bg-primary/20 text-primary border-primary/30' : 'bg-white/5 text-gray-600 border-white/5' }} text-[10px] font-black rounded-full tracking-widest border uppercase transition-all hover:scale-105">
-                                {{ $price->is_popular ? 'POPULAR' : 'REGULAR' }}
-                            </button>
-                        </form>
-                    </td>
-                    <td class="px-4 py-4 text-center">
-                        <form action="{{ route('admin.pricing.toggle', [$price, 'is_visible_home']) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="w-10 h-10 rounded-xl {{ $price->is_visible_home ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500' }} flex items-center justify-center hover:scale-110 transition-all mx-auto" title="Tampilkan di Beranda">
-                                <i class="fas {{ $price->is_visible_home ? 'fa-eye' : 'fa-eye-slash' }} text-xs"></i>
-                            </button>
-                        </form>
-                    </td>
-                    <td class="px-4 py-4 text-center">
-                        <form action="{{ route('admin.pricing.toggle', [$price, 'is_visible_pricing']) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="w-10 h-10 rounded-xl {{ $price->is_visible_pricing ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500' }} flex items-center justify-center hover:scale-110 transition-all mx-auto" title="Tampilkan di Halaman Harga">
-                                <i class="fas {{ $price->is_visible_pricing ? 'fa-eye' : 'fa-eye-slash' }} text-xs"></i>
-                            </button>
-                        </form>
-                    </td>
-                    <td class="px-4 py-4 text-center">
-                        <form action="{{ route('admin.pricing.toggle', [$price, 'is_joki']) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="w-10 h-10 rounded-xl {{ $price->is_joki ? 'bg-indigo-500/10 text-indigo-500' : 'bg-white/5 text-gray-600' }} flex items-center justify-center hover:scale-110 transition-all mx-auto" title="Hubungkan ke Alur Joki">
-                                <i class="fas {{ $price->is_joki ? 'fa-rocket' : 'fa-times' }} text-xs"></i>
-                            </button>
-                        </form>
-                    </td>
-                    <td class="px-4 py-4">
-                        <div class="flex flex-wrap gap-2">
-                            @foreach(array_slice($price->features, 0, 2) as $feature)
-                                <span class="bg-white/5 border border-white/5 text-gray-400 px-3 py-1 rounded-lg text-[10px] font-medium italic">{{ $feature }}</span>
-                            @endforeach
-                            @if(count($price->features) > 2)
-                                <span class="text-gray-600 text-[10px] font-bold italic ml-1">+{{ count($price->features) - 2 }} extra</span>
-                            @endif
-                        </div>
-                    </td>
-                    <td class="px-4 py-4">
-                        <div class="flex items-center justify-end gap-3">
-                            <a href="{{ route('admin.pricing.edit', $price) }}"
-                                class="w-10 h-10 rounded-xl bg-white/2 border border-white/5 text-gray-400 flex items-center justify-center hover:bg-white/5 hover:text-white transition-all shadow-sm">
-                                <i class="fas fa-edit text-xs"></i>
-                            </a>
-                            <form action="{{ route('admin.pricing.destroy', $price) }}" method="POST" onsubmit="return confirm('Hapus paket ini?')">
+                        </td>
+                        <td class="whitespace-nowrap font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                            Rp {{ number_format($price->price, 0, ',', '.') }}
+                        </td>
+                        <td class="text-center">
+                            <form action="{{ route('admin.pricing.toggle', [$price, 'is_popular']) }}" method="POST" class="inline">
                                 @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                    class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition-all shadow-sm">
-                                    <i class="fas fa-trash-alt text-xs"></i>
+                                <button type="submit" class="cursor-pointer transition-opacity hover:opacity-80" title="Klik untuk ubah status populer">
+                                    @if($price->is_popular)
+                                        <x-admin.status-badge variant="primary" dot>Populer</x-admin.status-badge>
+                                    @else
+                                        <x-admin.status-badge variant="neutral">Reguler</x-admin.status-badge>
+                                    @endif
                                 </button>
                             </form>
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="7" class="px-8 py-20 text-center">
-                        <div class="flex flex-col items-center gap-4">
-                            <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center text-gray-700 text-2xl">
-                                <i class="fas fa-tags"></i>
+                        </td>
+                        <td class="text-center">
+                            <form action="{{ route('admin.pricing.toggle', [$price, 'is_visible_home']) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit"
+                                        class="w-8 h-8 rounded-lg border inline-flex items-center justify-center transition-colors {{ $price->is_visible_home ? 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100' : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-slate-100' }}"
+                                        title="Toggle tampil di Beranda">
+                                    <i data-lucide="{{ $price->is_visible_home ? 'eye' : 'eye-off' }}" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-center">
+                            <form action="{{ route('admin.pricing.toggle', [$price, 'is_visible_pricing']) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit"
+                                        class="w-8 h-8 rounded-lg border inline-flex items-center justify-center transition-colors {{ $price->is_visible_pricing ? 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100' : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-slate-100' }}"
+                                        title="Toggle tampil di Halaman Harga">
+                                    <i data-lucide="{{ $price->is_visible_pricing ? 'eye' : 'eye-off' }}" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-center">
+                            <form action="{{ route('admin.pricing.toggle', [$price, 'is_joki']) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit"
+                                        class="w-8 h-8 rounded-lg border inline-flex items-center justify-center transition-colors {{ $price->is_joki ? 'bg-blue-50 border-blue-200 text-blue-600 hover:bg-blue-100' : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-slate-100' }}"
+                                        title="Toggle alur Joki">
+                                    <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <div class="flex flex-wrap gap-1 max-w-[220px]">
+                                @foreach(array_slice($featuresList, 0, 2) as $feature)
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] truncate max-w-[140px]">{{ $feature }}</span>
+                                @endforeach
+                                @if(count($featuresList) > 2)
+                                    <span class="text-[11px] font-semibold text-slate-400 px-1">+{{ count($featuresList) - 2 }}</span>
+                                @endif
                             </div>
-                            <p class="text-gray-500 text-sm font-bold uppercase tracking-widest leading-relaxed">Belum ada paket harga yang tersedia.</p>
-                        </div>
-                    </td>
-                </tr>
+                        </td>
+                        <td class="text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{{ route('admin.pricing.edit', $price) }}" class="admin-icon-btn" title="Edit paket">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </a>
+                                <form id="delete-price-{{ $price->id }}" action="{{ route('admin.pricing.destroy', $price) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button
+                                        type="button"
+                                        @click="$dispatch('admin-confirm', {
+                                            title: 'Hapus Paket Harga?',
+                                            message: 'Paket {{ addslashes($price->display_name) }} akan dihapus permanen dari daftar harga.',
+                                            confirmLabel: 'Hapus Paket',
+                                            variant: 'danger',
+                                            formId: 'delete-price-{{ $price->id }}'
+                                        })"
+                                        class="admin-icon-btn admin-icon-btn-danger"
+                                        title="Hapus paket"
+                                    >
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="8">
+                            <x-admin.empty-state
+                                icon="credit-card"
+                                title="Belum ada paket harga"
+                                :description="request('q') || request('category_id') || request('filter') ? 'Tidak ada paket yang cocok dengan filter saat ini.' : 'Buat paket layanan pertama untuk ditampilkan kepada calon klien.'"
+                                :actionUrl="route('admin.pricing.create')"
+                                actionLabel="Tambah Paket Harga"
+                            />
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
