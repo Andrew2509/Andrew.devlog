@@ -28,12 +28,13 @@ class HomeController extends Controller
             $prices = Price::orderBy('order')->orderBy('price')->take(3)->get();
         }
 
+        $portfolioCount = Portfolio::count();
         $partners = \App\Models\Client::where('is_active', true)->where('type', 'partner')->orderBy('order')->orderBy('name')->get();
         $techs = \App\Models\Client::where('is_active', true)->where('type', 'tech')->orderBy('order')->orderBy('name')->get();
         $categories = ServiceCategory::whereNull('parent_id')->orderBy('order')->get();
         $googleReviewsIframe = setting('google_reviews_iframe', 'https://5d994d31ef99443986d2ad9bf3283ff9.elf.site');
 
-        return view('index', compact('portfolios', 'prices', 'partners', 'techs', 'categories', 'googleReviewsIframe'));
+        return view('index', compact('portfolios', 'portfolioCount', 'prices', 'partners', 'techs', 'categories', 'googleReviewsIframe'));
     }
 
     public function portfolio()

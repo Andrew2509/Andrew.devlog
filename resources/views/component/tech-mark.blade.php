@@ -5,6 +5,14 @@
 
 <span class="inline-flex items-center justify-center w-6 h-6 shrink-0 text-zinc-700">
 @switch(true)
+    @case(str_contains($key, 'flutter'))
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+            <path d="M14.3 2.5L4.8 12l2.9 2.9 12.4-12.4h-5.8z" fill="#47C5FB"/>
+            <path d="M14.3 11.4l-5 5 2.9 2.9 7.9-7.9h-5.8z" fill="#47C5FB"/>
+            <path d="M9.3 16.4l2.9 2.9 5 2.2h-5.8l-2.1-2.1v-3z" fill="#00569E"/>
+            <path d="M9.3 16.4l4.3-1.4-1.4 4.3-2.9-2.9z" fill="#00B5F8"/>
+        </svg>
+        @break
     @case(str_contains($key, 'laravel'))
         <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#FF2D20]" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 7l4.5-2.5L12 7v5l-4.5 2.5L3 12V7z"/>
@@ -21,9 +29,9 @@
         </svg>
         @break
     @case(str_contains($key, 'next'))
-        <svg viewBox="0 0 24 24" class="w-5 h-5 text-zinc-900" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.75"/>
-            <path d="M8.5 15.5V8.5l7.5 9.5M15.5 8.5v4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#111111]" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill="#111111"/>
+            <path d="M8.4 15.8V8.4l7.8 9.6M15.4 8.4v4.4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         @break
     @case(str_contains($key, 'node'))
@@ -33,15 +41,15 @@
         </svg>
         @break
     @case(str_contains($key, 'javascript') || $key === 'js')
-        <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#D97706]" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3.5" y="3.5" width="17" height="17" rx="3"/>
-            <path d="M10.5 10v4.5a2 2 0 0 1-2 2M14 14.5c0 1.1.9 2 2 2s1.8-.6 1.8-1.6c0-1-.7-1.4-1.8-1.7-1.1-.3-1.8-.7-1.8-1.6 0-.9.8-1.6 1.8-1.6s1.7.5 1.8 1.3"/>
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="#F7DF1E"/>
+            <path d="M11 10.5v5a2 2 0 0 1-2.2 2c-.9 0-1.5-.4-1.8-1M14.2 15.7c.3.7 1 1.3 2.1 1.3 1.1 0 2-.6 2-1.7 0-1.1-.7-1.5-1.9-1.9-1-.3-1.6-.6-1.6-1.4 0-.7.6-1.3 1.5-1.3.8 0 1.3.3 1.6.9" stroke="#111111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         @break
     @case(str_contains($key, 'php') && !str_contains($key, 'phpmyadmin'))
-        <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#4F5B93]" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <ellipse cx="12" cy="12" rx="9.5" ry="6"/>
-            <path d="M7.5 14v-4h1.8a1.2 1.2 0 0 1 0 2.4H7.5M12 10v4M14.5 14v-4h1.8a1.2 1.2 0 0 1 0 2.4h-1.8"/>
+        <svg viewBox="0 0 24 24" class="w-6 h-5" fill="none" aria-hidden="true">
+            <ellipse cx="12" cy="12" rx="11" ry="6.5" fill="#777BB3"/>
+            <text x="12" y="14.7" text-anchor="middle" fill="#FFFFFF" font-family="ui-sans-serif, system-ui, sans-serif" font-size="7.5" font-weight="800" font-style="italic">php</text>
         </svg>
         @break
     @case(str_contains($key, 'mysql') || str_contains($key, 'phpmyadmin') || str_contains($key, 'postgres') || str_contains($key, 'sql'))
@@ -52,9 +60,32 @@
         </svg>
         @break
     @case(str_contains($key, 'tailwind') || $key === 'css')
-        <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#0284C7]" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 10c1.33-2.67 3.33-4 6-4 4 0 4.5 3 6.5 3.5 1.33.33 2.5-.17 3.5-1.5-1.33 2.67-3.33 4-6 4-4 0-4.5-3-6.5-3.5-1.33-.33-2.5.17-3.5 1.5z"/>
-            <path d="M3 16c1.33-2.67 3.33-4 6-4 4 0 4.5 3 6.5 3.5 1.33.33 2.5-.17 3.5-1.5-1.33 2.67-3.33 4-6 4-4 0-4.5-3-6.5-3.5-1.33-.33-2.5.17-3.5 1.5z"/>
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+            <path d="M6.8 10.2c1-3.2 3-4.7 5.8-4.7 4 0 4.6 3 6.6 3.5 1.3.3 2.4-.2 3.3-1.5-1 3.2-3 4.7-5.8 4.7-4 0-4.6-3-6.6-3.5-1.3-.3-2.4.2-3.3 1.5zM1.5 16.5c1-3.2 3-4.7 5.8-4.7 4 0 4.6 3 6.6 3.5 1.3.3 2.4-.2 3.3-1.5-1 3.2-3 4.7-5.8 4.7-4 0-4.6-3-6.6-3.5-1.3-.3-2.4.2-3.3 1.5z" fill="#06B6D4"/>
+        </svg>
+        @break
+    @case(str_contains($key, 'figma'))
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+            <path d="M9 3h3v6H9a3 3 0 0 1 0-6z" fill="#F24E1E"/>
+            <path d="M12 3h3a3 3 0 0 1 0 6h-3V3z" fill="#FF7262"/>
+            <path d="M12 12a3 3 0 1 1 6 0 3 3 0 0 1-6 0z" fill="#1ABCFE"/>
+            <path d="M9 9h3v6H9a3 3 0 0 1 0-6z" fill="#A259FF"/>
+            <path d="M9 15h3v3a3 3 0 1 1-3-3z" fill="#0ACF83"/>
+        </svg>
+        @break
+    @case(str_contains($key, 'seo'))
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#2563EB]" fill="none" aria-hidden="true">
+            <rect x="3.5" y="13" width="3.2" height="7.5" rx="1.2" fill="currentColor" opacity="0.45"/>
+            <rect x="8.8" y="9.5" width="3.2" height="11" rx="1.2" fill="currentColor" opacity="0.72"/>
+            <rect x="14.1" y="5.5" width="3.2" height="15" rx="1.2" fill="currentColor"/>
+            <path d="M19 5l1.5 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        @break
+    @case(str_contains($key, 'api'))
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 12h6"/>
+            <path d="M7 8a4 4 0 0 0 0 8h2"/>
+            <path d="M17 8a4 4 0 0 1 0 8h-2"/>
         </svg>
         @break
     @case(str_contains($key, 'github'))
@@ -87,7 +118,7 @@
         </svg>
         @break
     @default
-        <svg viewBox="0 0 24 24" class="w-5 h-5 text-zinc-600" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 text-primary" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="16 18 22 12 16 6"/>
             <polyline points="8 6 2 12 8 18"/>
         </svg>

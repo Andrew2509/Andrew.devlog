@@ -44,17 +44,53 @@ export function initMotionSystem() {
     // ---------------------------------------------------------
     // 2. Hero Cinematic Entrance Timeline
     // ---------------------------------------------------------
+    const navEl = document.getElementById('main-nav');
+    const heroBadge = document.querySelector('[data-hero-badge]');
+    const heroLines = document.querySelectorAll('[data-hero-line]');
     const heroTargets = document.querySelectorAll('[data-hero-enter]');
-    if (heroTargets.length) {
-        gsap.from(heroTargets, {
-            y: 22,
-            opacity: 0.01,
-            filter: 'blur(5px)',
-            duration: 0.65,
-            stagger: 0.08,
-            ease: 'power3.out',
-            clearProps: 'filter,transform,opacity',
-        });
+
+    if (heroBadge || heroLines.length || heroTargets.length) {
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+        if (navEl) {
+            tl.from(navEl, {
+                opacity: 0.01,
+                y: -8,
+                duration: 0.42,
+                clearProps: 'opacity,transform',
+            }, 0);
+        }
+
+        if (heroBadge) {
+            tl.from(heroBadge, {
+                opacity: 0.01,
+                scale: 0.92,
+                y: 8,
+                duration: 0.45,
+                clearProps: 'opacity,transform',
+            }, 0.08);
+        }
+
+        if (heroLines.length) {
+            tl.from(heroLines, {
+                y: 26,
+                opacity: 0.01,
+                filter: 'blur(4px)',
+                duration: 0.62,
+                stagger: 0.08,
+                clearProps: 'filter,transform,opacity',
+            }, 0.14);
+        }
+
+        if (heroTargets.length) {
+            tl.from(heroTargets, {
+                y: 18,
+                opacity: 0.01,
+                duration: 0.56,
+                stagger: 0.07,
+                clearProps: 'transform,opacity',
+            }, 0.24);
+        }
     }
 
     // ---------------------------------------------------------

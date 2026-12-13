@@ -10,19 +10,20 @@
     --font-display: 'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* Precision Swiss-Tech Color System */
+    /* Precision Creative Technology Studio Color System */
     --color-primary: #2563EB;
     --color-primary-light: #3B82F6;
     --color-primary-dark: #1D4ED8;
     --color-primary-50: #EFF6FF;
     --color-primary-100: #DBEAFE;
 
-    --color-canvas: #FAFAFA;
-    --color-surface: #FFFFFF;
-    --color-ink: #09090B;
-    --color-ink-muted: #52525B;
-    --color-ink-subtle: #71717A;
-    --color-hairline: #E4E4E7;
+    --color-canvas: #FFFFFF;
+    --color-surface: #F8FAFC;
+    --color-ink: #111111;
+    --color-ink-muted: #737373;
+    --color-ink-subtle: #94A3B8;
+    --color-hairline: #E5E7EB;
+    --color-dark-visual: #080B12;
 
     --animate-marquee: marquee 36s linear infinite;
     --animate-marquee-reverse: marquee-reverse 42s linear infinite;
@@ -42,8 +43,8 @@ html {
     height: auto;
     scroll-behavior: smooth;
     overflow-x: clip;
-    background-color: #FAFAFA;
-    color: #09090B;
+    background-color: #FFFFFF;
+    color: #111111;
 }
 
 body {
@@ -317,6 +318,271 @@ body.modal-open {
     will-change: transform;
 }
 
+/* Light-Studio Hero Atmosphere & Glassmorphic Overlays */
+.hero-exact-bg {
+    position: relative;
+    width: 100%;
+    background-color: #FFFFFF;
+    background-image: var(--hero-bg-image, url('/assets/image/hero-background.jpg'));
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-size: 100% auto;
+}
+
+@media (max-width: 1023px) {
+    .hero-exact-bg {
+        background-size: 135% auto;
+        background-position: 60% top;
+    }
+}
+
+@media (max-width: 639px) {
+    .hero-exact-bg {
+        background-size: cover;
+        background-position: 64% top;
+    }
+}
+
+.hero-light-atmosphere {
+    background:
+        radial-gradient(62% 72% at 76% 42%, rgba(37, 99, 235, 0.14) 0%, rgba(191, 219, 254, 0.24) 38%, rgba(255, 255, 255, 0) 74%),
+        radial-gradient(40% 45% at 14% 12%, rgba(219, 234, 254, 0.45) 0%, rgba(255, 255, 255, 0) 68%),
+        linear-gradient(180deg, #F8FBFF 0%, #FFFFFF 64%, #F8FAFC 100%);
+}
+
+.hero-highlight-word {
+    position: relative;
+    display: inline-block;
+    color: #2563EB;
+    font-style: italic;
+}
+
+.hero-highlight-word::after {
+    content: "";
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    bottom: 0.04em;
+    height: 0.18em;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.32), rgba(96, 165, 250, 0.14));
+    z-index: -1;
+}
+
+.hero-glass-chip {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 14px 36px -14px rgba(37, 99, 235, 0.24), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+/* =========================================================
+   3D HERO VISUAL — LAYERED DIGITAL GLOBE + FLOATING LAPTOP
+   ========================================================= */
+.hero-visual-stage {
+    isolation: isolate;
+}
+
+.hero-ambient-bloom {
+    background: radial-gradient(
+        circle at 50% 48%,
+        rgba(37, 99, 235, 0.28) 0%,
+        rgba(56, 189, 248, 0.20) 34%,
+        rgba(191, 219, 254, 0.16) 58%,
+        rgba(255, 255, 255, 0) 76%
+    );
+    filter: blur(26px);
+    opacity: 0.78;
+}
+
+.hero-ambient-reflection {
+    background: radial-gradient(
+        ellipse at 50% 50%,
+        rgba(22, 119, 255, 0.22) 0%,
+        rgba(147, 197, 253, 0.14) 50%,
+        rgba(255, 255, 255, 0) 76%
+    );
+    filter: blur(28px);
+}
+
+/* Layer 3: Digital Globe (Larger primary sphere behind Laptop, center-right) */
+.hero-globe-layer {
+    width: 108%;
+    max-width: 400px;
+    aspect-ratio: 3 / 2;
+    top: 0%;
+    left: 50%;
+    margin-left: -46%;
+}
+
+.hero-globe-img {
+    filter: drop-shadow(0 20px 44px rgba(22, 119, 255, 0.26));
+    background: transparent !important;
+}
+
+/* Layer 3.5: Grounded Floating Ambient Shadow underneath Laptop */
+.hero-laptop-shadow {
+    width: 68%;
+    height: 36px;
+    bottom: 5%;
+    left: 14%;
+    border-radius: 9999px;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(7, 21, 47, 0.26) 0%,
+        rgba(22, 119, 255, 0.18) 46%,
+        rgba(22, 119, 255, 0) 74%
+    );
+    filter: blur(14px);
+    opacity: 0.68;
+}
+
+/* Layer 4: Silver Metallic 3D Laptop (Foreground object in front of Globe) */
+.hero-laptop-layer {
+    width: 92%;
+    max-width: 355px;
+    aspect-ratio: 3 / 2;
+    bottom: 2%;
+    left: 50%;
+    margin-left: -48%;
+}
+
+.hero-laptop-img {
+    filter: drop-shadow(0 24px 36px rgba(7, 21, 47, 0.26)) drop-shadow(0 8px 20px rgba(22, 119, 255, 0.16));
+    background: transparent !important;
+}
+
+/* Tablet Layout (640px – 1023px) */
+@media (min-width: 640px) and (max-width: 1023px) {
+    .hero-globe-layer {
+        width: 96%;
+        max-width: 530px;
+        top: -2%;
+        left: 50%;
+        margin-left: -245px;
+    }
+    .hero-laptop-layer {
+        width: 82%;
+        max-width: 465px;
+        bottom: 3%;
+        left: 50%;
+        margin-left: -252px;
+    }
+    .hero-laptop-shadow {
+        width: 58%;
+        left: 20%;
+        bottom: 6%;
+    }
+}
+
+/* Desktop Layout (1024px+): Entire Globe dome clears navbar cleanly & towers behind Laptop */
+@media (min-width: 1024px) {
+    .hero-globe-layer {
+        width: 118%;
+        max-width: none;
+        top: -3%;
+        left: auto;
+        margin-left: 0;
+        right: -13%;
+    }
+    .hero-laptop-layer {
+        width: 95%;
+        max-width: none;
+        bottom: 4%;
+        left: -2%;
+        margin-left: 0;
+    }
+    .hero-laptop-shadow {
+        width: 70%;
+        height: 44px;
+        bottom: 5%;
+        left: 9%;
+    }
+}
+
+@media (min-width: 1280px) {
+    .hero-globe-layer {
+        width: 120%;
+        top: -3%;
+        right: -14%;
+    }
+    .hero-laptop-layer {
+        width: 96%;
+        bottom: 4%;
+        left: -2%;
+    }
+}
+
+/* Layer 5: Floating Light Particles & Sparkles */
+@keyframes hero-particle-float {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(0.86);
+        opacity: 0.42;
+    }
+    50% {
+        transform: translate3d(4px, -13px, 0) scale(1.16);
+        opacity: 0.96;
+    }
+}
+
+.hero-particle {
+    position: absolute;
+    display: block;
+    width: var(--p-size, 6px);
+    height: var(--p-size, 6px);
+    pointer-events: none;
+    animation: hero-particle-float var(--p-dur, 5.5s) ease-in-out var(--p-delay, 0s) infinite;
+}
+
+.hero-particle--dot {
+    border-radius: 9999px;
+    background: radial-gradient(circle, #FFFFFF 0%, #93C5FD 55%, rgba(37, 99, 235, 0) 100%);
+    box-shadow: 0 0 10px rgba(96, 165, 250, 0.85);
+}
+
+.hero-particle--glow {
+    border-radius: 9999px;
+    background: radial-gradient(circle, #FFFFFF 0%, #38BDF8 45%, rgba(22, 119, 255, 0) 100%);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.75);
+}
+
+.hero-particle--star {
+    background: transparent;
+}
+
+.hero-particle--star::before,
+.hero-particle--star::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), #FFFFFF 50%, rgba(255, 255, 255, 0));
+    box-shadow: 0 0 10px rgba(147, 197, 253, 0.9);
+}
+
+.hero-particle--star::before {
+    width: 100%;
+    height: 2px;
+}
+
+.hero-particle--star::after {
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0), #FFFFFF 50%, rgba(255, 255, 255, 0));
+}
+
+/* Hide scrollbars cleanly for horizontal service rails */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
 /* Editorial Article Typography (Blog Detail) */
 .article-content {
     color: #27272A;
@@ -438,7 +704,8 @@ body.modal-open {
     }
     .studio-animated-border::before,
     .animate-float-slow,
-    .animate-mesh-drift {
+    .animate-mesh-drift,
+    .hero-particle {
         animation: none !important;
     }
     .marquee-track {

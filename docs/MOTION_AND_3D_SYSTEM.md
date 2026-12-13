@@ -24,12 +24,18 @@ Dokumen ini mendokumentasikan arsitektur teknis sistem 3D WebGL, motion graphics
    - `isCompactViewport()` & `isLowPowerDevice()` — Penyesuaian kepadatan partikel & `devicePixelRatio`.
    - `supportsWebGL()` — Probe aman konteks `webgl2` / `webgl` beserta cleanup `WEBGL_lose_context`.
 
-2. **`hero3d.js`** *(Dynamic Chunk `hero3d-*.js`)*
-   - `mountHero3D(canvas, fallbackEl)` — Membangun adegan WebGL Three.js di dalam viewport obsidian khusus `#hero-3d-stage` pada Hero Section:
-     - **Geodesic Digital Sphere & Crystalline Core:** Icosahedron wireframe bertingkat dengan inti octahedron `MeshPhysicalMaterial`.
-     - **Orbital Telemetry Rings & Satellites:** Cincin ganda dengan node geometri yang mengorbit.
-     - **Centerpiece 3D Developer Laptop + Live `CanvasTexture`:** Rangka laptop metalik dengan engsel terbuka dan layar bertekstur kode prosedural resolusi tinggi (`CanvasTexture`) yang berubah otomatis saat pengguna mengganti tab mode (`stack.config.ts`, `joki-pipeline.sh`, `templates-audit.json`), dilengkapi kartu analitik holografik mengambang.
-     - **GPU Spatial Particle Network (`THREE.Points`):** Jaringan partikel 3D (`320` partikel desktop, `140` partikel mobile/low-power).
+2. **`heroVisual.js`** + **`heroGlobeCanvas.js`** + **`resources/views/component/hero-visual.blade.php`** *(Active Homepage Hero Visual)*
+   - `initHeroVisual()` + `mountHeroGlobeCanvas()` — Menggerakkan komposisi 6-layer yang memadukan **Bola Dunia Digital Biru Bercahaya** berbasis HTML5 Canvas 2D berproyeksi 3D (`heroGlobeCanvas.js`, port transparan langsung dari `public/assets/image/bola_dunia_digital_biru_bercahaya.html` dengan 32 meridian, 20 paralel, titik cahaya glowing, percikan internal, refleksi studio kaca & cincin Fresnel) di belakang **Laptop 3D transparan** (`public/assets/image/hero-laptop-3d.png`) pada `#hero-visual-stage`:
+     - **Layering System:** Layer 1 background gelombang putih-biru lembut, Layer 2 ambient blue lighting + rear orbital arc (`z-[1]`), Layer 3 Digital Globe 3D Canvas berputar real-time (`z-[2]`), bayangan ambien lembut (`z-[3]`), Layer 4 Laptop 3D metallic di foreground (`z-[4]`), Layer 5 partikel cahaya melayang (`z-[5]`), dan Layer 6 orbital light arc dengan pulsa cahaya (`z-[6]`).
+     - **Animasi Independen & Parallax:** Entrance choreography halus, rotasi 3D bola dunia real-time (`0.14 rad/s`) + floating vertikal + glow pulse pada Globe, independent float + sinkronisasi bayangan pada Laptop, serta layered mouse parallax (`gsap.quickTo` + tilt responsif pada sudut bola) dan subtle scroll depth pada desktop.
+     - **Optimasi & Aksesibilitas:** Canvas transparan penuh (`clearRect` tanpa latar putih) yang otomatis berhenti saat di luar viewport (`IntersectionObserver`) atau tab tersembunyi (`visibilitychange`), tidak mengunduh bundel WebGL Three.js di beranda, serta merender satu frame statis tajam tanpa loop animasi saat `prefers-reduced-motion: reduce`.
+
+3. **`hero3d.js`** *(Dynamic Chunk `hero3d-*.js`, opsional untuk halaman yang memasang `#hero-3d-canvas`)*
+   - `mountHero3D(canvas, fallbackEl)` — Membangun adegan WebGL Three.js **Premium Glassmorphism** dengan lingkungan pantulan studio `PMREMGenerator` (`#DCEBFF` / `#1677FF` / `#0755C9` / `#FFFFFF` / `#07152F`) pada `#hero-3d-stage`:
+     - **Translucent Optical Glass Digital Globe:** Gabungan inti Fresnel shader volumetrik, lapisan grid lintang/bujur + titik bercahaya, cangkang kaca fisik `MeshPhysicalMaterial` (`transmission`, `ior: 1.48`, `thickness`, `clearcoat: 1`), dan aura bloom halus.
+     - **Silver-Blue Metallic 3D Laptop:** Unibody `ExtrudeGeometry` membulat berbevel aluminium metalik, keyboard bercahaya biru, bezel dark navy `#07152F`, layar prosedural `1024×640` (*"Build / Deploy / Scale"*), serta lapisan kaca refleksi fisik di atas layar.
+     - **Tiga Panel Kaca Beveled 3D (`ExtrudeGeometry` + `transmission` + `ior`):** Panel analitik kaca biru dengan bar putih bercahaya, ubin simbol `</>`, dan kartu proyek frosted glass (`Project X+ Selesai ✓` dari count DB aktual via `data-project-count`).
+     - **Multi-Layer Light Orbit & Sparkle Particles:** Cincin cahaya inti + selubung bloom aditif dengan flare bergerak, bola kaca biru glossy, dan partikel bintang halus di atas aset background resmi `public/assets/image/hero-background.jpg`.
      - **Interaksi & Sinkronisasi:** Mengikuti pergerakan kursor, mendukung klik-dan-geser (drag orbit), parallax kamera berbasis posisi scroll, pencahayaan dinamis mengikuti kursor (`PointLight`), serta transisi warna aksen real-time saat pengguna mengganti tab Hero Workspace (`hero:tab-change`).
      - **Optimasi & Disposal:** Capping `devicePixelRatio` (maks. `2` desktop / `1.35` compact), jeda render otomatis saat tab tersembunyi (`visibilitychange`) atau di luar viewport (`IntersectionObserver`), dan pembersihan penuh geometry, material, serta renderer saat `pagehide`.
 

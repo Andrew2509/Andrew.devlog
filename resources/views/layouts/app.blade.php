@@ -66,7 +66,7 @@
         }
     </style>
 </head>
-<body class="font-sans text-zinc-900 antialiased bg-[#FAFAFA] selection:bg-primary selection:text-white flex flex-col min-h-screen">
+<body class="font-sans text-[#111111] antialiased bg-white selection:bg-primary selection:text-white flex flex-col min-h-screen">
     <!-- Top Scroll Progress Indicator -->
     <div id="scroll-progress-bar" aria-hidden="true"></div>
 

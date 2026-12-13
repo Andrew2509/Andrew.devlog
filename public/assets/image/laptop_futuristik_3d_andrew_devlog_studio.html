@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laptop Futuristik 3D — andrew-devlog.studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    #canvasContainer {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #canvasContainer:active {
+      cursor: grabbing;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 118, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 68, 168, 0.10);
+      z-index: 10;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #0b4a99;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: rgba(0, 140, 255, 0.10);
+      color: #0056c7;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.active {
+      background: #006be6;
+      color: #ffffff;
+    }
+
+    .btn.active:hover {
+      background: #0058c4;
+      color: #ffffff;
+    }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(0, 107, 230, 0.16);
+    }
+
+    @media (max-width: 480px) {
+      .controls {
+        bottom: 14px;
+        gap: 4px;
+        padding: 5px 8px;
+      }
+      .btn {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="canvasContainer"></div>
+
+    <div class="controls" role="toolbar" aria-label="Kontrol Laptop 3D">
+      <button id="toggleAnimBtn" class="btn active" type="button">Jeda Animasi</button>
+      <span class="divider" aria-hidden="true"></span>
+      <button id="resetBtn" class="btn" type="button">Reset Sudut</button>
+      <span class="divider" aria-hidden="true"></span>
+      <button id="exportBtn" class="btn" type="button">Simpan PNG</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (() => {
+      const container = document.getElementById('canvasContainer');
+      const toggleAnimBtn = document.getElementById('toggleAnimBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const exportBtn = document.getElementById('exportBtn');
+
+      if (typeof THREE === 'undefined') {
+        container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#0b4a99;font-size:15px;">Gagal memuat Three.js. Periksa koneksi internet Anda.</div>';
+        return;
+      }
+
+      // -------------------------------------------------------------
+      // 1. UTILITAS GAMBAR 2D (ROUNDED RECT)
+      // -------------------------------------------------------------
+      function roundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      // -------------------------------------------------------------
+      // 2. TEKSTUR LAYAR UI: andrew-devlog.studio (1600 x 1040)
+      // -------------------------------------------------------------
+      const screenCanvas = document.createElement('canvas');
+      screenCanvas.width = 1600;
+      screenCanvas.height = 1040;
+      const sctx = screenCanvas.getContext('2d');
+
+      const CODE_LINES = [
+        { indent: 0, segs: [{ w: 12, c: '#38bdf8' }, { w: 118, c: '#8b5cf6' }] },
+        { indent: 1, segs: [{ w: 72, c: '#38bdf8' }, { w: 74, c: '#38bdf8' }] },
+        { indent: 2, segs: [{ w: 102, c: '#38bdf8' }, { w: 120, c: '#34d399', g: '#fb923c' }, { w: 108, c: '#8b5cf6' }] },
+        { indent: 3, segs: [{ w: 112, c: '#34d399' }, { w: 72, c: '#fb923c' }, { w: 28, c: '#8b5cf6' }, { w: 196, c: '#38bdf8' }] },
+        { indent: 2, segs: [{ w: 86, c: '#2dd4bf' }, { w: 54, c: '#8b5cf6' }, { w: 168, c: '#8b5cf6' }] },
+        { indent: 2, segs: [{ w: 80, c: '#34d399' }, { w: 40, c: '#8b5cf6' }] },
+        { indent: 1, segs: [{ w: 70, c: '#38bdf8' }, { w: 48, c: '#fb923c' }, { w: 164, c: '#8b5cf6' }] },
+        { indent: 0, segs: [{ w: 12, c: '#38bdf8' }] },
+        { indent: 1, segs: [{ w: 86, c: '#6366f1' }] },
+        { indent: 2, segs: [{ w: 106, c: '#34d399' }, { w: 94, c: '#fb923c' }, { w: 220, c: '#38bdf8', g: '#2dd4bf' }] },
+        { indent: 2, segs: [{ w: 84, c: '#34d399' }, { w: 30, c: '#8b5cf6' }, { w: 146, c: '#6366f1' }] },
+        { indent: 1, segs: [{ w: 72, c: '#38bdf8' }, { w: 92, c: '#8b5cf6' }] },
+        { indent: 0, segs: [{ w: 12, c: '#38bdf8' }] },
+        { indent: 1, segs: [{ w: 78, c: '#38bdf8' }, { w: 46, c: '#8b5cf6' }] },
+        { indent: 1, segs: [{ w: 100, c: '#34d399' }, { w: 132, c: '#6366f1' }] },
+        { indent: 0, segs: [{ w: 90, c: '#38bdf8' }, { w: 48, c: '#f87171' }] },
+        { indent: 0, segs: [{ w: 12, c: '#38bdf8' }] },
+      ];
+
+      function drawScreenUI(timeSec) {
+        const W = screenCanvas.width;
+        const H = screenCanvas.height;
+        const pulse = 0.5 + 0.5 * Math.sin(timeSec * 2.2);
+
+        // Latar belakang gelap futuristik
+        const bg = sctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0.0, '#070f21');
+        bg.addColorStop(0.5, '#09142b');
+        bg.addColorStop(1.0, '#061024');
+        sctx.fillStyle = bg;
+        sctx.fillRect(0, 0, W, H);
+
+        // Ambient glow biru lembut di tengah layar
+        const amb = sctx.createRadialGradient(W * 0.55, H * 0.56, 40, W * 0.55, H * 0.56, 760);
+        amb.addColorStop(0.0, 'rgba(18, 118, 255, 0.18)');
+        amb.addColorStop(0.6, 'rgba(10, 74, 195, 0.06)');
+        amb.addColorStop(1.0, 'rgba(6, 16, 36, 0.0)');
+        sctx.fillStyle = amb;
+        sctx.fillRect(0, 0, W, H);
+
+        // --- SIDEBAR KIRI ---
+        const sbX = 48;
+        const sbY = 48;
+        const sbW = 148;
+        const sbH = H - 96;
+
+        roundRect(sctx, sbX, sbY, sbW, sbH, 32);
+        const sbGrad = sctx.createLinearGradient(sbX, sbY, sbX, sbY + sbH);
+        sbGrad.addColorStop(0, '#132343');
+        sbGrad.addColorStop(1, '#0b162d');
+        sctx.fillStyle = sbGrad;
+        sctx.fill();
+        sctx.strokeStyle = 'rgba(72, 148, 255, 0.16)';
+        sctx.lineWidth = 2;
+        sctx.stroke();
+
+        // Ikon Sidebar
+        const iconCx = sbX + sbW / 2;
+        const iconYs = [132, 294, 456, 618, 780, 916];
+
+        // 1. Active Home button (kotak biru menyala)
+        sctx.save();
+        sctx.shadowColor = 'rgba(26, 140, 255, 0.95)';
+        sctx.shadowBlur = 34 + pulse * 10;
+        roundRect(sctx, iconCx - 38, iconYs[0] - 38, 76, 76, 20);
+        const homeGrad = sctx.createLinearGradient(iconCx - 38, iconYs[0] - 38, iconCx + 38, iconYs[0] + 38);
+        homeGrad.addColorStop(0, '#2a9dff');
+        homeGrad.addColorStop(1, '#0c68eb');
+        sctx.fillStyle = homeGrad;
+        sctx.fill();
+        sctx.restore();
+
+        // Gambar ikon Rumah (putih)
+        sctx.save();
+        sctx.strokeStyle = '#ffffff';
+        sctx.lineWidth = 4.2;
+        sctx.lineCap = 'round';
+        sctx.lineJoin = 'round';
+        const hx = iconCx;
+        const hy = iconYs[0];
+        sctx.beginPath();
+        sctx.moveTo(hx - 20, hy - 2);
+        sctx.lineTo(hx, hy - 20);
+        sctx.lineTo(hx + 20, hy - 2);
+        sctx.moveTo(hx - 14, hy - 6);
+        sctx.lineTo(hx - 14, hy + 18);
+        sctx.lineTo(hx + 14, hy + 18);
+        sctx.lineTo(hx + 14, hy - 6);
+        sctx.stroke();
+        sctx.beginPath();
+        sctx.moveTo(hx - 5, hy + 18);
+        sctx.lineTo(hx - 5, hy + 6);
+        sctx.lineTo(hx + 5, hy + 6);
+        sctx.lineTo(hx + 5, hy + 18);
+        sctx.stroke();
+        sctx.restore();
+
+        // 2. Ikon Folder (biru bercahaya)
+        sctx.save();
+        sctx.shadowColor = 'rgba(42, 164, 255, 0.85)';
+        sctx.shadowBlur = 18;
+        sctx.strokeStyle = '#3ca8ff';
+        sctx.lineWidth = 4;
+        sctx.lineJoin = 'round';
+        const fx = iconCx;
+        const fy = iconYs[1];
+        sctx.beginPath();
+        sctx.moveTo(fx - 22, fy - 14);
+        sctx.lineTo(fx - 8, fy - 14);
+        sctx.lineTo(fx - 2, fy - 7);
+        sctx.lineTo(fx + 22, fy - 7);
+        sctx.lineTo(fx + 22, fy + 18);
+        sctx.lineTo(fx - 22, fy + 18);
+        sctx.closePath();
+        sctx.stroke();
+        sctx.restore();
+
+        // 3. Ikon Kubus 3D (putih)
+        sctx.save();
+        sctx.strokeStyle = '#dbeafe';
+        sctx.lineWidth = 3.5;
+        sctx.lineJoin = 'round';
+        const cx3 = iconCx;
+        const cy3 = iconYs[2];
+        const cr = 22;
+        sctx.beginPath();
+        sctx.moveTo(cx3, cy3 - cr);
+        sctx.lineTo(cx3 + cr * 0.88, cy3 - cr * 0.5);
+        sctx.lineTo(cx3 + cr * 0.88, cy3 + cr * 0.5);
+        sctx.lineTo(cx3, cy3 + cr);
+        sctx.lineTo(cx3 - cr * 0.88, cy3 + cr * 0.5);
+        sctx.lineTo(cx3 - cr * 0.88, cy3 - cr * 0.5);
+        sctx.closePath();
+        sctx.moveTo(cx3, cy3);
+        sctx.lineTo(cx3, cy3 + cr);
+        sctx.moveTo(cx3, cy3);
+        sctx.lineTo(cx3 + cr * 0.88, cy3 - cr * 0.5);
+        sctx.moveTo(cx3, cy3);
+        sctx.lineTo(cx3 - cr * 0.88, cy3 - cr * 0.5);
+        sctx.stroke();
+        sctx.restore();
+
+        // 4. Ikon Database (putih)
+        sctx.save();
+        sctx.strokeStyle = '#dbeafe';
+        sctx.lineWidth = 3.5;
+        const dx = iconCx;
+        const dy = iconYs[3];
+        sctx.beginPath();
+        sctx.ellipse(dx, dy - 14, 20, 8, 0, 0, Math.PI * 2);
+        sctx.stroke();
+        sctx.beginPath();
+        sctx.moveTo(dx - 20, dy - 14);
+        sctx.lineTo(dx - 20, dy + 14);
+        sctx.ellipse(dx, dy + 14, 20, 8, 0, Math.PI, 0, true);
+        sctx.lineTo(dx + 20, dy - 14);
+        sctx.stroke();
+        sctx.beginPath();
+        sctx.ellipse(dx, dy, 20, 8, 0, 0, Math.PI);
+        sctx.stroke();
+        sctx.restore();
+
+        // 5. Ikon Gear / Settings (putih)
+        sctx.save();
+        sctx.strokeStyle = '#dbeafe';
+        sctx.lineWidth = 3.5;
+        const gx = iconCx;
+        const gy = iconYs[4];
+        sctx.beginPath();
+        sctx.arc(gx, gy, 8, 0, Math.PI * 2);
+        sctx.stroke();
+        sctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const a1 = a - 0.18;
+          const a2 = a + 0.18;
+          const rIn = 15;
+          const rOut = 21;
+          if (i === 0) sctx.moveTo(gx + Math.cos(a1) * rIn, gy + Math.sin(a1) * rIn);
+          else sctx.lineTo(gx + Math.cos(a1) * rIn, gy + Math.sin(a1) * rIn);
+          sctx.lineTo(gx + Math.cos(a1) * rOut, gy + Math.sin(a1) * rOut);
+          sctx.lineTo(gx + Math.cos(a2) * rOut, gy + Math.sin(a2) * rOut);
+          sctx.lineTo(gx + Math.cos(a2) * rIn, gy + Math.sin(a2) * rIn);
+        }
+        sctx.closePath();
+        sctx.stroke();
+        sctx.restore();
+
+        // 6. Ikon redup bawah sidebar
+        sctx.save();
+        roundRect(sctx, iconCx - 20, iconYs[5] - 18, 40, 36, 10);
+        sctx.fillStyle = 'rgba(120, 150, 210, 0.10)';
+        sctx.fill();
+        sctx.restore();
+
+        // --- TOP HEADER BAR ---
+        const hdX = 228;
+        const hdY = 48;
+        const hdW = W - hdX - 48;
+        const hdH = 114;
+
+        roundRect(sctx, hdX, hdY, hdW, hdH, 26);
+        const hdGrad = sctx.createLinearGradient(hdX, hdY, hdX + hdW, hdY);
+        hdGrad.addColorStop(0, '#162749');
+        hdGrad.addColorStop(1, '#111f3d');
+        sctx.fillStyle = hdGrad;
+        sctx.fill();
+        sctx.strokeStyle = 'rgba(84, 160, 255, 0.18)';
+        sctx.lineWidth = 2;
+        sctx.stroke();
+
+        // Teks Header: andrew-devlog.studio
+        sctx.fillStyle = '#f8fafc';
+        sctx.font = '600 42px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        sctx.textBaseline = 'middle';
+        sctx.fillText('andrew-devlog.studio', hdX + 46, hdY + hdH / 2 + 2);
+
+        // Ikon Lonceng Notifikasi + Titik Merah
+        const bellX = hdX + hdW - 168;
+        const bellY = hdY + hdH / 2;
+        sctx.save();
+        sctx.strokeStyle = '#e2e8f0';
+        sctx.lineWidth = 3.6;
+        sctx.lineCap = 'round';
+        sctx.lineJoin = 'round';
+        sctx.beginPath();
+        sctx.moveTo(bellX - 15, bellY + 8);
+        sctx.quadraticCurveTo(bellX - 15, bellY - 16, bellX, bellY - 18);
+        sctx.quadraticCurveTo(bellX + 15, bellY - 16, bellX + 15, bellY + 8);
+        sctx.lineTo(bellX + 20, bellY + 14);
+        sctx.lineTo(bellX - 20, bellY + 14);
+        sctx.closePath();
+        sctx.stroke();
+        sctx.beginPath();
+        sctx.arc(bellX, bellY + 19, 4, 0, Math.PI);
+        sctx.stroke();
+        // Titik notifikasi merah
+        sctx.fillStyle = '#ff4d5a';
+        sctx.beginPath();
+        sctx.arc(bellX + 14, bellY - 14, 7.5, 0, Math.PI * 2);
+        sctx.fill();
+        sctx.restore();
+
+        // Ikon Profil Pengguna (lingkaran biru terang)
+        const avX = hdX + hdW - 70;
+        const avY = hdY + hdH / 2;
+        sctx.save();
+        const avGrad = sctx.createLinearGradient(avX - 28, avY - 28, avX + 28, avY + 28);
+        avGrad.addColorStop(0, '#44b4ff');
+        avGrad.addColorStop(1, '#1982ff');
+        sctx.fillStyle = avGrad;
+        sctx.beginPath();
+        sctx.arc(avX, avY, 30, 0, Math.PI * 2);
+        sctx.fill();
+        // Siluet orang putih
+        sctx.fillStyle = '#ffffff';
+        sctx.beginPath();
+        sctx.arc(avX, avY - 7, 9.5, 0, Math.PI * 2);
+        sctx.fill();
+        sctx.beginPath();
+        sctx.arc(avX, avY + 21, 16, Math.PI * 1.15, Math.PI * 1.85);
+        sctx.fill();
+        sctx.restore();
+
+        // --- PANEL EDITOR KODE (TENGAH-KIRI) ---
+        const edX = 228;
+        const edY = 198;
+        const edW = 794;
+        const edH = H - edY - 48;
+
+        roundRect(sctx, edX, edY, edW, edH, 28);
+        const edGrad = sctx.createLinearGradient(edX, edY, edX, edY + edH);
+        edGrad.addColorStop(0, '#0d1a33');
+        edGrad.addColorStop(1, '#09152b');
+        sctx.fillStyle = edGrad;
+        sctx.fill();
+        sctx.strokeStyle = 'rgba(70, 152, 255, 0.24)';
+        sctx.lineWidth = 2.2;
+        sctx.stroke();
+
+        // Pendaran biru terang di tepi bawah panel kode
+        const edBottomGlow = sctx.createRadialGradient(
+          edX + edW * 0.55, edY + edH, 10,
+          edX + edW * 0.55, edY + edH, 320
+        );
+        edBottomGlow.addColorStop(0, 'rgba(32, 162, 255, 0.36)');
+        edBottomGlow.addColorStop(1, 'rgba(10, 60, 180, 0.0)');
+        sctx.save();
+        roundRect(sctx, edX, edY, edW, edH, 28);
+        sctx.clip();
+        sctx.fillStyle = edBottomGlow;
+        sctx.fillRect(edX, edY + edH - 220, edW, 220);
+
+        // Bar judul jendela editor
+        sctx.fillStyle = 'rgba(28, 48, 86, 0.72)';
+        sctx.fillRect(edX, edY, edW, 66);
+        // Titik kontrol & pill bar
+        sctx.fillStyle = 'rgba(148, 180, 232, 0.55)';
+        sctx.beginPath();
+        sctx.arc(edX + 34, edY + 33, 7, 0, Math.PI * 2);
+        sctx.arc(edX + 58, edY + 33, 7, 0, Math.PI * 2);
+        sctx.fill();
+        roundRect(sctx, edX + 86, edY + 26, 92, 14, 7);
+        sctx.fillStyle = 'rgba(148, 180, 232, 0.38)';
+        sctx.fill();
+        sctx.restore();
+
+        // Baris kode warna-warni
+        const startY = edY + 110;
+        const rowGap = 39;
+        const gutterX = edX + 46;
+        const codeBaseX = edX + 102;
+
+        for (let i = 0; i < CODE_LINES.length; i++) {
+          const y = startY + i * rowGap;
+          const line = CODE_LINES[i];
+
+          // Penomoran / indikator baris redup di gutter
+          sctx.fillStyle = 'rgba(120, 152, 205, 0.32)';
+          sctx.font = '500 17px monospace';
+          sctx.textBaseline = 'middle';
+          sctx.fillText(String((i + 1) % 10), gutterX, y);
+
+          // Segmen pill sintaks
+          let curX = codeBaseX + line.indent * 34;
+          for (let j = 0; j < line.segs.length; j++) {
+            const seg = line.segs[j];
+            const h = 13;
+            // Animasi mikro sangat halus pada panjang baris terakhir
+            const animExtra = (i === 3 && j === 3) ? Math.sin(timeSec * 2.5) * 8 : 0;
+            const w = Math.max(12, seg.w + animExtra);
+
+            sctx.save();
+            if (seg.g) {
+              const sg = sctx.createLinearGradient(curX, y, curX + w, y);
+              sg.addColorStop(0, seg.c);
+              sg.addColorStop(1, seg.g);
+              sctx.fillStyle = sg;
+            } else {
+              sctx.fillStyle = seg.c;
+            }
+            sctx.shadowColor = seg.c;
+            sctx.shadowBlur = 10;
+            roundRect(sctx, curX, y - h / 2, w, h, h / 2);
+            sctx.fill();
+            sctx.restore();
+
+            curX += w + 16;
+          }
+        }
+
+        // --- KOLOM KANAN: KARTU "Build Deploy Scale" ---
+        const rcX = edX + edW + 36;
+        const rcY = 198;
+        const rcW = W - rcX - 48;
+        const card1H = 516;
+
+        sctx.save();
+        roundRect(sctx, rcX, rcY, rcW, card1H, 32);
+        const c1Grad = sctx.createLinearGradient(rcX, rcY, rcX + rcW, rcY + card1H);
+        c1Grad.addColorStop(0, '#10244d');
+        c1Grad.addColorStop(0.55, '#122b5e');
+        c1Grad.addColorStop(1, '#0c204a');
+        sctx.fillStyle = c1Grad;
+        sctx.fill();
+
+        // Border menyala biru elektrik
+        sctx.strokeStyle = 'rgba(66, 168, 255, 0.72)';
+        sctx.lineWidth = 2.8;
+        sctx.stroke();
+        sctx.restore();
+
+        // Kilau garis cahaya di tepi atas & bawah kartu Build Deploy Scale
+        function drawEdgeFlare(fx, fy, fw) {
+          sctx.save();
+          const fg = sctx.createRadialGradient(fx, fy, 2, fx, fy, fw);
+          fg.addColorStop(0.0, 'rgba(210, 246, 255, 0.95)');
+          fg.addColorStop(0.28, 'rgba(42, 168, 255, 0.55)');
+          fg.addColorStop(1.0, 'rgba(0, 120, 255, 0.0)');
+          sctx.fillStyle = fg;
+          sctx.beginPath();
+          sctx.ellipse(fx, fy, fw, 14, 0, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.restore();
+        }
+        drawEdgeFlare(rcX + rcW * 0.5, rcY, 130);
+        drawEdgeFlare(rcX + rcW * 0.5, rcY + card1H, 130);
+
+        // Teks "Build / Deploy / Scale"
+        sctx.save();
+        sctx.fillStyle = '#ffffff';
+        sctx.font = '600 68px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        sctx.textBaseline = 'top';
+        sctx.fillText('Build', rcX + 44, rcY + 72);
+        sctx.fillText('Deploy', rcX + 44, rcY + 158);
+        sctx.fillText('Scale', rcX + 44, rcY + 244);
+        sctx.restore();
+
+        // Tombol Ceklis Biru Bercahaya (kanan bawah kartu)
+        const ckX = rcX + rcW - 112;
+        const ckY = rcY + card1H - 108;
+        const ckR = 64;
+
+        sctx.save();
+        // Halo cahaya biru
+        const ckHalo = sctx.createRadialGradient(ckX, ckY, ckR * 0.5, ckX, ckY, ckR * 1.9);
+        ckHalo.addColorStop(0.0, `rgba(28, 152, 255, ${0.58 + pulse * 0.14})`);
+        ckHalo.addColorStop(0.6, 'rgba(18, 118, 255, 0.16)');
+        ckHalo.addColorStop(1.0, 'rgba(0, 90, 255, 0.0)');
+        sctx.fillStyle = ckHalo;
+        sctx.beginPath();
+        sctx.arc(ckX, ckY, ckR * 1.9, 0, Math.PI * 2);
+        sctx.fill();
+
+        // Lingkaran biru utama
+        const ckGrad = sctx.createLinearGradient(ckX - ckR, ckY - ckR, ckX + ckR, ckY + ckR);
+        ckGrad.addColorStop(0, '#36a8ff');
+        ckGrad.addColorStop(1, '#0c6ef2');
+        sctx.fillStyle = ckGrad;
+        sctx.beginPath();
+        sctx.arc(ckX, ckY, ckR, 0, Math.PI * 2);
+        sctx.fill();
+
+        // Tanda ceklis putih tegas
+        sctx.strokeStyle = '#ffffff';
+        sctx.lineWidth = 11;
+        sctx.lineCap = 'round';
+        sctx.lineJoin = 'round';
+        sctx.beginPath();
+        sctx.moveTo(ckX - 24, ckY + 2);
+        sctx.lineTo(ckX - 6, ckY + 20);
+        sctx.lineTo(ckX + 26, ckY - 18);
+        sctx.stroke();
+        sctx.restore();
+
+        // --- KARTU BAWAH KANAN (Skeleton / Status Lines) ---
+        const card2Y = rcY + card1H + 34;
+        const card2H = H - card2Y - 48;
+
+        roundRect(sctx, rcX, card2Y, rcW, card2H, 28);
+        sctx.fillStyle = 'rgba(14, 28, 56, 0.85)';
+        sctx.fill();
+        sctx.strokeStyle = 'rgba(72, 148, 255, 0.16)';
+        sctx.lineWidth = 2;
+        sctx.stroke();
+
+        // 3 baris placeholder halus
+        const bars = [0.76, 0.54, 0.68];
+        for (let b = 0; b < bars.length; b++) {
+          roundRect(sctx, rcX + 40, card2Y + 54 + b * 48, (rcW - 80) * bars[b], 18, 9);
+          sctx.fillStyle = 'rgba(130, 165, 220, 0.18)';
+          sctx.fill();
+        }
+      }
+
+      drawScreenUI(0);
+      const screenTexture = new THREE.CanvasTexture(screenCanvas);
+      screenTexture.anisotropy = 16;
+
+      // -------------------------------------------------------------
+      // 3. TEKSTUR KEYBOARD (DENGAN PANTULAN CAHAYA BIRU LAYAR)
+      // -------------------------------------------------------------
+      const kbCanvas = document.createElement('canvas');
+      kbCanvas.width = 1024;
+      kbCanvas.height = 420;
+      const kctx = kbCanvas.getContext('2d');
+
+      // Wadah keyboard gelap
+      kctx.fillStyle = '#091124';
+      kctx.fillRect(0, 0, 1024, 420);
+
+      const rows = [
+        { count: 14, h: 42 },
+        { count: 14, h: 56 },
+        { count: 14, h: 56 },
+        { count: 13, h: 56 },
+        { count: 12, h: 56 },
+        { count: 8, h: 58, spaceRow: true },
+      ];
+
+      let ky = 16;
+      const gap = 10;
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        const totalW = 1024 - 32;
+        if (!row.spaceRow) {
+          const keyW = (totalW - gap * (row.count - 1)) / row.count;
+          for (let c = 0; c < row.count; c++) {
+            const kx = 16 + c * (keyW + gap);
+            roundRect(kctx, kx, ky, keyW, row.h, 7);
+            const kg = kctx.createLinearGradient(kx, ky, kx, ky + row.h);
+            kg.addColorStop(0, '#162138');
+            kg.addColorStop(1, '#0d1526');
+            kctx.fillStyle = kg;
+            kctx.fill();
+            kctx.strokeStyle = 'rgba(72, 150, 255, 0.20)';
+            kctx.lineWidth = 1.5;
+            kctx.stroke();
+          }
+        } else {
+          // Baris spasi
+          const widths = [74, 74, 92, 370, 92, 74, 74, 72];
+          let kx = 16;
+          for (let c = 0; c < widths.length; c++) {
+            roundRect(kctx, kx, ky, widths[c], row.h, 7);
+            const kg = kctx.createLinearGradient(kx, ky, kx, ky + row.h);
+            kg.addColorStop(0, '#162138');
+            kg.addColorStop(1, '#0d1526');
+            kctx.fillStyle = kg;
+            kctx.fill();
+            kctx.strokeStyle = 'rgba(72, 150, 255, 0.20)';
+            kctx.lineWidth = 1.5;
+            kctx.stroke();
+            kx += widths[c] + gap;
+          }
+        }
+        ky += row.h + gap;
+      }
+
+      // Pantulan cahaya biru layar pada tombol kiri-tengah keyboard
+      const kbGlow = kctx.createRadialGradient(340, 210, 20, 340, 210, 360);
+      kbGlow.addColorStop(0.0, 'rgba(32, 156, 255, 0.34)');
+      kbGlow.addColorStop(0.55, 'rgba(18, 108, 255, 0.12)');
+      kbGlow.addColorStop(1.0, 'rgba(0, 60, 180, 0.0)');
+      kctx.fillStyle = kbGlow;
+      kctx.fillRect(0, 0, 1024, 420);
+
+      const kbTexture = new THREE.CanvasTexture(kbCanvas);
+      kbTexture.anisotropy = 8;
+
+      // -------------------------------------------------------------
+      // 4. SCENE, CAMERA, RENDERER THREE.JS
+      // -------------------------------------------------------------
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xffffff);
+
+      const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        preserveDrawingBuffer: true,
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      container.appendChild(renderer.domElement);
+
+      // -------------------------------------------------------------
+      // 5. PENCAHAYAAN STUDIO + KILAU BIRU FUTURISTIK
+      // -------------------------------------------------------------
+      const hemiLight = new THREE.HemisphereLight(0xf0f6ff, 0x2a66d9, 1.35);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+      keyLight.position.set(-5.5, 7.5, 6.5);
+      scene.add(keyLight);
+
+      const fillBlueLight = new THREE.DirectionalLight(0x3ea6ff, 1.25);
+      fillBlueLight.position.set(6.5, 2.5, 5.0);
+      scene.add(fillBlueLight);
+
+      const rimBlueLight = new THREE.DirectionalLight(0x0090ff, 1.6);
+      rimBlueLight.position.set(5.5, 5.0, -5.0);
+      scene.add(rimBlueLight);
+
+      const underBlueLight = new THREE.PointLight(0x1688ff, 2.2, 12);
+      underBlueLight.position.set(1.2, -1.6, 2.6);
+      scene.add(underBlueLight);
+
+      const topRightFlareLight = new THREE.PointLight(0x45c4ff, 2.0, 9);
+      topRightFlareLight.position.set(2.5, 2.8, 0.4);
+      scene.add(topRightFlareLight);
+
+      // -------------------------------------------------------------
+      // 6. GEOMETRI LAPTOP 3D (ROUNDED EXTRUDED CHASSIS)
+      // -------------------------------------------------------------
+      function createRoundedRectShape(w, h, r) {
+        const shape = new THREE.Shape();
+        const x = -w / 2;
+        const y = -h / 2;
+        shape.moveTo(x + r, y);
+        shape.lineTo(x + w - r, y);
+        shape.quadraticCurveTo(x + w, y, x + w, y + r);
+        shape.lineTo(x + w, y + h - r);
+        shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        shape.lineTo(x + r, y + h);
+        shape.quadraticCurveTo(x, y + h, x, y + h - r);
+        shape.lineTo(x, y + r);
+        shape.quadraticCurveTo(x, y, x + r, y);
+        return shape;
+      }
+
+      const laptopGroup = new THREE.Group();
+      scene.add(laptopGroup);
+
+      // Material Aluminium Metalik Perak-Biru
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0xd0dff7,
+        metalness: 0.62,
+        roughness: 0.24,
+      });
+
+      const bodyBlueEdgeMat = new THREE.MeshStandardMaterial({
+        color: 0x3b82f6,
+        emissive: 0x0b58d8,
+        emissiveIntensity: 0.48,
+        metalness: 0.72,
+        roughness: 0.18,
+      });
+
+      const darkMetalMat = new THREE.MeshStandardMaterial({
+        color: 0x080f1f,
+        metalness: 0.35,
+        roughness: 0.45,
+      });
+
+      // Dimensi proporsional laptop modern 16:10
+      const BASE_W = 4.65;
+      const BASE_D = 3.18;
+      const BASE_H = 0.15;
+
+      // --- A. BAGIAN BAWAH (BASE CHASSIS) ---
+      const baseGroup = new THREE.Group();
+      laptopGroup.add(baseGroup);
+
+      const baseShape = createRoundedRectShape(BASE_W, BASE_D, 0.22);
+      const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
+        depth: BASE_H,
+        bevelEnabled: true,
+        bevelThickness: 0.042,
+        bevelSize: 0.042,
+        bevelSegments: 5,
+      });
+      baseGeo.rotateX(Math.PI / 2);
+      const baseMesh = new THREE.Mesh(baseGeo, bodyMat);
+      baseMesh.position.y = BASE_H / 2;
+      baseGroup.add(baseMesh);
+
+      // Trim bawah biru metalik bercahaya di sepanjang tepi bawah base
+      const lowerTrimGeo = new THREE.ExtrudeGeometry(createRoundedRectShape(BASE_W - 0.04, BASE_D - 0.04, 0.20), {
+        depth: 0.036,
+        bevelEnabled: true,
+        bevelThickness: 0.016,
+        bevelSize: 0.016,
+        bevelSegments: 3,
+      });
+      lowerTrimGeo.rotateX(Math.PI / 2);
+      const lowerTrim = new THREE.Mesh(lowerTrimGeo, bodyBlueEdgeMat);
+      lowerTrim.position.y = -BASE_H * 0.38;
+      baseGroup.add(lowerTrim);
+
+      // Lekukan pembuka layar (Thumb Notch) di tengah tepi depan
+      const notchGeo = new THREE.BoxGeometry(0.76, 0.068, 0.09);
+      const notchMat = new THREE.MeshStandardMaterial({
+        color: 0x8db2eb,
+        metalness: 0.7,
+        roughness: 0.22,
+      });
+      const notchMesh = new THREE.Mesh(notchGeo, notchMat);
+      notchMesh.position.set(0, BASE_H * 0.56, BASE_D / 2 + 0.018);
+      baseGroup.add(notchMesh);
+
+      // Area Keyboard cekung + tekstur tombol
+      const kbWellGeo = new THREE.PlaneGeometry(3.86, 1.56);
+      const kbWellMat = new THREE.MeshStandardMaterial({
+        map: kbTexture,
+        roughness: 0.42,
+        metalness: 0.25,
+      });
+      const kbMesh = new THREE.Mesh(kbWellGeo, kbWellMat);
+      kbMesh.rotation.x = -Math.PI / 2;
+      kbMesh.position.set(0, BASE_H / 2 + 0.045, -0.34);
+      baseGroup.add(kbMesh);
+
+      // Trackpad besar presisi di depan keyboard
+      const tpShape = createRoundedRectShape(1.52, 0.92, 0.08);
+      const tpGeo = new THREE.ShapeGeometry(tpShape);
+      tpGeo.rotateX(-Math.PI / 2);
+      const tpMat = new THREE.MeshStandardMaterial({
+        color: 0xb6ccf0,
+        metalness: 0.55,
+        roughness: 0.26,
+      });
+      const tpMesh = new THREE.Mesh(tpGeo, tpMat);
+      tpMesh.position.set(0, BASE_H / 2 + 0.044, 0.98);
+      baseGroup.add(tpMesh);
+
+      // Border halus trackpad
+      const tpBorderPts = tpShape.getPoints(32).map((p) => new THREE.Vector3(p.x, BASE_H / 2 + 0.045, -p.y + 0.98));
+      const tpBorderGeo = new THREE.BufferGeometry().setFromPoints(tpBorderPts);
+      const tpBorder = new THREE.LineLoop(
+        tpBorderGeo,
+        new THREE.LineBasicMaterial({ color: 0x6c93d6, transparent: true, opacity: 0.65 })
+      );
+      baseGroup.add(tpBorder);
+
+      // Port USB-C & Audio di sisi kanan bodi
+      const portMat = new THREE.MeshBasicMaterial({ color: 0x0b1630 });
+      const portOffsets = [-0.82, -0.52, -0.26];
+      portOffsets.forEach((pz, idx) => {
+        const pw = idx === 2 ? 0.055 : 0.14;
+        const ph = idx === 2 ? 0.055 : 0.048;
+        const pGeo = new THREE.BoxGeometry(0.02, ph, pw);
+        const pMesh = new THREE.Mesh(pGeo, portMat);
+        pMesh.position.set(BASE_W / 2 + 0.036, 0.01, pz);
+        baseGroup.add(pMesh);
+      });
+
+      // Engsel gelap (Hinge)
+      const hingeGeo = new THREE.CylinderGeometry(0.068, 0.068, BASE_W * 0.78, 24);
+      hingeGeo.rotateZ(Math.PI / 2);
+      const hingeMesh = new THREE.Mesh(hingeGeo, darkMetalMat);
+      hingeMesh.position.set(0, BASE_H * 0.62, -BASE_D / 2 + 0.12);
+      baseGroup.add(hingeMesh);
+
+      // --- B. BAGIAN LAYAR (DISPLAY LID) ---
+      const lidPivot = new THREE.Group();
+      lidPivot.position.set(0, BASE_H * 0.65, -BASE_D / 2 + 0.14);
+      // Sudut buka layar (~104 derajat, sedikit condong ke belakang seperti foto)
+      lidPivot.rotation.x = -0.24;
+      laptopGroup.add(lidPivot);
+
+      const LID_W = BASE_W;
+      const LID_H = 3.12;
+      const LID_T = 0.072;
+
+      // Cangkang luar aluminium layar
+      const lidShape = createRoundedRectShape(LID_W, LID_H, 0.22);
+      const lidGeo = new THREE.ExtrudeGeometry(lidShape, {
+        depth: LID_T,
+        bevelEnabled: true,
+        bevelThickness: 0.028,
+        bevelSize: 0.028,
+        bevelSegments: 5,
+      });
+      const lidBack = new THREE.Mesh(lidGeo, bodyMat);
+      lidBack.position.set(0, LID_H / 2 + 0.04, -LID_T - 0.01);
+      lidPivot.add(lidBack);
+
+      // Bingkai tepi luar biru elektrik bercahaya di keliling lid
+      const lidRimGeo = new THREE.ExtrudeGeometry(createRoundedRectShape(LID_W + 0.012, LID_H + 0.012, 0.225), {
+        depth: LID_T * 0.65,
+        bevelEnabled: true,
+        bevelThickness: 0.014,
+        bevelSize: 0.014,
+        bevelSegments: 3,
+      });
+      const lidRim = new THREE.Mesh(lidRimGeo, bodyBlueEdgeMat);
+      lidRim.position.set(0, LID_H / 2 + 0.04, -LID_T * 0.85);
+      lidPivot.add(lidRim);
+
+      // Bezel kaca hitam depan layar
+      const bezelShape = createRoundedRectShape(LID_W - 0.06, LID_H - 0.06, 0.18);
+      const bezelGeo = new THREE.ShapeGeometry(bezelShape);
+      const bezelMesh = new THREE.Mesh(bezelGeo, darkMetalMat);
+      bezelMesh.position.set(0, LID_H / 2 + 0.04, 0.022);
+      lidPivot.add(bezelMesh);
+
+      // Layar Display Aktif (andrew-devlog.studio)
+      const SCR_W = LID_W - 0.26;
+      const SCR_H = LID_H - 0.28;
+      const scrGeo = new THREE.PlaneGeometry(SCR_W, SCR_H);
+      const scrMat = new THREE.MeshBasicMaterial({
+        map: screenTexture,
+      });
+      const scrMesh = new THREE.Mesh(scrGeo, scrMat);
+      scrMesh.position.set(0, LID_H / 2 + 0.03, 0.027);
+      lidPivot.add(scrMesh);
+
+      // Titik webcam mikro di tengah atas bezel
+      const camGeo = new THREE.CircleGeometry(0.022, 16);
+      const camMesh = new THREE.Mesh(camGeo, new THREE.MeshBasicMaterial({ color: 0x1c2c4a }));
+      camMesh.position.set(0, LID_H - 0.02, 0.028);
+      lidPivot.add(camMesh);
+
+      // --- C. SPRITE KILAU CAHAYA BIRU FUTURISTIK (GLOW ACCENTS) ---
+      function makeFlareTexture() {
+        const fc = document.createElement('canvas');
+        fc.width = 256;
+        fc.height = 64;
+        const fctx = fc.getContext('2d');
+        const g = fctx.createRadialGradient(128, 32, 2, 128, 32, 124);
+        g.addColorStop(0.0, 'rgba(240, 252, 255, 1.0)');
+        g.addColorStop(0.22, 'rgba(72, 198, 255, 0.85)');
+        g.addColorStop(0.60, 'rgba(18, 126, 255, 0.25)');
+        g.addColorStop(1.0, 'rgba(0, 90, 255, 0.0)');
+        fctx.fillStyle = g;
+        fctx.fillRect(0, 0, 256, 64);
+        return new THREE.CanvasTexture(fc);
+      }
+
+      const flareTex = makeFlareTexture();
+      function addGlowAccent(parent, x, y, z, sx, sy, rotZ) {
+        const mat = new THREE.MeshBasicMaterial({
+          map: flareTex,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        });
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(sx, sy), mat);
+        mesh.position.set(x, y, z);
+        mesh.rotation.z = rotZ || 0;
+        parent.add(mesh);
+        return mesh;
+      }
+
+      // Kilau biru di tepi bawah layar (di atas engsel)
+      const hingeGlow = addGlowAccent(lidPivot, 0.15, 0.08, 0.036, 2.2, 0.22, 0);
+      // Kilau biru di tepi atas-kanan tutup layar
+      const topLidGlow = addGlowAccent(lidPivot, 1.45, LID_H + 0.06, 0.01, 1.5, 0.20, 0);
+      // Kilau biru vertikal di tepi kanan layar
+      const rightLidGlow = addGlowAccent(lidPivot, LID_W / 2 + 0.02, 0.95, 0.02, 1.65, 0.22, Math.PI / 2);
+      // Kilau biru di sudut depan-kanan & tepi bawah base
+      const frontRightGlow = addGlowAccent(baseGroup, BASE_W / 2 - 0.12, -0.02, BASE_D / 2 + 0.04, 1.45, 0.26, 0.2);
+
+      // -------------------------------------------------------------
+      // 7. POSISI KAMERA HEROIK (PERSIS SUDUT GAMBAR REFERENSI)
+      // -------------------------------------------------------------
+      const HERO_STATE = {
+        rotY: -0.44,    // Laptop menghadap sedikit ke kiri-depan
+        rotX: 0.06,     // Sudut pandang rendah-heroik
+        zoom: 9.2,
+      };
+
+      const state = {
+        rotY: HERO_STATE.rotY,
+        rotX: HERO_STATE.rotX,
+        targetRotY: HERO_STATE.rotY,
+        targetRotX: HERO_STATE.rotX,
+        zoom: HERO_STATE.zoom,
+        targetZoom: HERO_STATE.zoom,
+        animate: true,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        startTime: performance.now(),
+        rafId: null,
+      };
+
+      // Pusatkan komposisi laptop di layar
+      laptopGroup.position.set(0.08, -1.02, 0);
+      camera.position.set(0, 1.05, state.zoom);
+      camera.lookAt(0, 0.15, 0);
+
+      // -------------------------------------------------------------
+      // 8. INTERAKSI DRAG, ZOOM, DAN TOMBOL KONTROL
+      // -------------------------------------------------------------
+      function onPointerDown(e) {
+        state.isDragging = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        container.setPointerCapture(e.pointerId);
+      }
+
+      function onPointerMove(e) {
+        if (!state.isDragging) return;
+        const dx = e.clientX - state.lastX;
+        const dy = e.clientY - state.lastY;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+
+        state.targetRotY += dx * 0.0065;
+        state.targetRotX += dy * 0.0055;
+        state.targetRotX = Math.max(-0.45, Math.min(0.85, state.targetRotX));
+      }
+
+      function onPointerUp(e) {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        try {
+          container.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+
+      container.addEventListener('pointerdown', onPointerDown);
+      container.addEventListener('pointermove', onPointerMove);
+      container.addEventListener('pointerup', onPointerUp);
+      container.addEventListener('pointercancel', onPointerUp);
+
+      container.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.targetZoom += e.deltaY * 0.004;
+        state.targetZoom = Math.max(6.4, Math.min(13.5, state.targetZoom));
+      }, { passive: false });
+
+      toggleAnimBtn.addEventListener('click', () => {
+        state.animate = !state.animate;
+        toggleAnimBtn.textContent = state.animate ? 'Jeda Animasi' : 'Putar Animasi';
+        toggleAnimBtn.classList.toggle('active', state.animate);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        state.targetRotY = HERO_STATE.rotY;
+        state.targetRotX = HERO_STATE.rotX;
+        state.targetZoom = HERO_STATE.zoom;
+      });
+
+      exportBtn.addEventListener('click', () => {
+        try {
+          renderer.render(scene, camera);
+          const link = document.createElement('a');
+          link.download = 'laptop-futuristik-andrew-devlog.png';
+          link.href = renderer.domElement.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (_) {}
+      });
+
+      function onResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        // Penyesuaian jarak otomatis untuk layar sempit/mobile agar laptop tidak terpotong
+        const aspectBoost = w < h ? (h / w) * 1.15 : 1.0;
+        camera.fov = Math.min(44, 30 * aspectBoost);
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+
+      window.addEventListener('resize', onResize);
+
+      // -------------------------------------------------------------
+      // 9. RENDER LOOP
+      // -------------------------------------------------------------
+      let lastUiUpdate = 0;
+
+      function tick(now) {
+        const elapsed = (now - state.startTime) / 1000;
+
+        // Smoothing rotasi & zoom
+        state.rotY += (state.targetRotY - state.rotY) * 0.10;
+        state.rotX += (state.targetRotX - state.rotX) * 0.10;
+        state.zoom += (state.targetZoom - state.zoom) * 0.10;
+
+        // Animasi melayang & bernapas sangat halus saat aktif
+        const floatY = state.animate ? Math.sin(elapsed * 1.4) * 0.045 : 0;
+        const swayY = state.animate ? Math.sin(elapsed * 0.9) * 0.025 : 0;
+
+        laptopGroup.position.y = -1.02 + floatY;
+        laptopGroup.rotation.y = state.rotY + swayY;
+        laptopGroup.rotation.x = state.rotX;
+
+        camera.position.z = state.zoom;
+
+        // Pulsa halus kilau biru
+        const glowPulse = state.animate ? 0.85 + 0.18 * Math.sin(elapsed * 2.2) : 0.92;
+        hingeGlow.material.opacity = glowPulse;
+        topLidGlow.material.opacity = glowPulse;
+        rightLidGlow.material.opacity = glowPulse;
+        frontRightGlow.material.opacity = glowPulse;
+
+        // Perbarui animasi layar (~30fps saat aktif agar ringan)
+        if (state.animate && now - lastUiUpdate > 33) {
+          drawScreenUI(elapsed);
+          screenTexture.needsUpdate = true;
+          lastUiUpdate = now;
+        }
+
+        renderer.render(scene, camera);
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      window.onload = () => {
+        onResize();
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(tick);
+      };
+    })();
+  </script>
+</body>
+</html>

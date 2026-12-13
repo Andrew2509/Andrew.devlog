@@ -16,25 +16,25 @@
          document.body.classList.toggle('mobile-menu-open', value);
      })"
      @keydown.escape.window="mobileMenuOpen = false"
-     class="sticky top-0 z-50 w-full border-b border-zinc-200/80 bg-white/85 backdrop-blur-md transition-shadow duration-200 [&.is-scrolled]:shadow-[0_1px_12px_rgba(9,9,11,0.06)]">
+     class="sticky top-0 z-50 w-full border-b border-transparent bg-white/75 backdrop-blur-md transition-all duration-300 [&.is-scrolled]:bg-white/95 [&.is-scrolled]:border-[#E5E7EB] [&.is-scrolled]:shadow-[0_8px_30px_-14px_rgba(15,23,42,0.1)]">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
         <!-- Brand Lockup -->
-        <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0 focus:outline-none">
-            <div class="w-9 h-9 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center p-1.5 shadow-xs group-hover:border-primary/60 transition-colors">
+        <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0 focus:outline-none">
+            <div class="w-9 h-9 rounded-xl bg-[#080B12] border border-zinc-800 flex items-center justify-center p-1.5 shadow-sm group-hover:border-primary/70 group-hover:scale-[1.03] transition-all">
                 <img src="{{ site_logo_url() }}" alt="{{ $siteName }} Logo" class="w-full h-full object-contain {{ setting('site_logo') ? '' : 'invert' }}">
             </div>
-            <div class="flex items-baseline gap-1.5">
-                <span class="font-display font-bold text-lg tracking-tight text-zinc-950">{{ $siteName }}</span>
-                <span class="hidden xl:inline-block font-mono text-[10px] font-medium text-zinc-400 border border-zinc-200 rounded px-1.5 py-0.5">STUDIO</span>
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-[19px] tracking-tight text-[#111111]">{{ $siteName }}</span>
+                <span class="hidden xl:inline-flex items-center font-mono text-[10px] font-semibold tracking-wider text-zinc-500 bg-[#F8FAFC] border border-[#E5E7EB] rounded-md px-1.5 py-0.5">STUDIO</span>
             </div>
         </a>
 
-        <!-- Desktop Navigation -->
-        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1 bg-zinc-100/75 border border-zinc-200/70 rounded-full p-1">
+        <!-- Clean Floating Desktop Navigation -->
+        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1">
             @foreach($navLinks as $link)
                 <a href="{{ $link['url'] }}"
-                   class="px-4 py-1.5 text-[13px] font-semibold rounded-full transition-all duration-150 {{ $link['active'] ? 'bg-white text-zinc-950 shadow-xs ring-1 ring-zinc-200/70' : 'text-zinc-600 hover:text-zinc-950 hover:bg-white/50' }}">
+                   class="relative px-4 py-2 text-[14px] font-medium rounded-full transition-all duration-200 {{ $link['active'] ? 'bg-[#EFF6FF] text-[#2563EB] font-semibold' : 'text-[#525252] hover:text-[#111111] hover:bg-[#F8FAFC]' }}">
                     {{ $link['label'] }}
                 </a>
             @endforeach
@@ -46,16 +46,16 @@
             <button type="button"
                     onclick="openSearch()"
                     aria-label="Cari layanan, portofolio, atau artikel"
-                    class="h-9 px-2.5 sm:px-3 flex items-center gap-2 rounded-xl border border-zinc-200 bg-white text-zinc-500 hover:text-zinc-950 hover:border-zinc-300 transition-colors text-xs font-medium cursor-pointer">
-                <i data-lucide="search" class="w-4 h-4 shrink-0"></i>
-                <span class="hidden sm:inline text-zinc-400">Cari</span>
-                <kbd class="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-zinc-400 bg-zinc-50 border border-zinc-200 rounded">⌘K</kbd>
+                    class="h-10 px-3 sm:px-3.5 flex items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] hover:bg-white text-[#737373] hover:text-[#111111] hover:border-zinc-300 transition-all text-xs font-medium cursor-pointer">
+                <i data-lucide="search" class="w-4 h-4 shrink-0 text-zinc-400"></i>
+                <span class="hidden sm:inline text-zinc-400 pr-2">Cari sesuatu...</span>
+                <kbd class="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-zinc-500 bg-white border border-[#E5E7EB] rounded shadow-2xs">Ctrl K</kbd>
             </button>
 
             <!-- Primary CTA -->
             <a href="{{ route('pesan') }}"
                data-magnetic
-               class="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-zinc-950 hover:bg-primary text-white text-[13px] font-semibold transition-colors shadow-xs">
+               class="hidden sm:inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-[#080B12] hover:bg-[#2563EB] text-white text-[13px] font-semibold transition-all shadow-[0_6px_18px_-6px_rgba(8,11,18,0.45)] hover:shadow-[0_10px_24px_-8px_rgba(37,99,235,0.55)]">
                 <span>Mulai Proyek</span>
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </a>
@@ -66,7 +66,7 @@
                     :aria-expanded="mobileMenuOpen.toString()"
                     aria-controls="mobile-overlay"
                     aria-label="Buka menu navigasi"
-                    class="lg:hidden w-9 h-9 flex items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 transition-colors cursor-pointer">
+                    class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#111111] hover:bg-[#F8FAFC] transition-colors cursor-pointer">
                 <i data-lucide="menu" class="w-4.5 h-4.5"></i>
             </button>
         </div>

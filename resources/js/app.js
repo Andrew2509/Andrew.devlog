@@ -63,6 +63,7 @@ import {
 import { prefersReducedMotion, supportsWebGL } from './motion/capabilities.js';
 import { initSmoothScroll } from './motion/smoothScroll.js';
 import { initMotionSystem } from './motion/gsapSystem.js';
+import { initHeroVisual } from './motion/heroVisual.js';
 import { initAmbientCanvases } from './motion/particleCanvas.js';
 
 const iconRegistry = {
@@ -173,6 +174,7 @@ function bootstrapStudioUI() {
 
     const scrollCtrl = initSmoothScroll();
     const cleanupMotion = initMotionSystem();
+    const cleanupHeroVisual = initHeroVisual();
     const cleanupCanvases = initAmbientCanvases();
     const cleanupNav = initStickyNavbar();
 
@@ -180,7 +182,7 @@ function bootstrapStudioUI() {
         lenis: scrollCtrl.lenis,
     };
 
-    runtimeCleanups.push(scrollCtrl.destroy, cleanupMotion, cleanupCanvases, cleanupNav);
+    runtimeCleanups.push(scrollCtrl.destroy, cleanupMotion, cleanupHeroVisual, cleanupCanvases, cleanupNav);
 
     // Dynamically code-split Three.js and start fetching immediately without waiting for slow external fonts
     const heroCanvas = document.getElementById('hero-3d-canvas');
