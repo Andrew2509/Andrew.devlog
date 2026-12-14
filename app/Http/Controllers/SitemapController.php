@@ -47,7 +47,9 @@ class SitemapController extends Controller
         }
 
         // Dynamic Service Categories (/harga/{slug})
-        $categories = ServiceCategory::all();
+        $categories = ServiceCategory::where(function ($q) {
+            $q->where('is_active', true)->orWhereNull('is_active');
+        })->get();
         foreach ($categories as $category) {
             $urls[] = [
                 'loc' => route('harga.layanan', $category->slug),

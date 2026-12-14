@@ -1,4 +1,4 @@
-import{p as bc,i as Ac,a as wc}from"./app-CQrm44fa.js";/**
+import{p as bc,i as Ac,a as wc}from"./app-CZSwb5Oi.js";/**
  * @license
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT

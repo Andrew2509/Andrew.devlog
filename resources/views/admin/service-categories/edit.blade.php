@@ -81,11 +81,56 @@
                 </div>
             </div>
 
+            @php
+                $addonsLines = is_array($serviceCategory->addons)
+                    ? collect($serviceCategory->addons)->map(fn ($a) => implode(' | ', [$a['name'] ?? '', $a['desc'] ?? '', $a['price'] ?? 'Hubungi untuk estimasi']))->implode("\n")
+                    : '';
+                $faqsLines = is_array($serviceCategory->faqs)
+                    ? collect($serviceCategory->faqs)->map(fn ($f) => ($f['q'] ?? '') . ' | ' . ($f['a'] ?? ''))->implode("\n")
+                    : '';
+            @endphp
+
             <div class="md:col-span-2">
-                <label for="description" class="admin-label">Deskripsi Singkat</label>
-                <textarea name="description" id="description" rows="4"
+                <label for="description" class="admin-label">Deskripsi Kategori</label>
+                <textarea name="description" id="description" rows="3"
                           class="admin-textarea @error('description') is-invalid @enderror">{{ old('description', $serviceCategory->description) }}</textarea>
                 @error('description')<p class="admin-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="seo_title" class="admin-label">SEO Title <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <input type="text" name="seo_title" id="seo_title" value="{{ old('seo_title', $serviceCategory->seo_title) }}" class="admin-input">
+            </div>
+
+            <div>
+                <label for="slug" class="admin-label">Slug URL</label>
+                <input type="text" name="slug" id="slug" value="{{ old('slug', $serviceCategory->slug) }}" class="admin-input font-mono text-xs">
+                <p class="admin-help">Hati-hati mengubah slug karena memengaruhi URL SEO (<code class="font-mono">/harga/{{ $serviceCategory->slug }}</code>).</p>
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="seo_description" class="admin-label">SEO Meta Description <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <textarea name="seo_description" id="seo_description" rows="2" class="admin-textarea">{{ old('seo_description', $serviceCategory->seo_description) }}</textarea>
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="addons_text" class="admin-label">Layanan Tambahan / Add-ons Khusus <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <textarea name="addons_text" id="addons_text" rows="3" class="admin-textarea font-mono text-xs" placeholder="Nama Add-on | Deskripsi singkat | Harga">{{ old('addons_text', $addonsLines) }}</textarea>
+                <p class="admin-help">Format: <code class="font-mono">Nama | Deskripsi | Harga</code> per baris. Kosongkan untuk memakai default studio.</p>
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="faqs_text" class="admin-label">FAQ Khusus Kategori <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <textarea name="faqs_text" id="faqs_text" rows="3" class="admin-textarea font-mono text-xs" placeholder="Pertanyaan? | Jawaban singkat.">{{ old('faqs_text', $faqsLines) }}</textarea>
+                <p class="admin-help">Format: <code class="font-mono">Pertanyaan | Jawaban</code> per baris.</p>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="inline-flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
+                    <input type="hidden" name="is_active" value="0">
+                    <input type="checkbox" name="is_active" value="1" {{ old('is_active', $serviceCategory->is_active ?? true) ? 'checked' : '' }} class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                    <span>Publikasikan kategori ini di halaman Harga publik</span>
+                </label>
             </div>
         </div>
 

@@ -7,6 +7,7 @@ use App\Models\Price;
 use App\Models\ServiceCategory;
 use App\Models\Template;
 use App\Models\JokiService;
+use App\Services\PricingCatalogService;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -191,28 +192,76 @@ class HomeController extends Controller
         }
     }
 
-    public function harga()
+    public function harga(PricingCatalogService $catalog)
     {
-        // Category data is handled by the block in the Blade view, 
-        // but it's cleaner to keep the method simple for the portal.
-        return view('page.harga');
+        $categoriesWithStats = $catalog->getMainCategoriesWithStats();
+        $mainFaqs = $catalog->getMainPricingFaqs();
+        $totalPackages = (int) $categoriesWithStats->sum('package_count');
+        $totalCategories = $categoriesWithStats->count();
+
+        return view('page.harga', compact('categoriesWithStats', 'mainFaqs', 'totalPackages', 'totalCategories'));
     }
 
-    public function layanan($slug)
+    public function layanan(string $slug, PricingCatalogService $catalog)
     {
-        $currentCategory = ServiceCategory::where('slug', $slug)->firstOrFail();
-        
-        // Get this category and all its children to show all related prices
-        $categoryIds = [$currentCategory->id];
-        $categoryIds = array_merge($categoryIds, $currentCategory->children()->pluck('id')->toArray());
+        $currentCategory = $catalog->resolveCategory($slug);
+        if (!$currentCategory) {
+            abort(404);
+        }
 
-        $prices = Price::where('is_visible_pricing', true)
+        $activeParent = $currentCategory->parent_id
+            ? ServiceCategory::find($currentCategory->parent_id)
+            : $currentCategory;
+
+        $siblings = $activeParent
+            ? $activeParent->children()
+                ->where(fn ($q) => $q->where('is_active', true)->orWhereNull('is_active'))
+                ->orderBy('order')
+                ->orderBy('name')
+                ->get()
+            : collect();
+
+        // Include this category and all its active children to show all related prices
+        $categoryIds = [$currentCategory->id];
+        if (!$currentCategory->parent_id && $siblings->isNotEmpty()) {
+            $categoryIds = array_merge($categoryIds, $siblings->pluck('id')->all());
+        }
+
+        $prices = Price::with('category')
+            ->where('is_visible_pricing', true)
             ->whereIn('service_category_id', $categoryIds)
             ->orderBy('order')
             ->orderBy('price')
             ->get();
 
-        return view('page.layanan-detail', compact('prices', 'currentCategory'));
+        $presentedPackages = $prices
+            ->map(fn (Price $p) => $catalog->presentPackage($p, $currentCategory))
+            ->values()
+            ->all();
+
+        $profile = $catalog->getCategoryProfile($currentCategory, $presentedPackages);
+        $comparisonTable = $catalog->buildComparisonTable($currentCategory, $presentedPackages);
+
+        $pricedOnly = collect($presentedPackages)->filter(fn ($p) => !$p['is_custom_price'] && $p['price_numeric'] > 0);
+        $startingPrice = $pricedOnly->isNotEmpty() ? (float) $pricedOnly->min('price_numeric') : null;
+
+        // Related parent categories for strong internal linking & SEO
+        $relatedCategories = $catalog->getMainCategoriesWithStats()
+            ->filter(fn ($item) => $item['category']->id !== ($activeParent?->id ?? $currentCategory->id))
+            ->take(4)
+            ->values();
+
+        return view('page.layanan-detail', compact(
+            'prices',
+            'presentedPackages',
+            'currentCategory',
+            'activeParent',
+            'siblings',
+            'profile',
+            'comparisonTable',
+            'startingPrice',
+            'relatedCategories'
+        ));
     }
 
     public function pesan()

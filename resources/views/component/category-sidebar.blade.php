@@ -28,7 +28,7 @@
                         <span class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ $isActive ? 'bg-primary text-white' : 'bg-zinc-100 text-zinc-500' }}">
                             <i class="{{ $category->icon ?: 'fas fa-layer-group' }} text-xs"></i>
                         </span>
-                        <span class="truncate">{{ $category->name }}</span>
+                        <span class="truncate">{{ $category->display_name }}</span>
                     </span>
                     @if($hasChildren)
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 transition-transform {{ $isActive ? 'rotate-180 text-primary' : 'text-zinc-400' }}"></i>
@@ -40,7 +40,7 @@
                         @foreach($category->children as $child)
                             <a href="{{ route('harga.layanan', $child->slug) }}"
                                class="block px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors {{ $currentCategory && $currentCategory->id == $child->id ? 'bg-zinc-100 text-zinc-950 font-semibold' : 'text-zinc-500 hover:text-zinc-900' }}">
-                                {{ $child->name }}
+                                {{ $child->display_name }}
                             </a>
                         @endforeach
                     </div>

@@ -40,43 +40,102 @@
 
                 <div>
                     <label for="service_name" class="admin-label">Nama Paket / Layanan <span class="text-red-500">*</span></label>
-                    <input type="text" name="service_name" id="service_name" required value="{{ old('service_name', $pricing->service_name) }}"
+                    <input type="text" name="service_name" id="service_name" required value="{{ old('service_name', $pricing->service_name ?: $pricing->title) }}"
                            class="admin-input @error('service_name') is-invalid @enderror">
                     @error('service_name')<p class="admin-error">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
-                    <label for="price" class="admin-label">Harga (IDR) <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">Rp</span>
-                        <input type="number" name="price" id="price" required min="0" value="{{ old('price', $pricing->price) }}"
-                               class="admin-input pl-10 font-mono @error('price') is-invalid @enderror">
+                    <label for="short_description" class="admin-label">Deskripsi Singkat Paket</label>
+                    <input type="text" name="short_description" id="short_description" value="{{ old('short_description', $pricing->short_description) }}"
+                           class="admin-input @error('short_description') is-invalid @enderror"
+                           placeholder="Ringkasan manfaat utama paket ini...">
+                    @error('short_description')<p class="admin-error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="price" class="admin-label">Harga (IDR) <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">Rp</span>
+                            <input type="number" name="price" id="price" required min="0" value="{{ old('price', $pricing->price) }}"
+                                   class="admin-input pl-10 font-mono @error('price') is-invalid @enderror">
+                        </div>
+                        @error('price')<p class="admin-error">{{ $message }}</p>@enderror
                     </div>
-                    @error('price')<p class="admin-error">{{ $message }}</p>@enderror
+
+                    <div>
+                        <label for="price_type" class="admin-label">Tipe Harga</label>
+                        <select name="price_type" id="price_type" class="admin-select">
+                            @foreach(\App\Models\Price::PRICE_TYPES as $val => $label)
+                                <option value="{{ $val }}" {{ old('price_type', $pricing->price_type ?: 'starting') === $val ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="billing_cycle" class="admin-label">Skema Bayar</label>
+                        <select name="billing_cycle" id="billing_cycle" class="admin-select">
+                            <option value="">Default</option>
+                            @foreach(\App\Models\Price::BILLING_CYCLES as $val => $label)
+                                <option value="{{ $val }}" {{ old('billing_cycle', $pricing->billing_cycle) === $val ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="badge" class="admin-label">Label Badge</label>
+                        <input type="text" name="badge" id="badge" value="{{ old('badge', $pricing->badge) }}" class="admin-input" placeholder="Rekomendasi">
+                    </div>
+                    <div>
+                        <label for="order" class="admin-label">Urutan</label>
+                        <input type="number" name="order" id="order" min="0" value="{{ old('order', $pricing->order ?? 0) }}" class="admin-input font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="estimated_timeline" class="admin-label">Estimasi Pengerjaan</label>
+                        <input type="text" name="estimated_timeline" id="estimated_timeline" value="{{ old('estimated_timeline', $pricing->estimated_timeline) }}" class="admin-input" placeholder="Contoh: 7–14 Hari Kerja">
+                    </div>
+                    <div>
+                        <label for="warranty_info" class="admin-label">Informasi Garansi</label>
+                        <input type="text" name="warranty_info" id="warranty_info" value="{{ old('warranty_info', $pricing->warranty_info) }}" class="admin-input" placeholder="Contoh: Garansi 1 Bulan">
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="button_text" class="admin-label">Teks Tombol CTA <span class="text-red-500">*</span></label>
-                        <input type="text" name="button_text" id="button_text" required value="{{ old('button_text', $pricing->button_text) }}"
+                        <input type="text" name="button_text" id="button_text" required value="{{ old('button_text', $pricing->button_text ?: 'Pesan Sekarang') }}"
                                class="admin-input @error('button_text') is-invalid @enderror">
                         @error('button_text')<p class="admin-error">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="button_link" class="admin-label">Link Tombol <span class="text-red-500">*</span></label>
-                        <input type="text" name="button_link" id="button_link" required value="{{ old('button_link', $pricing->button_link) }}"
+                        <input type="text" name="button_link" id="button_link" required value="{{ old('button_link', $pricing->button_link ?: '/pesan') }}"
                                class="admin-input font-mono text-xs @error('button_link') is-invalid @enderror">
                         @error('button_link')<p class="admin-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
             </div>
 
-            <div class="flex flex-col">
-                <label for="features" class="admin-label">Daftar Fitur Paket <span class="text-red-500">*</span></label>
-                <textarea name="features" id="features" required rows="11"
-                          class="admin-textarea flex-1 @error('features') is-invalid @enderror">{{ old('features', is_array($pricing->features) ? implode("\n", $pricing->features) : (string) $pricing->features) }}</textarea>
-                <p class="admin-help">Tulis satu fitur per baris.</p>
-                @error('features')<p class="admin-error">{{ $message }}</p>@enderror
+            <div class="space-y-5 flex flex-col">
+                <div class="flex flex-col flex-1">
+                    <label for="features" class="admin-label">Daftar Fitur Termasuk <span class="text-red-500">*</span></label>
+                    <textarea name="features" id="features" required rows="10"
+                              class="admin-textarea flex-1 @error('features') is-invalid @enderror">{{ old('features', is_array($pricing->features) ? implode("\n", $pricing->features) : (string) $pricing->features) }}</textarea>
+                    <p class="admin-help">Tulis satu fitur per baris (tanda strip "-" kosong otomatis dihapus saat simpan).</p>
+                    @error('features')<p class="admin-error">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label for="exclusions" class="admin-label">Belum Termasuk / Batasan Paket <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                    <textarea name="exclusions" id="exclusions" rows="4"
+                              class="admin-textarea @error('exclusions') is-invalid @enderror">{{ old('exclusions', is_array($pricing->exclusions) ? implode("\n", $pricing->exclusions) : '') }}</textarea>
+                    <p class="admin-help">Satu poin per baris. Ditampilkan terpisah di bawah fitur utama.</p>
+                </div>
             </div>
         </div>
 

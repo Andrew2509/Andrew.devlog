@@ -795,10 +795,11 @@
                         <ul class="space-y-3 mb-8">
                             @if(is_array($price->features))
                                 @foreach($price->features as $feature)
-                                    @if(trim((string) $feature) !== '')
+                                    @php $cleanFeature = trim((string) $feature); @endphp
+                                    @if($cleanFeature !== '' && !preg_match('/^[-–—•*\s]+$/u', $cleanFeature))
                                         <li class="flex items-start gap-2.5 text-sm {{ $isPopular ? 'text-zinc-300' : 'text-[#737373]' }}">
                                             <i data-lucide="check" class="w-4 h-4 {{ $isPopular ? 'text-[#60A5FA]' : 'text-[#2563EB]' }} shrink-0 mt-0.5"></i>
-                                            <span>{{ trim($feature) }}</span>
+                                            <span>{{ $cleanFeature }}</span>
                                         </li>
                                     @endif
                                 @endforeach

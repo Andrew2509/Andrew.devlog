@@ -58,7 +58,7 @@
                 <ul class="space-y-2.5 text-sm">
                     @forelse($footerCategories as $category)
                         <li>
-                            <a href="{{ route('harga.layanan', $category->slug) }}" class="hover:text-white transition-colors">{{ $category->name }}</a>
+                            <a href="{{ route('harga.layanan', $category->slug) }}" class="hover:text-white transition-colors">{{ $category->display_name }}</a>
                         </li>
                     @empty
                         <li><a href="{{ route('harga') }}" class="hover:text-white transition-colors">Pembuatan Website</a></li>

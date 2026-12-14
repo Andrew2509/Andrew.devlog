@@ -46,14 +46,64 @@
                 </div>
 
                 <div>
-                    <label for="price" class="admin-label">Harga (IDR) <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">Rp</span>
-                        <input type="number" name="price" id="price" required min="0" value="{{ old('price', 0) }}"
-                               class="admin-input pl-10 font-mono @error('price') is-invalid @enderror"
-                               placeholder="500000">
+                    <label for="short_description" class="admin-label">Deskripsi Singkat Paket</label>
+                    <input type="text" name="short_description" id="short_description" value="{{ old('short_description') }}"
+                           class="admin-input @error('short_description') is-invalid @enderror"
+                           placeholder="Cocok untuk bisnis yang membutuhkan halaman promosi fokus konversi.">
+                    @error('short_description')<p class="admin-error">{{ $message }}</p>@enderror
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="price" class="admin-label">Harga (IDR) <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">Rp</span>
+                            <input type="number" name="price" id="price" required min="0" value="{{ old('price', 0) }}"
+                                   class="admin-input pl-10 font-mono @error('price') is-invalid @enderror"
+                                   placeholder="500000">
+                        </div>
+                        @error('price')<p class="admin-error">{{ $message }}</p>@enderror
                     </div>
-                    @error('price')<p class="admin-error">{{ $message }}</p>@enderror
+
+                    <div>
+                        <label for="price_type" class="admin-label">Tipe Harga</label>
+                        <select name="price_type" id="price_type" class="admin-select">
+                            @foreach(\App\Models\Price::PRICE_TYPES as $val => $label)
+                                <option value="{{ $val }}" {{ old('price_type', 'starting') === $val ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="billing_cycle" class="admin-label">Skema Bayar</label>
+                        <select name="billing_cycle" id="billing_cycle" class="admin-select">
+                            <option value="">Default</option>
+                            @foreach(\App\Models\Price::BILLING_CYCLES as $val => $label)
+                                <option value="{{ $val }}" {{ old('billing_cycle') === $val ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="badge" class="admin-label">Label Badge</label>
+                        <input type="text" name="badge" id="badge" value="{{ old('badge') }}" class="admin-input" placeholder="Rekomendasi">
+                    </div>
+                    <div>
+                        <label for="order" class="admin-label">Urutan</label>
+                        <input type="number" name="order" id="order" min="0" value="{{ old('order', 0) }}" class="admin-input font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="estimated_timeline" class="admin-label">Estimasi Pengerjaan</label>
+                        <input type="text" name="estimated_timeline" id="estimated_timeline" value="{{ old('estimated_timeline') }}" class="admin-input" placeholder="Contoh: 7–14 Hari Kerja">
+                    </div>
+                    <div>
+                        <label for="warranty_info" class="admin-label">Informasi Garansi</label>
+                        <input type="text" name="warranty_info" id="warranty_info" value="{{ old('warranty_info') }}" class="admin-input" placeholder="Contoh: Garansi 1 Bulan">
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -72,13 +122,23 @@
                 </div>
             </div>
 
-            <div class="flex flex-col">
-                <label for="features" class="admin-label">Daftar Fitur Paket <span class="text-red-500">*</span></label>
-                <textarea name="features" id="features" required rows="11"
-                          class="admin-textarea flex-1 @error('features') is-invalid @enderror"
-                          placeholder="Custom Domain & SSL&#10;Desain Responsif Mobile-First&#10;Revisi Desain 2x&#10;Integrasi WhatsApp...">{{ old('features') }}</textarea>
-                <p class="admin-help">Tulis satu fitur per baris. Setiap baris tampil sebagai poin ceklis.</p>
-                @error('features')<p class="admin-error">{{ $message }}</p>@enderror
+            <div class="space-y-5 flex flex-col">
+                <div class="flex flex-col flex-1">
+                    <label for="features" class="admin-label">Daftar Fitur Termasuk <span class="text-red-500">*</span></label>
+                    <textarea name="features" id="features" required rows="10"
+                              class="admin-textarea flex-1 @error('features') is-invalid @enderror"
+                              placeholder="Desain Responsif Mobile-First&#10;Integrasi WhatsApp&#10;Optimasi SEO Dasar&#10;Revisi Desain sesuai kesepakatan...">{{ old('features') }}</textarea>
+                    <p class="admin-help">Tulis satu fitur per baris (hindari tanda strip "-" kosong).</p>
+                    @error('features')<p class="admin-error">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label for="exclusions" class="admin-label">Belum Termasuk / Batasan Paket <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                    <textarea name="exclusions" id="exclusions" rows="4"
+                              class="admin-textarea @error('exclusions') is-invalid @enderror"
+                              placeholder="Belum termasuk Domain &amp; Hosting/VPS&#10;Belum termasuk fitur custom tambahan...">{{ old('exclusions') }}</textarea>
+                    <p class="admin-help">Satu poin per baris. Ditampilkan terpisah dengan ikon netral agar transparan.</p>
+                </div>
             </div>
         </div>
 

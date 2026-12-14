@@ -1,11 +1,11 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-CuBycBkG.css",
+    "file": "assets/app-CTvbcGx8.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CQrm44fa.js",
+    "file": "assets/app-CZSwb5Oi.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -14,7 +14,7 @@
     ]
   },
   "resources/js/motion/hero3d.js": {
-    "file": "assets/hero3d-mGhtpmie.js",
+    "file": "assets/hero3d-D9PE7dVb.js",
     "name": "hero3d",
     "src": "resources/js/motion/hero3d.js",
     "isDynamicEntry": true,

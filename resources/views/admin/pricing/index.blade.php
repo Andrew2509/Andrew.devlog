@@ -25,6 +25,24 @@
     </x-slot:actions>
 </x-admin.page-header>
 
+{{-- Data Hygiene Alert (Only shown when conflicts or placeholder lines exist) --}}
+@if(!empty($auditIssues))
+    <div class="mb-6 rounded-2xl bg-amber-50 border border-amber-200 p-4 sm:p-5 space-y-2.5">
+        <div class="flex items-center gap-2 text-amber-900">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            <p class="text-xs sm:text-sm font-bold">Audit Kualitas Data Paket ({{ count($auditIssues) }} temuan perlu ditinjau admin)</p>
+        </div>
+        <ul class="space-y-1.5 text-xs text-amber-900/90">
+            @foreach(array_slice($auditIssues, 0, 5) as $issue)
+                <li class="flex items-start justify-between gap-3">
+                    <span><strong>{{ $issue['name'] }}:</strong> {{ $issue['issue'] }}</span>
+                    <a href="{{ route('admin.pricing.edit', $issue['price_id']) }}" class="text-blue-700 font-semibold hover:underline shrink-0">Perbaiki &rarr;</a>
+                </li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 {{-- Filter Bar --}}
 <div class="admin-card mb-6 p-4">
     <form action="{{ route('admin.pricing.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">

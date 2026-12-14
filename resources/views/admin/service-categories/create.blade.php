@@ -86,11 +86,46 @@
             </div>
 
             <div class="md:col-span-2">
-                <label for="description" class="admin-label">Deskripsi Singkat</label>
-                <textarea name="description" id="description" rows="4"
+                <label for="description" class="admin-label">Deskripsi Kategori</label>
+                <textarea name="description" id="description" rows="3"
                           class="admin-textarea @error('description') is-invalid @enderror"
                           placeholder="Jelaskan secara singkat cakupan layanan pada kategori ini...">{{ old('description') }}</textarea>
                 @error('description')<p class="admin-error">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="seo_title" class="admin-label">SEO Title <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <input type="text" name="seo_title" id="seo_title" value="{{ old('seo_title') }}" class="admin-input" placeholder="Judul halaman untuk mesin pencari">
+            </div>
+
+            <div>
+                <label for="slug" class="admin-label">Custom Slug URL <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <input type="text" name="slug" id="slug" value="{{ old('slug') }}" class="admin-input font-mono text-xs" placeholder="otomatis-dari-nama">
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="seo_description" class="admin-label">SEO Meta Description <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <textarea name="seo_description" id="seo_description" rows="2" class="admin-textarea" placeholder="Ringkasan meta description untuk Google...">{{ old('seo_description') }}</textarea>
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="addons_text" class="admin-label">Layanan Tambahan / Add-ons Khusus <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <textarea name="addons_text" id="addons_text" rows="3" class="admin-textarea font-mono text-xs" placeholder="Nama Add-on | Deskripsi singkat | Harga atau Hubungi untuk estimasi">{{ old('addons_text') }}</textarea>
+                <p class="admin-help">Satu add-on per baris dengan format: <code class="font-mono">Nama | Deskripsi | Harga</code>. Kosongkan untuk memakai default studio.</p>
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="faqs_text" class="admin-label">FAQ Khusus Kategori <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                <textarea name="faqs_text" id="faqs_text" rows="3" class="admin-textarea font-mono text-xs" placeholder="Pertanyaan? | Jawaban singkat dan jelas.">{{ old('faqs_text') }}</textarea>
+                <p class="admin-help">Satu FAQ per baris dengan format: <code class="font-mono">Pertanyaan | Jawaban</code>.</p>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="inline-flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
+                    <input type="hidden" name="is_active" value="0">
+                    <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                    <span>Publikasikan kategori ini di halaman Harga publik</span>
+                </label>
             </div>
         </div>
 
