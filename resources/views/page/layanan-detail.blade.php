@@ -55,6 +55,7 @@
 @section('content')
 @php
     $waNumber = whatsapp_number();
+    $customSolutionBanner = asset('assets/image/' . rawurlencode('Banner Teknologi Biru dengan Pria Bersuit.png'));
     $packagesMeta = collect($presentedPackages)->map(fn ($pkg) => [
         'id' => $pkg['id'],
         'haystack' => $pkg['search_haystack'],
@@ -710,33 +711,56 @@
     <!-- 10. CUSTOM QUOTATION CTA -->
     <section class="py-14 sm:py-16 bg-white border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="rounded-3xl bg-[#0F172A] text-white p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden">
-                <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[#2563EB]/25 blur-3xl pointer-events-none" aria-hidden="true"></div>
-                <div class="relative z-10 max-w-2xl space-y-3">
-                    <p class="font-mono text-xs font-semibold uppercase tracking-wider text-[#22D3EE]">Penawaran Khusus</p>
-                    <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+            <div class="rounded-3xl bg-gradient-to-br from-[#F8FBFF] via-white to-[#EFF6FF] border border-blue-200/80 shadow-[0_24px_60px_-24px_rgba(37,99,235,0.22)] relative overflow-hidden lg:min-h-[390px] flex flex-col lg:flex-row lg:items-center">
+                <img
+                    src="{{ $customSolutionBanner }}"
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    class="hidden lg:block absolute inset-0 w-full h-full object-cover object-[right_18%] pointer-events-none select-none"
+                >
+                <div
+                    class="hidden lg:block absolute inset-0 bg-gradient-to-r from-white/92 via-white/55 via-[38%] to-transparent to-[60%] pointer-events-none"
+                    aria-hidden="true"
+                ></div>
+
+                <div class="relative z-10 w-full lg:w-[58%] xl:w-[55%] p-7 sm:p-10 lg:p-12 space-y-4">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50/95 border border-blue-200/90 font-mono text-[11px] font-semibold text-[#2563EB]">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                        <span>Penawaran Khusus</span>
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] leading-tight">
                         Punya spesifikasi {{ $currentCategory->display_name }} di luar daftar paket?
                     </h2>
-                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
                         Kirim ringkasan kebutuhan proyek Anda dan dapatkan estimasi biaya serta rekomendasi teknis yang disesuaikan dengan target bisnis Anda.
                     </p>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                        <button
+                            type="button"
+                            @click="openOrderModal(defaultCustomPayload)"
+                            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold shadow-[0_12px_28px_-10px_rgba(37,99,235,0.55)] transition-all cursor-pointer"
+                        >
+                            <span>Minta Penawaran</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                        <a href="{{ whatsapp_url('Halo Andrew.DevLog Studio, saya ingin meminta penawaran kustom untuk layanan ' . $currentCategory->display_name . '.') }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/95 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-[#0F172A] hover:text-emerald-800 text-sm font-semibold shadow-2xs transition-all">
+                            <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i>
+                            <span>Konsultasi WhatsApp</span>
+                        </a>
+                    </div>
                 </div>
-                <div class="relative z-10 flex flex-col sm:flex-row gap-3 shrink-0">
-                    <button
-                        type="button"
-                        @click="openOrderModal(defaultCustomPayload)"
-                        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors cursor-pointer"
+
+                <div class="lg:hidden relative w-full border-t border-blue-100/80 overflow-hidden">
+                    <img
+                        src="{{ $customSolutionBanner }}"
+                        alt="Penawaran Khusus {{ $currentCategory->display_name }} Andrew.DevLog Studio"
+                        loading="lazy"
+                        class="w-full aspect-[2/1] object-cover object-right-top block"
                     >
-                        <span>Minta Penawaran</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </button>
-                    <a href="{{ whatsapp_url('Halo Andrew.DevLog Studio, saya ingin meminta penawaran kustom untuk layanan ' . $currentCategory->display_name . '.') }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-semibold transition-colors">
-                        <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
-                        <span>Konsultasi WhatsApp</span>
-                    </a>
                 </div>
             </div>
         </div>

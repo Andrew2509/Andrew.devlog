@@ -33,6 +33,7 @@
 @section('content')
 @php
     $brandLogo = asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
+    $customSolutionBanner = asset('assets/image/' . rawurlencode('Banner Teknologi Biru dengan Pria Bersuit.png'));
     $whatsappConsultUrl = whatsapp_url('Halo Andrew.DevLog Studio, saya ingin konsultasi gratis mengenai layanan dan estimasi harga proyek saya.');
     $orderingSteps = [
         [
@@ -367,38 +368,60 @@
     <!-- SECTION 3: CUSTOM SOLUTION -->
     <section class="py-16 sm:py-20 bg-[#F8FAFC] border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="rounded-3xl bg-[#0F172A] text-white p-8 sm:p-12 lg:p-14 relative overflow-hidden">
-                <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#2563EB]/25 blur-3xl pointer-events-none" aria-hidden="true"></div>
-                <div class="absolute -bottom-24 left-1/3 w-72 h-72 rounded-full bg-[#0EA5E9]/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
+            <div class="rounded-3xl bg-gradient-to-br from-[#F8FBFF] via-white to-[#EFF6FF] border border-blue-200/80 shadow-[0_24px_60px_-24px_rgba(37,99,235,0.22)] relative overflow-hidden lg:min-h-[410px] flex flex-col lg:flex-row lg:items-center">
+                <!-- Desktop Full-Bleed Banner Background (Subject clearly framed on right) -->
+                <img
+                    src="{{ $customSolutionBanner }}"
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    class="hidden lg:block absolute inset-0 w-full h-full object-cover object-[right_18%] pointer-events-none select-none"
+                >
+                <!-- Soft Left Readability Wash (Leaves right character & 3D UI crisp and unobstructed) -->
+                <div
+                    class="hidden lg:block absolute inset-0 bg-gradient-to-r from-white/92 via-white/55 via-[38%] to-transparent to-[60%] pointer-events-none"
+                    aria-hidden="true"
+                ></div>
 
-                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    <div class="lg:col-span-8 space-y-4">
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 font-mono text-[11px] font-semibold text-[#22D3EE]">
-                            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                            <span>Solusi Kustom &amp; Enterprise</span>
-                        </span>
-                        <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
-                            Butuh Solusi yang Lebih Spesifik?
-                        </h2>
-                        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                            Setiap proyek memiliki kebutuhan yang berbeda. Jika kebutuhan Anda belum tercantum dalam daftar paket, kami dapat membantu menyusun penawaran berdasarkan fitur, teknologi, dan ruang lingkup proyek.
-                        </p>
-                    </div>
+                <!-- Left Content Area -->
+                <div class="relative z-10 w-full lg:w-[58%] xl:w-[55%] p-7 sm:p-10 lg:p-12 xl:p-14 space-y-5">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50/95 border border-blue-200/90 font-mono text-[11px] font-semibold text-[#2563EB] shadow-2xs">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                        <span>Solusi Kustom &amp; Enterprise</span>
+                    </span>
 
-                    <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
+                    <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-tight leading-[1.15] text-[#0F172A]">
+                        Butuh Solusi yang <span class="text-[#2563EB]">Lebih Spesifik?</span>
+                    </h2>
+
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                        Setiap proyek memiliki kebutuhan yang berbeda. Jika kebutuhan Anda belum tercantum dalam daftar paket, kami dapat membantu menyusun penawaran berdasarkan fitur, teknologi, dan ruang lingkup proyek.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                         <a href="{{ route('pesan') }}"
-                           class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors">
+                           class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold shadow-[0_12px_28px_-10px_rgba(37,99,235,0.55)] transition-all">
                             <span>Minta Penawaran</span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </a>
                         <a href="{{ $whatsappConsultUrl }}"
                            target="_blank"
                            rel="noopener noreferrer"
-                           class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-semibold transition-colors">
-                            <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                           class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/95 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-[#0F172A] hover:text-emerald-800 text-sm font-semibold shadow-2xs transition-all">
+                            <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i>
                             <span>Konsultasi WhatsApp</span>
                         </a>
                     </div>
+                </div>
+
+                <!-- Mobile / Tablet Unobstructed Banner Preview -->
+                <div class="lg:hidden relative w-full border-t border-blue-100/80 overflow-hidden">
+                    <img
+                        src="{{ $customSolutionBanner }}"
+                        alt="Konsultasi Solusi Digital Kustom Andrew.DevLog Studio"
+                        loading="lazy"
+                        class="w-full aspect-[2/1] object-cover object-right-top block"
+                    >
                 </div>
             </div>
         </div>
