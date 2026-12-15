@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\BloggerService;
+use Google\Service\Blogger\PostList;
 use Illuminate\Http\Request;
 
 class BloggerController extends Controller
@@ -21,6 +22,9 @@ class BloggerController extends Controller
         $search = trim((string) $request->query('q', ''));
         $isConfigured = $this->bloggerService->isConfigured();
         $posts = $isConfigured ? $this->bloggerService->getPosts(20, $pageToken) : null;
+        if (!$posts instanceof PostList) {
+            $posts = null;
+        }
 
         $error = null;
         if (!$isConfigured) {

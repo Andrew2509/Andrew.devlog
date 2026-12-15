@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Setting;
+use App\Models\User;
 use App\Services\BloggerService;
 use Google\Service\Blogger\CommentList;
 use Google\Service\Blogger\Post;
@@ -9,6 +11,8 @@ use Google\Service\Blogger\PostAuthor;
 use Google\Service\Blogger\PostImages;
 use Google\Service\Blogger\PostList;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Mockery;
 use Tests\TestCase;
 
@@ -155,5 +159,86 @@ HTML;
         $this->app->instance(BloggerService::class, $mock);
 
         $this->get('/blog/999999')->assertStatus(404);
+    }
+
+    public function test_blogger_cache_survives_laravel_13_serializable_classes_disabled_and_renders_admin_blogger(): void
+    {
+        config([
+            'cache.default' => 'database',
+            'cache.serializable_classes' => false,
+        ]);
+        Cache::setDefaultDriver('database');
+
+        Setting::updateOrCreate(['key' => 'blogger_blog_id'], ['value' => '1234567890']);
+        Setting::updateOrCreate(['key' => 'blogger_api_key'], ['value' => 'test-blogger-key']);
+
+        $post = $this->makeFakePost(
+            '501',
+            'Artikel Tersimpan Aman di Cache Laravel 13',
+            ['Laravel', 'Architecture'],
+            '2026-12-15T09:00:00+07:00',
+            '<p>Konten artikel blog yang diambil dari cache database tanpa serialisasi kelas PHP.</p>',
+            'https://example.com/cached-thumb.jpg',
+            'Andrew Studio'
+        );
+        $post->setUrl('https://example.blogspot.com/2026/12/artikel-cache.html');
+
+        $postList = new PostList();
+        $postList->setNextPageToken('NEXT_TOKEN_501');
+        $postList->setItems([$post]);
+
+        $service = new BloggerService();
+        $listKey = $service->postsCacheKey(20, null);
+        $singleKey = $service->postCacheKey('501');
+
+        $service->storeModelInCache($listKey, $postList, now()->addMinutes(5));
+        $service->storeModelInCache($singleKey, $post, now()->addMinutes(10));
+
+        // Raw cache payload must be a plain array (never a serialized PHP object)
+        $this->assertIsArray(Cache::get($listKey));
+        $this->assertIsArray(Cache::get($singleKey));
+
+        // Hydrated models preserve full Google\Service\Blogger API methods
+        $hydratedList = $service->getPosts(20, null);
+        $this->assertInstanceOf(PostList::class, $hydratedList);
+        $this->assertSame('NEXT_TOKEN_501', $hydratedList->getNextPageToken());
+        $this->assertCount(1, $hydratedList->getItems());
+        $this->assertSame('Artikel Tersimpan Aman di Cache Laravel 13', $hydratedList->getItems()[0]->getTitle());
+        $this->assertSame('Andrew Studio', $hydratedList->getItems()[0]->getAuthor()->getDisplayName());
+        $this->assertSame('https://example.com/cached-thumb.jpg', $hydratedList->getItems()[0]->getImages()[0]->getUrl());
+
+        $hydratedPost = $service->getPost('501');
+        $this->assertInstanceOf(Post::class, $hydratedPost);
+        $this->assertSame('Artikel Tersimpan Aman di Cache Laravel 13', $hydratedPost->getTitle());
+
+        // Admin Blogger page renders 200 OK cleanly from database cache without __PHP_Incomplete_Class error
+        $admin = User::factory()->create();
+        $this->actingAs($admin)
+            ->get(route('admin.blogger.index'))
+            ->assertOk()
+            ->assertSee('Artikel Tersimpan Aman di Cache Laravel 13');
+
+        // Self-healing: poisoned __PHP_Incomplete_Class entry in database cache is safely purged instead of crashing
+        $prefix = (string) config('cache.prefix', '');
+        DB::table('cache')->updateOrInsert(
+            ['key' => $prefix . $listKey],
+            [
+                'value' => serialize($postList),
+                'expiration' => now()->addMinutes(5)->getTimestamp(),
+            ]
+        );
+
+        $this->assertInstanceOf(\__PHP_Incomplete_Class::class, Cache::get($listKey));
+
+        // Invoking hydrateCachedModel via reflection or subclass verifies cleanup without hitting live Google API
+        $probe = new class extends BloggerService {
+            public function probeHydrate(string $key): ?PostList
+            {
+                return $this->hydrateCachedModel($key, PostList::class);
+            }
+        };
+
+        $this->assertNull($probe->probeHydrate($listKey));
+        $this->assertNull(Cache::get($listKey));
     }
 }

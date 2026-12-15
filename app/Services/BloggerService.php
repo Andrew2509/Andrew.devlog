@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use Google\Client;
+use Google\Model;
 use Google\Service\Blogger;
+use Google\Service\Blogger\Post;
+use Google\Service\Blogger\PostList;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -48,15 +51,15 @@ class BloggerService
     /**
      * Get list of posts from Blogger.
      */
-    public function getPosts($maxResults = 10, $pageToken = null)
+    public function getPosts($maxResults = 10, $pageToken = null): ?PostList
     {
         if (!$this->isConfigured()) {
             return null;
         }
 
-        $cacheKey = 'blogger_posts_' . md5($this->blogId . '_' . $maxResults . '_' . ($pageToken ?? 'first'));
-        $cached = Cache::get($cacheKey);
-        if ($cached !== null) {
+        $cacheKey = $this->postsCacheKey($maxResults, $pageToken);
+        $cached = $this->hydrateCachedModel($cacheKey, PostList::class);
+        if ($cached instanceof PostList) {
             return $cached;
         }
 
@@ -72,10 +75,12 @@ class BloggerService
             }
 
             $result = $this->blogger->posts->listPosts($this->blogId, $optParams);
-            if ($result) {
-                Cache::put($cacheKey, $result, now()->addMinutes(5));
+            if ($result instanceof PostList) {
+                $this->storeModelInCache($cacheKey, $result, now()->addMinutes(5));
+                return $result;
             }
-            return $result;
+
+            return null;
         } catch (\Exception $e) {
             Log::error("Blogger API Error (ID: {$this->blogId}): " . $e->getMessage());
             return null;
@@ -85,15 +90,15 @@ class BloggerService
     /**
      * Get a single post by its ID.
      */
-    public function getPost($postId)
+    public function getPost($postId): ?Post
     {
         if (!$this->isConfigured()) {
             return null;
         }
 
-        $cacheKey = 'blogger_post_' . md5($this->blogId . '_' . $postId);
-        $cached = Cache::get($cacheKey);
-        if ($cached !== null) {
+        $cacheKey = $this->postCacheKey($postId);
+        $cached = $this->hydrateCachedModel($cacheKey, Post::class);
+        if ($cached instanceof Post) {
             return $cached;
         }
 
@@ -102,14 +107,83 @@ class BloggerService
                 'fetchBody' => true,
                 'fetchImages' => true,
             ]);
-            if ($result) {
-                Cache::put($cacheKey, $result, now()->addMinutes(10));
+            if ($result instanceof Post) {
+                $this->storeModelInCache($cacheKey, $result, now()->addMinutes(10));
+                return $result;
             }
-            return $result;
+
+            return null;
         } catch (\Exception $e) {
             Log::error("Blogger API Error (Get Post): " . $e->getMessage());
             return null;
         }
+    }
+
+    /**
+     * Build the cache key for a paginated posts list.
+     */
+    public function postsCacheKey($maxResults = 10, $pageToken = null): string
+    {
+        return 'blogger_posts_v2_' . md5($this->blogId . '_' . $maxResults . '_' . ($pageToken ?? 'first'));
+    }
+
+    /**
+     * Build the cache key for a single post.
+     */
+    public function postCacheKey($postId): string
+    {
+        return 'blogger_post_v2_' . md5($this->blogId . '_' . $postId);
+    }
+
+    /**
+     * Store a Google API Model in cache as a plain array so it stays safe under
+     * Laravel 13's `cache.serializable_classes = false` hardening.
+     */
+    public function storeModelInCache(string $cacheKey, Model $model, $ttl): void
+    {
+        $encoded = json_encode($model->toSimpleObject());
+        if ($encoded === false) {
+            return;
+        }
+
+        $payload = json_decode($encoded, true);
+        if (is_array($payload)) {
+            Cache::put($cacheKey, $payload, $ttl);
+        }
+    }
+
+    /**
+     * Rehydrate a cached Google API Model from a plain array and self-heal
+     * any legacy or corrupted cache entries (such as __PHP_Incomplete_Class).
+     *
+     * @template T of Model
+     * @param  class-string<T>  $modelClass
+     * @return T|null
+     */
+    protected function hydrateCachedModel(string $cacheKey, string $modelClass): ?Model
+    {
+        $cached = Cache::get($cacheKey);
+        if ($cached === null) {
+            return null;
+        }
+
+        if ($cached instanceof $modelClass) {
+            return $cached;
+        }
+
+        if (is_array($cached)) {
+            try {
+                return new $modelClass($cached);
+            } catch (\Throwable $e) {
+                Log::warning("Blogger cache hydration failed for {$cacheKey}: " . $e->getMessage());
+                Cache::forget($cacheKey);
+                return null;
+            }
+        }
+
+        // Purge legacy serialized PHP objects / __PHP_Incomplete_Class values
+        Cache::forget($cacheKey);
+        return null;
     }
 
     /**
