@@ -30,6 +30,20 @@ class ServiceCategory extends Model
         'is_active' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        $flush = static function () {
+            try {
+                \Illuminate\Support\Facades\Cache::forget('app.footer_categories.v1');
+            } catch (\Throwable $e) {
+                // ignore cache backend errors
+            }
+        };
+
+        static::saved($flush);
+        static::deleted($flush);
+    }
+
     public function parent()
     {
         return $this->belongsTo(ServiceCategory::class, 'parent_id');

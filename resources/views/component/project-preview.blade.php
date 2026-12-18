@@ -23,7 +23,7 @@
                 <span class="w-2 h-2 rounded-full bg-zinc-300"></span>
                 <span class="w-2 h-2 rounded-full bg-zinc-300"></span>
             </div>
-            <div class="px-2 py-0.5 rounded bg-white border border-zinc-200/70 font-mono text-[9px] text-zinc-400 truncate max-w-[160px]">
+            <div class="px-2 py-0.5 rounded bg-white border border-zinc-200/70 font-mono text-[9px] text-zinc-600 truncate max-w-[160px]">
                 andrewdevlog.app/{{ \Illuminate\Support\Str::slug($slug) }}
             </div>
             <span class="font-mono text-[8px] font-semibold uppercase tracking-wider text-primary">{{ $isMobile ? 'APP' : 'WEB' }}</span>

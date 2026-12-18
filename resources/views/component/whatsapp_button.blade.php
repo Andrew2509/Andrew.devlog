@@ -21,7 +21,7 @@
         <div class="bg-zinc-950 px-5 py-4 flex items-center justify-between text-white">
             <div class="flex items-center gap-3">
                 <div class="relative w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center p-1.5">
-                    <img src="{{ site_logo_url() }}" alt="{{ setting('site_name', 'Andrew.DevLog') }}" class="w-full h-full object-contain {{ setting('site_logo') ? '' : 'invert' }}">
+                    <img src="{{ site_logo_url() }}" alt="{{ setting('site_name') ?: 'Andrew.DevLog' }}" width="24" height="24" loading="lazy" decoding="async" class="w-full h-full object-contain {{ setting('site_logo') ? '' : 'invert' }}">
                     <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-zinc-950"></span>
                 </div>
                 <div>
@@ -43,7 +43,7 @@
                target="_blank"
                rel="noopener noreferrer"
                class="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-xs">
-                <i class="fa-brands fa-whatsapp text-base"></i>
+                <x-brand-icon name="whatsapp" class="w-4 h-4" />
                 <span>Mulai Chat WhatsApp</span>
             </a>
 
@@ -61,7 +61,7 @@
             :aria-expanded="open.toString()"
             aria-label="Buka konsultasi WhatsApp"
             class="group relative w-13 h-13 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-950/20 flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer border border-emerald-500">
-        <i class="fa-brands fa-whatsapp text-2xl" x-show="!open"></i>
+        <span x-show="!open" class="inline-flex items-center justify-center"><x-brand-icon name="whatsapp" class="w-6 h-6" /></span>
         <i data-lucide="x" class="w-5 h-5" x-show="open" x-cloak></i>
     </button>
 </div>

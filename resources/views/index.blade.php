@@ -1,9 +1,21 @@
 @extends('layouts.app')
 
-@section('title', setting('site_name', 'Andrew.DevLog') . ' — Creative Technology Studio, Web & App Development')
-@section('meta_description', setting('site_description', setting('meta_description', 'Kami membantu bisnis dan individu membangun website, aplikasi, dan solusi digital dengan teknologi modern, desain berkualitas, serta performa yang optimal.')))
+@section('title', (setting('site_name') ?: 'Andrew.DevLog') . ' — Creative Technology Studio, Web & App Development')
+@section('meta_description', setting('site_description') ?: setting('meta_description') ?: 'Kami membantu bisnis dan individu membangun website, aplikasi, dan solusi digital dengan teknologi modern, desain berkualitas, serta performa yang optimal.')
 
 @section('head')
+<link rel="preload"
+      as="image"
+      type="image/webp"
+      imagesrcset="{{ asset('assets/image/optimized/hero-background-640.webp') }} 640w, {{ asset('assets/image/optimized/hero-background-1024.webp') }} 1024w"
+      imagesizes="100vw"
+      fetchpriority="high">
+<link rel="preload"
+      as="image"
+      type="image/webp"
+      imagesrcset="{{ asset('assets/image/optimized/hero-laptop-3d-480.webp') }} 480w, {{ asset('assets/image/optimized/hero-laptop-3d-640.webp') }} 640w, {{ asset('assets/image/optimized/hero-laptop-3d-768.webp') }} 768w, {{ asset('assets/image/optimized/hero-laptop-3d-1152.webp') }} 1152w"
+      imagesizes="(max-width: 639px) 350px, (max-width: 1023px) 465px, 600px"
+      fetchpriority="high">
 <script type="application/ld+json">
 {
   "@@context": "https://schema.org",
@@ -160,8 +172,20 @@
 
 <!-- 1. HERO SECTION — EXACT ATTACHED BACKGROUND + EDITORIAL + 3D SHOWCASE -->
 <section id="hero-section"
-         style="--hero-bg-image: url('{{ asset('assets/image/hero-background.jpg') }}');"
-         class="relative hero-exact-bg overflow-hidden min-h-[600px] lg:min-h-[680px]">
+         class="relative hero-exact-bg has-hero-bg-img overflow-hidden min-h-[600px] lg:min-h-[680px]">
+    <!-- Discoverable High-Priority LCP Background Layer -->
+    <picture aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0 block">
+        <source type="image/webp"
+                srcset="{{ asset('assets/image/optimized/hero-background-640.webp') }} 640w, {{ asset('assets/image/optimized/hero-background-1024.webp') }} 1024w"
+                sizes="100vw">
+        <img src="{{ asset('assets/image/hero-background.jpg') }}"
+             alt=""
+             width="1024"
+             height="576"
+             fetchpriority="high"
+             decoding="sync"
+             class="w-full h-full object-cover object-[64%_top] sm:object-[60%_top] lg:object-top select-none" />
+    </picture>
 
     <!-- Subtle Readability Scrim (protects dark typography on left & mobile without altering blue waves on right) -->
     <div aria-hidden="true" class="absolute inset-0 pointer-events-none z-0 bg-gradient-to-b from-white/70 via-white/45 to-white/95 lg:bg-[radial-gradient(ellipse_50%_68%_at_23%_46%,rgba(255,255,255,0.82)_0%,rgba(255,255,255,0.44)_56%,transparent_100%)]"></div>
@@ -271,7 +295,7 @@
         <!-- Row 1: Partners / Ecosystem -->
         <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
             <div class="shrink-0 md:w-44">
-                <p class="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-400">Ekosistem</p>
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Ekosistem</p>
                 <p class="text-sm font-bold text-zinc-900">Mitra &amp; Integrasi</p>
             </div>
             <div class="flex-1 marquee-viewport">
@@ -279,7 +303,7 @@
                     @foreach($partnersList as $partner)
                         <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-zinc-200/70 bg-zinc-50/60 text-zinc-700 hover:border-zinc-300 hover:bg-white transition-colors shrink-0">
                             @if(!empty($partner->logo) && !empty($partner->logo_url))
-                                <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}" class="h-5 w-auto max-w-[88px] object-contain" loading="lazy">
+                                <img src="{{ $partner->logo_url }}" alt="{{ $partner->name }}" width="88" height="20" loading="lazy" decoding="async" class="h-5 w-auto max-w-[88px] object-contain">
                             @else
                                 @include('component.tech-mark', ['name' => $partner->name])
                             @endif
@@ -289,7 +313,7 @@
                     @foreach($partnersList as $partner)
                         <div aria-hidden="true" class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-zinc-200/70 bg-zinc-50/60 text-zinc-700 hover:border-zinc-300 hover:bg-white transition-colors shrink-0">
                             @if(!empty($partner->logo) && !empty($partner->logo_url))
-                                <img src="{{ $partner->logo_url }}" alt="" class="h-5 w-auto max-w-[88px] object-contain" loading="lazy">
+                                <img src="{{ $partner->logo_url }}" alt="" width="88" height="20" loading="lazy" decoding="async" class="h-5 w-auto max-w-[88px] object-contain">
                             @else
                                 @include('component.tech-mark', ['name' => $partner->name])
                             @endif
@@ -305,7 +329,7 @@
         <!-- Row 2: Core Tech Stack -->
         <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
             <div class="shrink-0 md:w-44">
-                <p class="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-400">Teknologi</p>
+                <p class="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Teknologi</p>
                 <p class="text-sm font-bold text-zinc-900">Tech Stack Modern</p>
             </div>
             <div class="flex-1 marquee-viewport">
@@ -313,7 +337,7 @@
                     @foreach($techList as $tech)
                         <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-zinc-200/70 bg-zinc-50/60 text-zinc-700 hover:border-zinc-300 hover:bg-white transition-colors shrink-0">
                             @if(!empty($tech->logo) && !empty($tech->logo_url))
-                                <img src="{{ $tech->logo_url }}" alt="{{ $tech->name }}" class="h-5 w-auto max-w-[88px] object-contain" loading="lazy">
+                                <img src="{{ $tech->logo_url }}" alt="{{ $tech->name }}" width="88" height="20" loading="lazy" decoding="async" class="h-5 w-auto max-w-[88px] object-contain">
                             @else
                                 @include('component.tech-mark', ['name' => $tech->name])
                             @endif
@@ -323,7 +347,7 @@
                     @foreach($techList as $tech)
                         <div aria-hidden="true" class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-zinc-200/70 bg-zinc-50/60 text-zinc-700 hover:border-zinc-300 hover:bg-white transition-colors shrink-0">
                             @if(!empty($tech->logo) && !empty($tech->logo_url))
-                                <img src="{{ $tech->logo_url }}" alt="" class="h-5 w-auto max-w-[88px] object-contain" loading="lazy">
+                                <img src="{{ $tech->logo_url }}" alt="" width="88" height="20" loading="lazy" decoding="async" class="h-5 w-auto max-w-[88px] object-contain">
                             @else
                                 @include('component.tech-mark', ['name' => $tech->name])
                             @endif
@@ -457,7 +481,10 @@
                         @if($featuredHeroProject->image_url)
                             <img src="{{ $featuredHeroProject->image_url }}"
                                  alt="{{ $featuredHeroProject->title }}"
+                                 width="800"
+                                 height="500"
                                  loading="lazy"
+                                 decoding="async"
                                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
                         @else
                             @include('component.project-preview', [
@@ -543,7 +570,10 @@
                                 @if($portfolio->image_url)
                                     <img src="{{ $portfolio->image_url }}"
                                          alt="{{ $portfolio->title }}"
+                                         width="640"
+                                         height="400"
                                          loading="lazy"
+                                         decoding="async"
                                          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                                 @else
                                     @include('component.project-preview', [
@@ -620,49 +650,51 @@
     </div>
 
     <!-- Portfolio Detail Modal -->
-    <div x-show="activeProject"
-         x-cloak
-         @keydown.escape.window="activeProject = null"
-         @click.self="activeProject = null"
-         class="fixed inset-0 z-[105] bg-[#080B12]/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <template x-teleport="body">
         <div x-show="activeProject"
-             x-transition
-             class="bg-white border border-[#E5E7EB] rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
-            <div class="px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-4">
-                <div class="min-w-0">
-                    <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]" x-text="activeProject?.category"></p>
-                    <h3 class="font-display text-lg font-bold text-[#111111] truncate" x-text="activeProject?.title"></h3>
-                </div>
-                <button type="button" @click="activeProject = null" aria-label="Tutup detail proyek" class="w-8 h-8 rounded-lg border border-[#E5E7EB] flex items-center justify-center text-[#737373] hover:text-[#111111] cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div class="p-6 space-y-5">
-                <template x-if="activeProject?.image_url">
-                    <div class="aspect-video rounded-xl overflow-hidden border border-[#E5E7EB] bg-[#F8FAFC]">
-                        <img :src="activeProject.image_url" :alt="activeProject.title" class="w-full h-full object-cover">
+             x-cloak
+             @keydown.escape.window="activeProject = null"
+             @click.self="activeProject = null"
+             class="fixed inset-0 z-[105] bg-[#080B12]/55 backdrop-blur-xs flex items-center justify-center p-4">
+            <div x-show="activeProject"
+                 x-transition
+                 class="bg-white border border-[#E5E7EB] rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-4">
+                    <div class="min-w-0">
+                        <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2563EB]" x-text="activeProject?.category"></p>
+                        <h3 class="font-display text-lg font-bold text-[#111111] truncate" x-text="activeProject?.title"></h3>
                     </div>
-                </template>
-                <p class="text-sm text-[#737373] leading-relaxed" x-text="activeProject?.description"></p>
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E5E7EB]">
-                    <span class="font-mono text-xs text-[#737373]" x-text="activeProject?.date"></span>
-                    <div class="flex items-center gap-3">
-                        <template x-if="activeProject?.link">
-                            <a :href="activeProject.link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#080B12] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors">
-                                <span>Buka Live Website</span>
-                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <button type="button" @click="activeProject = null" aria-label="Tutup detail proyek" class="w-8 h-8 rounded-lg border border-[#E5E7EB] flex items-center justify-center text-[#737373] hover:text-[#111111] cursor-pointer shrink-0">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="p-6 space-y-5">
+                    <template x-if="activeProject?.image_url">
+                        <div class="aspect-video rounded-xl overflow-hidden border border-[#E5E7EB] bg-[#F8FAFC]">
+                            <img :src="activeProject.image_url" :alt="activeProject.title" class="w-full h-full object-cover">
+                        </div>
+                    </template>
+                    <p class="text-sm text-[#737373] leading-relaxed" x-text="activeProject?.description"></p>
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E5E7EB]">
+                        <span class="font-mono text-xs text-[#737373]" x-text="activeProject?.date"></span>
+                        <div class="flex items-center gap-3">
+                            <template x-if="activeProject?.link">
+                                <a :href="activeProject.link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#080B12] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors">
+                                    <span>Buka Live Website</span>
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                </a>
+                            </template>
+                            <a :href="'{{ route('pesan') }}?package=' + encodeURIComponent('Proyek Serupa: ' + (activeProject?.title || ''))"
+                               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E5E7EB] hover:bg-[#F8FAFC] text-[#111111] text-xs font-semibold transition-colors">
+                                <span>Pesan Proyek Serupa</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                             </a>
-                        </template>
-                        <a :href="'{{ route('pesan') }}?package=' + encodeURIComponent('Proyek Serupa: ' + (activeProject?.title || ''))"
-                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E5E7EB] hover:bg-[#F8FAFC] text-[#111111] text-xs font-semibold transition-colors">
-                            <span>Pesan Proyek Serupa</span>
-                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                        </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </template>
 </section>
 
 <!-- 6. WORKFLOW / PROSES KERJA -->
@@ -845,7 +877,7 @@
                 </p>
             </div>
             <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] text-xs font-semibold text-[#111111] shrink-0 w-fit">
-                <i class="fa-brands fa-google text-[#2563EB]"></i>
+                <x-brand-icon name="google" class="w-3.5 h-3.5 text-[#2563EB]" />
                 <span>Verified Google Reviews Feed</span>
             </div>
         </div>
@@ -854,11 +886,19 @@
             @if(!empty($googleReviewsIframe))
                 <div class="relative w-full overflow-hidden rounded-xl bg-white border border-[#E5E7EB]/60">
                     <iframe
-                        src="{{ $googleReviewsIframe }}"
+                        data-lazy-iframe="{{ $googleReviewsIframe }}"
+                        src="about:blank"
                         title="Ulasan Pelanggan Google Andrew.DevLog"
                         loading="lazy"
                         class="w-full min-h-[340px] sm:min-h-[380px] border-0 bg-white"
                     ></iframe>
+                    <noscript>
+                        <iframe
+                            src="{{ $googleReviewsIframe }}"
+                            title="Ulasan Pelanggan Google Andrew.DevLog"
+                            class="w-full min-h-[340px] sm:min-h-[380px] border-0 bg-white"
+                        ></iframe>
+                    </noscript>
                 </div>
             @else
                 <div class="p-8 text-center text-sm text-[#737373]">
@@ -898,7 +938,7 @@
                        target="_blank"
                        rel="noopener noreferrer"
                        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/5 border border-white/15 hover:bg-white/10 text-white text-sm font-semibold transition-colors">
-                        <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                        <x-brand-icon name="whatsapp" class="w-4 h-4 text-emerald-400" />
                         <span>Chat WhatsApp</span>
                     </a>
                 </div>

@@ -15,6 +15,7 @@
 @endif
 
 @section('head')
+@vite(['resources/css/blog.css'])
 <meta property="article:published_time" content="{{ $article['published_iso'] }}">
 <meta property="article:modified_time" content="{{ $article['updated_iso'] }}">
 <meta property="article:section" content="{{ $primaryCategory }}">
@@ -183,21 +184,21 @@
                            rel="noopener noreferrer"
                            aria-label="Bagikan ke X"
                            class="w-9 h-9 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#2563EB]/50 hover:text-[#111827] flex items-center justify-center text-[#64748B] transition-colors">
-                            <i class="fa-brands fa-x-twitter text-xs"></i>
+                            <x-brand-icon name="x" class="w-3.5 h-3.5" />
                         </a>
                         <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode($articleUrl) }}"
                            target="_blank"
                            rel="noopener noreferrer"
                            aria-label="Bagikan ke LinkedIn"
                            class="w-9 h-9 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#2563EB]/50 hover:text-[#2563EB] flex items-center justify-center text-[#64748B] transition-colors">
-                            <i class="fa-brands fa-linkedin-in text-xs"></i>
+                            <x-brand-icon name="linkedin" class="w-3.5 h-3.5" />
                         </a>
                         <a href="https://api.whatsapp.com/send?text={{ urlencode($article['title'] . ' ' . $articleUrl) }}"
                            target="_blank"
                            rel="noopener noreferrer"
                            aria-label="Bagikan ke WhatsApp"
                            class="w-9 h-9 rounded-xl bg-white border border-[#E2E8F0] hover:border-emerald-300 hover:text-emerald-600 flex items-center justify-center text-emerald-600 transition-colors">
-                            <i class="fa-brands fa-whatsapp text-sm"></i>
+                            <x-brand-icon name="whatsapp" class="w-4 h-4" />
                         </a>
                     </div>
                 </div>
@@ -291,22 +292,22 @@
                         <a href="https://twitter.com/intent/tweet?url={{ urlencode($articleUrl) }}&text={{ urlencode($article['title']) }}"
                            target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke X"
                            class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#111827] hover:text-white border border-[#E2E8F0] flex items-center justify-center text-[#475569] transition-colors">
-                            <i class="fa-brands fa-x-twitter text-xs"></i>
+                            <x-brand-icon name="x" class="w-3.5 h-3.5" />
                         </a>
                         <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode($articleUrl) }}"
                            target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke LinkedIn"
                            class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#2563EB] hover:text-white border border-[#E2E8F0] flex items-center justify-center text-[#475569] transition-colors">
-                            <i class="fa-brands fa-linkedin-in text-xs"></i>
+                            <x-brand-icon name="linkedin" class="w-3.5 h-3.5" />
                         </a>
                         <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($articleUrl) }}"
                            target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke Facebook"
                            class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-[#2563EB] hover:text-white border border-[#E2E8F0] flex items-center justify-center text-[#475569] transition-colors">
-                            <i class="fa-brands fa-facebook-f text-xs"></i>
+                            <x-brand-icon name="facebook" class="w-3.5 h-3.5" />
                         </a>
                         <a href="https://api.whatsapp.com/send?text={{ urlencode($article['title'] . ' ' . $articleUrl) }}"
                            target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke WhatsApp"
                            class="w-9 h-9 rounded-xl bg-[#F8FAFC] hover:bg-emerald-600 hover:text-white border border-[#E2E8F0] flex items-center justify-center text-emerald-600 transition-colors">
-                            <i class="fa-brands fa-whatsapp text-sm"></i>
+                            <x-brand-icon name="whatsapp" class="w-4 h-4" />
                         </a>
                     </div>
                 </div>

@@ -3,6 +3,8 @@
 @section('title', setting('site_name', 'Andrew.DevLog') . ' — Profil & Tautan Resmi')
 @section('meta_description', 'Profil lengkap, layanan digital, dan tautan resmi Andrew.DevLog (' . setting('sosmed_full_name', 'Princenton Andrew Brightly Masrikat') . ').')
 
+@section('needs_fontawesome', '1')
+
 @section('content')
 @php
     $storedLinks = setting('sosmed_links');
@@ -106,7 +108,7 @@
                 <div data-tilt data-tilt-max="3.5" class="studio-card p-7 space-y-6">
                     <div class="flex items-center gap-4">
                         <div class="w-16 h-16 rounded-2xl bg-zinc-950 border border-zinc-800 p-2.5 flex items-center justify-center shrink-0">
-                            <img src="{{ site_logo_url() }}" alt="{{ setting('site_name', 'Andrew.DevLog') }}" class="w-full h-full object-contain {{ setting('site_logo') ? '' : 'invert' }}">
+                            <img src="{{ site_logo_url() }}" alt="{{ setting('site_name') ?: 'Andrew.DevLog' }}" width="44" height="44" decoding="async" class="w-full h-full object-contain {{ setting('site_logo') ? '' : 'invert' }}">
                         </div>
                         <div class="min-w-0">
                             <h1 class="font-display text-xl font-bold text-zinc-950 tracking-tight truncate">
@@ -136,7 +138,7 @@
                             <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                         </a>
                         <a href="{{ whatsapp_url() }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-900 text-xs font-semibold transition-colors">
-                            <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                            <x-brand-icon name="whatsapp" class="w-4 h-4 text-emerald-600" />
                             <span>WhatsApp Langsung</span>
                         </a>
                     </div>

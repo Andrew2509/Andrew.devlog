@@ -247,7 +247,7 @@
                         @click="continueViaWhatsapp()"
                         class="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors cursor-pointer"
                     >
-                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <x-brand-icon name="whatsapp" class="w-4 h-4" />
                         <span>Lanjutkan via WhatsApp</span>
                     </button>
 

@@ -4,6 +4,7 @@
 @section('meta_description', 'Publikasi teknologi Andrew.DevLog: artikel mendalam seputar web development, programming, Laravel, Flutter, JavaScript, UI/UX design, SEO, dan inovasi digital.')
 
 @section('head')
+@vite(['resources/css/blog.css'])
 <script type="application/ld+json">
 {
   "@@context": "https://schema.org",

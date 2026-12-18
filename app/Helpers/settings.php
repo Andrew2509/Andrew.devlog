@@ -80,10 +80,40 @@ if (!function_exists('site_email')) {
 
 if (!function_exists('site_logo_url')) {
     /**
-     * Resolve brand logo URL.
+     * Resolve brand logo URL safely (never embeds multi-hundred-KB base64 directly in HTML).
      */
     function site_logo_url(): string
     {
-        return setting('site_logo') ?: asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
+        $raw = trim((string) setting('site_logo', ''));
+
+        if ($raw === '') {
+            return asset('assets/image/optimized/logo-studio-576.png');
+        }
+
+        if (str_starts_with($raw, 'data:image/')) {
+            return url('/media/brand/logo?v=' . substr(md5($raw), 0, 10));
+        }
+
+        return $raw;
+    }
+}
+
+if (!function_exists('site_favicon_url')) {
+    /**
+     * Resolve favicon URL safely (never embeds raw base64 directly in <head>).
+     */
+    function site_favicon_url(): string
+    {
+        $raw = trim((string) setting('site_favicon', ''));
+
+        if ($raw === '') {
+            return asset('assets/image/optimized/favicon-192.png');
+        }
+
+        if (str_starts_with($raw, 'data:image/')) {
+            return url('/media/brand/favicon?v=' . substr(md5($raw), 0, 10));
+        }
+
+        return $raw;
     }
 }

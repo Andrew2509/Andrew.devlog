@@ -69,7 +69,7 @@
                 <div class="studio-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex items-center gap-3.5">
                         <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
-                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                            <x-brand-icon name="whatsapp" class="w-5 h-5" />
                         </div>
                         <div>
                             <p class="text-sm font-bold text-zinc-950">Butuh respon lebih cepat?</p>

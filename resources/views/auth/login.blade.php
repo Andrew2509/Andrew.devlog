@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login — {{ setting('site_name', 'Andrew.DevLog') }}</title>
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/png" href="{{ setting('site_favicon') ?: asset('assets/image/logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ site_favicon_url() }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 <body data-admin-shell="true" class="admin-shell min-h-full flex flex-col justify-center items-center p-4 relative">
     <div class="absolute inset-0 bg-architectural-grid opacity-50 pointer-events-none"></div>
@@ -17,8 +17,11 @@
     <div class="w-full max-w-md relative z-10 space-y-6">
         {{-- Brand Header --}}
         <div class="text-center space-y-3">
-            <a href="{{ route('home') }}" class="inline-flex items-center justify-center" aria-label="{{ setting('site_name', 'Andrew.DevLog') }}">
-                <img src="{{ asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png')) }}" alt="{{ setting('site_name', 'Andrew.DevLog') }} Studio" class="h-12 w-auto object-contain">
+            <a href="{{ route('home') }}" class="inline-flex items-center justify-center" aria-label="{{ setting('site_name') ?: 'Andrew.DevLog' }}">
+                <picture>
+                    <source type="image/webp" srcset="{{ asset('assets/image/optimized/logo-studio-288.webp') }} 288w, {{ asset('assets/image/optimized/logo-studio-576.webp') }} 576w" sizes="144px">
+                    <img src="{{ asset('assets/image/optimized/logo-studio-576.png') }}" alt="{{ setting('site_name') ?: 'Andrew.DevLog' }} Studio" width="144" height="48" decoding="async" class="h-12 w-auto object-contain">
+                </picture>
             </a>
             <div>
                 <h1 class="font-display text-2xl font-bold text-slate-900 tracking-tight">Masuk ke Admin Console</h1>

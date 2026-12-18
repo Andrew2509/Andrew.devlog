@@ -7,8 +7,10 @@
         ['label' => 'Joki', 'url' => route('joki'), 'active' => Request::is('joki*')],
         ['label' => 'Blog', 'url' => route('blog'), 'active' => Request::is('blog*')],
     ];
-    $siteName = setting('site_name', 'Andrew.DevLog');
-    $brandLogo = asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
+    $siteName = setting('site_name') ?: 'Andrew.DevLog';
+    $brandLogoWebp288 = asset('assets/image/optimized/logo-studio-288.webp');
+    $brandLogoWebp576 = asset('assets/image/optimized/logo-studio-576.webp');
+    $brandLogoFallback = asset('assets/image/optimized/logo-studio-576.png');
 @endphp
 
 <header id="main-nav"
@@ -22,7 +24,10 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
         <!-- Brand Logo (Full Image) -->
         <a href="{{ route('home') }}" class="inline-flex items-center group shrink-0 focus:outline-none" aria-label="{{ $siteName }}">
-            <img src="{{ $brandLogo }}" alt="{{ $siteName }} Studio" class="h-10 sm:h-11 lg:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]">
+            <picture>
+                <source type="image/webp" srcset="{{ $brandLogoWebp288 }} 288w, {{ $brandLogoWebp576 }} 576w" sizes="144px">
+                <img src="{{ $brandLogoFallback }}" alt="{{ $siteName }} Studio" width="144" height="48" decoding="async" class="h-10 sm:h-11 lg:h-12 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]">
+            </picture>
         </a>
 
         <!-- Clean Floating Desktop Navigation -->
@@ -40,11 +45,11 @@
             <!-- Command Search Trigger -->
             <button type="button"
                     onclick="openSearch()"
-                    aria-label="Cari layanan, portofolio, atau artikel"
-                    class="h-10 px-3 sm:px-3.5 flex items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] hover:bg-white text-[#737373] hover:text-[#111111] hover:border-zinc-300 transition-all text-xs font-medium cursor-pointer">
-                <i data-lucide="search" class="w-4 h-4 shrink-0 text-zinc-400"></i>
-                <span class="hidden sm:inline text-zinc-400 pr-2">Cari sesuatu...</span>
-                <kbd class="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-zinc-500 bg-white border border-[#E5E7EB] rounded shadow-2xs">Ctrl K</kbd>
+                    class="h-10 px-3 sm:px-3.5 flex items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] hover:bg-white text-[#525252] hover:text-[#111111] hover:border-zinc-300 transition-all text-xs font-medium cursor-pointer">
+                <i data-lucide="search" aria-hidden="true" class="w-4 h-4 shrink-0 text-zinc-500"></i>
+                <span class="sr-only sm:hidden">Cari sesuatu</span>
+                <span class="hidden sm:inline text-zinc-600 pr-2">Cari sesuatu...</span>
+                <kbd aria-hidden="true" class="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-zinc-600 bg-white border border-[#E5E7EB] rounded shadow-2xs">Ctrl K</kbd>
             </button>
 
             <!-- Primary CTA -->
@@ -93,7 +98,10 @@
                 <!-- Drawer Header with Dedicated Close Button -->
                 <div class="h-16 px-5 border-b border-zinc-200 flex items-center justify-between shrink-0">
                     <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="inline-flex items-center" aria-label="{{ $siteName }}">
-                        <img src="{{ $brandLogo }}" alt="{{ $siteName }} Studio" class="h-9 w-auto object-contain">
+                        <picture>
+                            <source type="image/webp" srcset="{{ $brandLogoWebp288 }} 288w, {{ $brandLogoWebp576 }} 576w" sizes="108px">
+                            <img src="{{ $brandLogoFallback }}" alt="{{ $siteName }} Studio" width="108" height="36" loading="lazy" decoding="async" class="h-9 w-auto object-contain">
+                        </picture>
                     </a>
                     <button type="button"
                             @click="mobileMenuOpen = false"

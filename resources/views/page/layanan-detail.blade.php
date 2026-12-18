@@ -55,7 +55,10 @@
 @section('content')
 @php
     $waNumber = whatsapp_number();
-    $customSolutionBanner = asset('assets/image/' . rawurlencode('Banner Teknologi Biru dengan Pria Bersuit.png'));
+    $bannerWebp640 = asset('assets/image/optimized/pricing-banner-640.webp');
+    $bannerWebp1120 = asset('assets/image/optimized/pricing-banner-1120.webp');
+    $bannerWebp1600 = asset('assets/image/optimized/pricing-banner-1600.webp');
+    $bannerFallback = asset('assets/image/' . rawurlencode('Banner Teknologi Biru dengan Pria Bersuit.png'));
     $packagesMeta = collect($presentedPackages)->map(fn ($pkg) => [
         'id' => $pkg['id'],
         'haystack' => $pkg['search_haystack'],
@@ -518,7 +521,7 @@
                                    target="_blank"
                                    rel="noopener noreferrer"
                                    class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-sm font-semibold transition-colors">
-                                    <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i>
+                                    <x-brand-icon name="whatsapp" class="w-4 h-4 text-emerald-600" />
                                     <span>Chat WhatsApp</span>
                                 </a>
                             </div>
@@ -712,13 +715,18 @@
     <section class="py-14 sm:py-16 bg-white border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="rounded-3xl bg-gradient-to-br from-[#F8FBFF] via-white to-[#EFF6FF] border border-blue-200/80 shadow-[0_24px_60px_-24px_rgba(37,99,235,0.22)] relative overflow-hidden lg:min-h-[390px] flex flex-col lg:flex-row lg:items-center">
-                <img
-                    src="{{ $customSolutionBanner }}"
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    class="hidden lg:block absolute inset-0 w-full h-full object-cover object-[right_18%] pointer-events-none select-none"
-                >
+                <picture aria-hidden="true" class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none select-none">
+                    <source type="image/webp" srcset="{{ $bannerWebp1120 }} 1120w, {{ $bannerWebp1600 }} 1600w" sizes="1280px">
+                    <img
+                        src="{{ $bannerFallback }}"
+                        alt=""
+                        width="1120"
+                        height="560"
+                        loading="lazy"
+                        decoding="async"
+                        class="w-full h-full object-cover object-[right_18%]"
+                    >
+                </picture>
                 <div
                     class="hidden lg:block absolute inset-0 bg-gradient-to-r from-white/92 via-white/55 via-[38%] to-transparent to-[60%] pointer-events-none"
                     aria-hidden="true"
@@ -748,19 +756,25 @@
                            target="_blank"
                            rel="noopener noreferrer"
                            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/95 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-[#0F172A] hover:text-emerald-800 text-sm font-semibold shadow-2xs transition-all">
-                            <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i>
+                            <x-brand-icon name="whatsapp" class="w-4 h-4 text-emerald-600" />
                             <span>Konsultasi WhatsApp</span>
                         </a>
                     </div>
                 </div>
 
                 <div class="lg:hidden relative w-full border-t border-blue-100/80 overflow-hidden">
-                    <img
-                        src="{{ $customSolutionBanner }}"
-                        alt="Penawaran Khusus {{ $currentCategory->display_name }} Andrew.DevLog Studio"
-                        loading="lazy"
-                        class="w-full aspect-[2/1] object-cover object-right-top block"
-                    >
+                    <picture>
+                        <source type="image/webp" srcset="{{ $bannerWebp640 }} 640w, {{ $bannerWebp1120 }} 1120w" sizes="(max-width: 639px) 100vw, 768px">
+                        <img
+                            src="{{ $bannerFallback }}"
+                            alt="Penawaran Khusus {{ $currentCategory->display_name }} Andrew.DevLog Studio"
+                            width="640"
+                            height="320"
+                            loading="lazy"
+                            decoding="async"
+                            class="w-full aspect-[2/1] object-cover object-right-top block"
+                        >
+                    </picture>
                 </div>
             </div>
         </div>

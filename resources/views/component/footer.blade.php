@@ -1,7 +1,19 @@
 @php
-    $siteName = setting('site_name', 'Andrew.DevLog');
-    $brandLogo = asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
-    $footerCategories = \App\Models\ServiceCategory::whereNull('parent_id')->orderBy('order')->take(5)->get();
+    $siteName = setting('site_name') ?: 'Andrew.DevLog';
+    $brandLogoWebp288 = asset('assets/image/optimized/logo-studio-288.webp');
+    $brandLogoWebp576 = asset('assets/image/optimized/logo-studio-576.webp');
+    $brandLogoFallback = asset('assets/image/optimized/logo-studio-576.png');
+    $footerCategories = \Illuminate\Support\Facades\Cache::remember('app.footer_categories.v1', 600, function () {
+        return \App\Models\ServiceCategory::whereNull('parent_id')
+            ->orderBy('order')
+            ->take(5)
+            ->get()
+            ->map(fn ($category) => [
+                'slug' => $category->slug,
+                'display_name' => $category->display_name,
+            ])
+            ->all();
+    });
 @endphp
 
 <footer class="bg-zinc-950 text-zinc-400 border-t border-zinc-900">
@@ -11,7 +23,10 @@
             <!-- Brand Info -->
             <div class="lg:col-span-4 space-y-5">
                 <a href="{{ route('home') }}" class="inline-flex items-center px-4 py-2 rounded-xl bg-white/95 hover:bg-white transition-colors shadow-sm group" aria-label="{{ $siteName }}">
-                    <img src="{{ $brandLogo }}" alt="{{ $siteName }} Studio" class="h-9 sm:h-10 w-auto object-contain">
+                    <picture>
+                        <source type="image/webp" srcset="{{ $brandLogoWebp288 }} 288w, {{ $brandLogoWebp576 }} 576w" sizes="120px">
+                        <img src="{{ $brandLogoFallback }}" alt="{{ $siteName }} Studio" width="120" height="40" loading="lazy" decoding="async" class="h-9 sm:h-10 w-auto object-contain">
+                    </picture>
                 </a>
 
                 <p class="text-sm leading-relaxed text-zinc-400 max-w-sm">
@@ -21,32 +36,32 @@
                 <div class="flex flex-wrap items-center gap-2.5 pt-1">
                     @if(setting('social_github'))
                         <a href="{{ setting('social_github') }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
-                            <i class="fa-brands fa-github text-sm"></i>
+                            <x-brand-icon name="github" class="w-4 h-4" />
                         </a>
                     @endif
                     @if(setting('social_instagram'))
                         <a href="{{ setting('social_instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
-                            <i class="fa-brands fa-instagram text-sm"></i>
+                            <x-brand-icon name="instagram" class="w-4 h-4" />
                         </a>
                     @endif
                     @if(setting('social_linkedin'))
                         <a href="{{ setting('social_linkedin') }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
-                            <i class="fa-brands fa-linkedin-in text-sm"></i>
+                            <x-brand-icon name="linkedin" class="w-4 h-4" />
                         </a>
                     @endif
                     @if(setting('social_tiktok'))
                         <a href="{{ setting('social_tiktok') }}" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
-                            <i class="fa-brands fa-tiktok text-sm"></i>
+                            <x-brand-icon name="tiktok" class="w-4 h-4" />
                         </a>
                     @endif
                     @if(setting('social_facebook'))
                         <a href="{{ setting('social_facebook') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
-                            <i class="fa-brands fa-facebook-f text-sm"></i>
+                            <x-brand-icon name="facebook" class="w-4 h-4" />
                         </a>
                     @endif
                     @if(setting('social_twitter'))
                         <a href="{{ setting('social_twitter') }}" target="_blank" rel="noopener noreferrer" aria-label="X / Twitter" class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors">
-                            <i class="fa-brands fa-x-twitter text-sm"></i>
+                            <x-brand-icon name="x" class="w-4 h-4" />
                         </a>
                     @endif
                 </div>
@@ -54,11 +69,11 @@
 
             <!-- Layanan -->
             <div class="lg:col-span-3">
-                <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500 mb-4">Layanan</h3>
+                <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-400 mb-4">Layanan</h3>
                 <ul class="space-y-2.5 text-sm">
                     @forelse($footerCategories as $category)
                         <li>
-                            <a href="{{ route('harga.layanan', $category->slug) }}" class="hover:text-white transition-colors">{{ $category->display_name }}</a>
+                            <a href="{{ route('harga.layanan', $category['slug']) }}" class="hover:text-white transition-colors">{{ $category['display_name'] }}</a>
                         </li>
                     @empty
                         <li><a href="{{ route('harga') }}" class="hover:text-white transition-colors">Pembuatan Website</a></li>
@@ -71,7 +86,7 @@
 
             <!-- Eksplorasi -->
             <div class="lg:col-span-2">
-                <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500 mb-4">Navigasi</h3>
+                <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-400 mb-4">Navigasi</h3>
                 <ul class="space-y-2.5 text-sm">
                     <li><a href="{{ route('portfolio') }}" class="hover:text-white transition-colors">Portofolio</a></li>
                     <li><a href="{{ route('templates') }}" class="hover:text-white transition-colors">Katalog Template</a></li>
@@ -84,7 +99,7 @@
 
             <!-- Kontak -->
             <div class="lg:col-span-3">
-                <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500 mb-4">Kontak</h3>
+                <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-400 mb-4">Kontak</h3>
                 <ul class="space-y-3 text-sm">
                     <li class="flex items-start gap-2.5">
                         <i data-lucide="map-pin" class="w-4 h-4 text-primary-light shrink-0 mt-0.5"></i>
@@ -113,13 +128,13 @@
         </div>
 
         <!-- Bottom Copyright -->
-        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
             <div>
-                {!! setting('footer_copyright', '&copy; ' . date('Y') . ' ' . e($siteName) . '. All rights reserved.') !!}
+                {!! setting('footer_copyright') ?: ('&copy; ' . date('Y') . ' ' . e($siteName) . '. All rights reserved.') !!}
             </div>
             <div class="flex items-center gap-6">
-                <a href="{{ route('privacy') }}" class="hover:text-zinc-300 transition-colors">Kebijakan Privasi</a>
-                <a href="{{ route('terms') }}" class="hover:text-zinc-300 transition-colors">Syarat &amp; Ketentuan</a>
+                <a href="{{ route('privacy') }}" class="hover:text-white transition-colors">Kebijakan Privasi</a>
+                <a href="{{ route('terms') }}" class="hover:text-white transition-colors">Syarat &amp; Ketentuan</a>
             </div>
         </div>
     </div>

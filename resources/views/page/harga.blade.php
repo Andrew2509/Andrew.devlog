@@ -32,8 +32,12 @@
 
 @section('content')
 @php
-    $brandLogo = asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
-    $customSolutionBanner = asset('assets/image/' . rawurlencode('Banner Teknologi Biru dengan Pria Bersuit.png'));
+    $brandLogoWebp = asset('assets/image/optimized/logo-studio-288.webp');
+    $brandLogoFallback = asset('assets/image/optimized/logo-studio-576.png');
+    $bannerWebp640 = asset('assets/image/optimized/pricing-banner-640.webp');
+    $bannerWebp1120 = asset('assets/image/optimized/pricing-banner-1120.webp');
+    $bannerWebp1600 = asset('assets/image/optimized/pricing-banner-1600.webp');
+    $bannerFallback = asset('assets/image/' . rawurlencode('Banner Teknologi Biru dengan Pria Bersuit.png'));
     $whatsappConsultUrl = whatsapp_url('Halo Andrew.DevLog Studio, saya ingin konsultasi gratis mengenai layanan dan estimasi harga proyek saya.');
     $orderingSteps = [
         [
@@ -148,7 +152,10 @@
                         <div class="px-5 py-4 bg-[#0F172A] text-white flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="px-2 py-1 rounded-lg bg-white/95 inline-flex items-center shrink-0">
-                                    <img src="{{ $brandLogo }}" alt="Andrew.DevLog Studio" class="h-5 w-auto object-contain">
+                                    <picture>
+                                        <source type="image/webp" srcset="{{ $brandLogoWebp }}">
+                                        <img src="{{ $brandLogoFallback }}" alt="Andrew.DevLog Studio" width="60" height="20" decoding="async" class="h-5 w-auto object-contain">
+                                    </picture>
                                 </span>
                                 <span class="font-mono text-[11px] text-slate-300 truncate">pricing.catalog</span>
                             </div>
@@ -370,13 +377,18 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="rounded-3xl bg-gradient-to-br from-[#F8FBFF] via-white to-[#EFF6FF] border border-blue-200/80 shadow-[0_24px_60px_-24px_rgba(37,99,235,0.22)] relative overflow-hidden lg:min-h-[410px] flex flex-col lg:flex-row lg:items-center">
                 <!-- Desktop Full-Bleed Banner Background (Subject clearly framed on right) -->
-                <img
-                    src="{{ $customSolutionBanner }}"
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    class="hidden lg:block absolute inset-0 w-full h-full object-cover object-[right_18%] pointer-events-none select-none"
-                >
+                <picture aria-hidden="true" class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none select-none">
+                    <source type="image/webp" srcset="{{ $bannerWebp1120 }} 1120w, {{ $bannerWebp1600 }} 1600w" sizes="1280px">
+                    <img
+                        src="{{ $bannerFallback }}"
+                        alt=""
+                        width="1120"
+                        height="560"
+                        loading="lazy"
+                        decoding="async"
+                        class="w-full h-full object-cover object-[right_18%]"
+                    >
+                </picture>
                 <!-- Soft Left Readability Wash (Leaves right character & 3D UI crisp and unobstructed) -->
                 <div
                     class="hidden lg:block absolute inset-0 bg-gradient-to-r from-white/92 via-white/55 via-[38%] to-transparent to-[60%] pointer-events-none"
@@ -408,7 +420,7 @@
                            target="_blank"
                            rel="noopener noreferrer"
                            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white/95 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-[#0F172A] hover:text-emerald-800 text-sm font-semibold shadow-2xs transition-all">
-                            <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i>
+                            <x-brand-icon name="whatsapp" class="w-4 h-4 text-emerald-600" />
                             <span>Konsultasi WhatsApp</span>
                         </a>
                     </div>
@@ -416,12 +428,18 @@
 
                 <!-- Mobile / Tablet Unobstructed Banner Preview -->
                 <div class="lg:hidden relative w-full border-t border-blue-100/80 overflow-hidden">
-                    <img
-                        src="{{ $customSolutionBanner }}"
-                        alt="Konsultasi Solusi Digital Kustom Andrew.DevLog Studio"
-                        loading="lazy"
-                        class="w-full aspect-[2/1] object-cover object-right-top block"
-                    >
+                    <picture>
+                        <source type="image/webp" srcset="{{ $bannerWebp640 }} 640w, {{ $bannerWebp1120 }} 1120w" sizes="(max-width: 639px) 100vw, 768px">
+                        <img
+                            src="{{ $bannerFallback }}"
+                            alt="Konsultasi Solusi Digital Kustom Andrew.DevLog Studio"
+                            width="640"
+                            height="320"
+                            loading="lazy"
+                            decoding="async"
+                            class="w-full aspect-[2/1] object-cover object-right-top block"
+                        >
+                    </picture>
                 </div>
             </div>
         </div>
@@ -521,7 +539,7 @@
                        target="_blank"
                        rel="noopener noreferrer"
                        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-emerald-50 text-[#0F172A] hover:text-emerald-800 border border-slate-200 hover:border-emerald-200 text-sm font-semibold transition-colors">
-                        <i class="fa-brands fa-whatsapp text-emerald-600 text-base"></i>
+                        <x-brand-icon name="whatsapp" class="w-4 h-4 text-emerald-600" />
                         <span>Chat WhatsApp</span>
                     </a>
                 </div>

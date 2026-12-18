@@ -63,7 +63,7 @@
                         </div>
                     </a>
                     <a href="{{ whatsapp_url() }}" target="_blank" rel="noopener noreferrer" class="p-4 rounded-xl bg-zinc-50 border border-zinc-200 hover:border-emerald-400 flex items-center gap-3 transition-colors">
-                        <i class="fa-brands fa-whatsapp text-emerald-600 text-xl shrink-0"></i>
+                        <x-brand-icon name="whatsapp" class="w-5 h-5 text-emerald-600 shrink-0" />
                         <div class="min-w-0">
                             <p class="font-mono text-[10px] uppercase tracking-wider text-zinc-400">WhatsApp</p>
                             <p class="text-sm font-semibold text-zinc-950 truncate">{{ whatsapp_display() }}</p>

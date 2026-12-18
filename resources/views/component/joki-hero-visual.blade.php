@@ -20,11 +20,15 @@
                     role="img"
                     class="hero-globe-img w-full h-full block"></canvas>
             <noscript>
-                <img src="{{ asset('assets/image/hero-digital-globe.png') }}"
-                     alt="Digital Globe 3D"
-                     width="1536"
-                     height="1024"
-                     class="hero-globe-img w-full h-full object-contain block" />
+                <picture>
+                    <source type="image/webp" srcset="{{ asset('assets/image/optimized/hero-digital-globe-768.webp') }}">
+                    <img src="{{ asset('assets/image/hero-digital-globe.png') }}"
+                         alt="Digital Globe 3D"
+                         width="768"
+                         height="512"
+                         decoding="async"
+                         class="hero-globe-img w-full h-full object-contain block" />
+                </picture>
             </noscript>
         </div>
     </div>
@@ -38,14 +42,19 @@
     <div data-hero-laptop-parallax
          class="hero-laptop-layer absolute z-[4] pointer-events-none flex items-center justify-center">
         <div data-hero-laptop-float class="w-full h-full will-change-transform">
-            <img src="{{ asset('assets/image/hero-laptop-3d.png') }}"
-                 alt="Andrew.DevLog Software Development Workspace"
-                 width="1536"
-                 height="1024"
-                 decoding="async"
-                 fetchpriority="high"
-                 draggable="false"
-                 class="hero-laptop-img w-full h-full object-contain block" />
+            <picture>
+                <source type="image/webp"
+                        srcset="{{ asset('assets/image/optimized/hero-laptop-3d-480.webp') }} 480w, {{ asset('assets/image/optimized/hero-laptop-3d-768.webp') }} 768w, {{ asset('assets/image/optimized/hero-laptop-3d-1152.webp') }} 1152w"
+                        sizes="(max-width: 639px) 355px, (max-width: 1023px) 465px, 600px" />
+                <img src="{{ asset('assets/image/optimized/hero-laptop-3d-768.png') }}"
+                     alt="Andrew.DevLog Software Development Workspace"
+                     width="768"
+                     height="512"
+                     decoding="async"
+                     fetchpriority="high"
+                     draggable="false"
+                     class="hero-laptop-img w-full h-full object-contain block" />
+            </picture>
         </div>
     </div>
 

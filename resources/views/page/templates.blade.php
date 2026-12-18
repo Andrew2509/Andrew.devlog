@@ -91,7 +91,10 @@
                                 @if($thumbnail)
                                     <img src="{{ $thumbnail }}"
                                          alt="{{ $template->name }}"
+                                         width="640"
+                                         height="400"
                                          loading="lazy"
+                                         decoding="async"
                                          x-show="!imgFailed"
                                          x-on:error="imgFailed = true"
                                          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
@@ -208,7 +211,7 @@
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3 shrink-0 relative z-10">
                     <a href="{{ whatsapp_url('Halo Andrew.DevLog, saya ingin konsultasi terkait template website.') }}" data-magnetic data-cursor="Chat" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold transition-colors">
-                        <i class="fa-brands fa-whatsapp"></i>
+                        <x-brand-icon name="whatsapp" class="w-4 h-4" />
                         <span>Konsultasi via WhatsApp</span>
                     </a>
                     <a href="{{ route('harga') }}" data-magnetic data-cursor="Harga" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors">

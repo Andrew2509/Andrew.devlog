@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 
 Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/media/brand/{type}', [App\Http\Controllers\MediaController::class, 'brand'])
+    ->whereIn('type', ['logo', 'footer-logo', 'favicon'])
+    ->name('media.brand');
 Route::get('/portofolio', [App\Http\Controllers\HomeController::class, 'portfolio'])->name('portfolio');
 Route::get('/templates', [App\Http\Controllers\HomeController::class, 'templates'])->name('templates');
 

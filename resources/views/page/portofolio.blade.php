@@ -86,7 +86,10 @@
                                 @if($portfolio->image_url)
                                     <img src="{{ $portfolio->image_url }}"
                                          alt="{{ $portfolio->title }}"
+                                         width="640"
+                                         height="400"
                                          loading="lazy"
+                                         decoding="async"
                                          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
                                 @else
                                     @include('component.project-preview', [
@@ -182,7 +185,7 @@
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </a>
                     <a href="{{ whatsapp_url('Halo Andrew.DevLog, saya tertarik membuat proyek baru.') }}" data-magnetic data-cursor="Chat" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-white text-sm font-semibold transition-colors">
-                        <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                        <x-brand-icon name="whatsapp" class="w-4 h-4 text-emerald-400" />
                         <span>Konsultasi WhatsApp</span>
                     </a>
                 </div>

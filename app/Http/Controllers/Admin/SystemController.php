@@ -14,7 +14,8 @@ class SystemController extends Controller
     public function clearCache()
     {
         try {
-            // Clear route, view, config, and compiled caches
+            // Clear route, view, config, setting, and compiled caches
+            \App\Models\Setting::clearCache();
             Artisan::call('optimize:clear');
             
             return back()->with('success', 'Sistem berhasil disegarkan! Cache rute, tampilan, dan konfigurasi telah dibersihkan.');

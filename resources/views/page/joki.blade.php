@@ -188,7 +188,21 @@
     ];
 @endphp
 
+@section('needs_fontawesome', '1')
+
 @section('head')
+<link rel="preload"
+      as="image"
+      type="image/webp"
+      imagesrcset="{{ asset('assets/image/optimized/hero-background-640.webp') }} 640w, {{ asset('assets/image/optimized/hero-background-1024.webp') }} 1024w"
+      imagesizes="100vw"
+      fetchpriority="high">
+<link rel="preload"
+      as="image"
+      type="image/webp"
+      imagesrcset="{{ asset('assets/image/optimized/hero-laptop-3d-480.webp') }} 480w, {{ asset('assets/image/optimized/hero-laptop-3d-768.webp') }} 768w, {{ asset('assets/image/optimized/hero-laptop-3d-1152.webp') }} 1152w"
+      imagesizes="(max-width: 639px) 355px, (max-width: 1023px) 465px, 600px"
+      fetchpriority="high">
 <script type="application/ld+json">
 {
   "@@context": "https://schema.org",
@@ -240,8 +254,19 @@
          1. HERO SECTION — DEVELOPMENT EXPERIENCE (2 COLUMNS)
          ===================================================== --}}
     <section id="hero-section"
-             style="--hero-bg-image: url('{{ asset('assets/image/hero-background.jpg') }}');"
-             class="relative hero-exact-bg overflow-hidden border-b border-[#E2E8F0]">
+             class="relative hero-exact-bg has-hero-bg-img overflow-hidden border-b border-[#E2E8F0]">
+        <picture aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none z-0 block">
+            <source type="image/webp"
+                    srcset="{{ asset('assets/image/optimized/hero-background-640.webp') }} 640w, {{ asset('assets/image/optimized/hero-background-1024.webp') }} 1024w"
+                    sizes="100vw">
+            <img src="{{ asset('assets/image/hero-background.jpg') }}"
+                 alt=""
+                 width="1024"
+                 height="576"
+                 fetchpriority="high"
+                 decoding="sync"
+                 class="w-full h-full object-cover object-[64%_top] sm:object-[60%_top] lg:object-top select-none" />
+        </picture>
         {{-- Readability protection scrim on left & mobile --}}
         <div aria-hidden="true" class="absolute inset-0 pointer-events-none z-0 bg-gradient-to-b from-white/78 via-white/55 to-white/95 lg:bg-[radial-gradient(ellipse_52%_72%_at_24%_48%,rgba(255,255,255,0.88)_0%,rgba(255,255,255,0.52)_58%,transparent_100%)]"></div>
 
@@ -642,7 +667,7 @@
                            rel="noopener noreferrer"
                            data-magnetic
                            class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#0B1120] hover:bg-[#2563EB] text-white text-sm font-semibold transition-all shadow-sm">
-                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <x-brand-icon name="whatsapp" class="w-4 h-4" />
                             <span>Mulai Konsultasi</span>
                         </a>
                         <button type="button"

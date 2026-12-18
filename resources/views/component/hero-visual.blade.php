@@ -22,15 +22,12 @@
                     <stop offset="68%" stop-color="#DBEAFE" stop-opacity="0.65" />
                     <stop offset="100%" stop-color="#60A5FA" stop-opacity="0" />
                 </linearGradient>
-                <filter id="heroOrbitSoftBlur" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="2.4" />
-                </filter>
             </defs>
             <path d="M 68 308 C 90 198, 290 112, 578 168"
                   stroke="url(#heroOrbitBackGrad)"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  filter="url(#heroOrbitSoftBlur)" />
+                  stroke-width="3.2"
+                  stroke-opacity="0.7"
+                  stroke-linecap="round" />
         </svg>
     </div>
 
@@ -43,11 +40,15 @@
                     role="img"
                     class="hero-globe-img w-full h-full block"></canvas>
             <noscript>
-                <img src="{{ asset('assets/image/hero-digital-globe.png') }}"
-                     alt="Digital Globe 3D Andrew.DevLog"
-                     width="1536"
-                     height="1024"
-                     class="hero-globe-img w-full h-full object-contain block" />
+                <picture>
+                    <source type="image/webp" srcset="{{ asset('assets/image/optimized/hero-digital-globe-768.webp') }}">
+                    <img src="{{ asset('assets/image/hero-digital-globe.png') }}"
+                         alt="Digital Globe 3D Andrew.DevLog"
+                         width="768"
+                         height="512"
+                         decoding="async"
+                         class="hero-globe-img w-full h-full object-contain block" />
+                </picture>
             </noscript>
         </div>
     </div>
@@ -61,14 +62,19 @@
     <div data-hero-laptop-parallax
          class="hero-laptop-layer absolute z-[4] pointer-events-none flex items-center justify-center">
         <div data-hero-laptop-float class="w-full h-full will-change-transform">
-            <img src="{{ asset('assets/image/hero-laptop-3d.png') }}"
-                 alt="Andrew.DevLog 3D Coding Workspace Laptop"
-                 width="1536"
-                 height="1024"
-                 decoding="async"
-                 fetchpriority="high"
-                 draggable="false"
-                 class="hero-laptop-img w-full h-full object-contain block" />
+            <picture>
+                <source type="image/webp"
+                        srcset="{{ asset('assets/image/optimized/hero-laptop-3d-480.webp') }} 480w, {{ asset('assets/image/optimized/hero-laptop-3d-640.webp') }} 640w, {{ asset('assets/image/optimized/hero-laptop-3d-768.webp') }} 768w, {{ asset('assets/image/optimized/hero-laptop-3d-1152.webp') }} 1152w"
+                        sizes="(max-width: 639px) 350px, (max-width: 1023px) 465px, 600px" />
+                <img src="{{ asset('assets/image/optimized/hero-laptop-3d-768.png') }}"
+                     alt="Andrew.DevLog 3D Coding Workspace Laptop"
+                     width="768"
+                     height="512"
+                     decoding="async"
+                     fetchpriority="high"
+                     draggable="false"
+                     class="hero-laptop-img w-full h-full object-contain block" />
+            </picture>
         </div>
     </div>
 
@@ -103,13 +109,10 @@
                 </linearGradient>
                 <linearGradient id="heroOrbitFrontBloom" x1="8%" y1="60%" x2="96%" y2="42%">
                     <stop offset="0%" stop-color="#2563EB" stop-opacity="0" />
-                    <stop offset="35%" stop-color="#38BDF8" stop-opacity="0.34" />
-                    <stop offset="65%" stop-color="#60A5FA" stop-opacity="0.4" />
+                    <stop offset="35%" stop-color="#38BDF8" stop-opacity="0.28" />
+                    <stop offset="65%" stop-color="#60A5FA" stop-opacity="0.34" />
                     <stop offset="100%" stop-color="#2563EB" stop-opacity="0" />
                 </linearGradient>
-                <filter id="heroOrbitBloomFilter" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="4.5" />
-                </filter>
                 <radialGradient id="heroOrbitPulseDot" cx="50%" cy="50%" r="50%">
                     <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
                     <stop offset="45%" stop-color="#93C5FD" stop-opacity="0.75" />
@@ -120,9 +123,8 @@
             {{-- Soft Blue Bloom Trail --}}
             <path d="M 48 316 C 188 398, 466 376, 594 214"
                   stroke="url(#heroOrbitFrontBloom)"
-                  stroke-width="8"
-                  stroke-linecap="round"
-                  filter="url(#heroOrbitBloomFilter)" />
+                  stroke-width="9"
+                  stroke-linecap="round" />
 
             {{-- Crisp Thin Luminous Core Line --}}
             <path id="hero-orbit-front-path"

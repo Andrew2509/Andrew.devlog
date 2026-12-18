@@ -19,7 +19,7 @@
     <div class="rounded-2xl bg-[#0B1120] border border-slate-800 overflow-hidden shadow-[0_20px_44px_-24px_rgba(11,17,32,0.5)]">
         <div class="px-4 py-3 bg-slate-900/90 border-b border-white/10 flex items-center justify-between gap-3">
             <span class="font-mono text-[11px] font-semibold text-[#93C5FD] flex items-center gap-2">
-                <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i>
+                <x-brand-icon name="whatsapp" class="w-4 h-4 text-emerald-400" />
                 <span>Preview Pesan WhatsApp</span>
             </span>
             <button type="button"
@@ -46,7 +46,7 @@
                 id="joki-send-wa-btn"
                 @click="sendOrder()"
                 class="w-full py-4 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm sm:text-base font-semibold transition-all shadow-[0_14px_30px_-14px_rgba(5,150,105,0.65)] flex items-center justify-center gap-2.5 cursor-pointer">
-            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <x-brand-icon name="whatsapp" class="w-5 h-5" />
             <span>Kirim Brief via WhatsApp</span>
         </button>
 

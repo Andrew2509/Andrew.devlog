@@ -91,6 +91,8 @@ class SettingController extends Controller
             }
         }
 
+        Setting::clearCache();
+
         return redirect()->back()->with('success', 'Pengaturan website berhasil diperbarui.');
     }
 }

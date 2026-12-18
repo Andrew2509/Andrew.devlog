@@ -7,16 +7,15 @@
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Admin Dashboard - ' . setting('site_name', 'Andrew.DevLog'))</title>
 
-    @if(setting('site_favicon'))
-        <link rel="icon" type="image/png" href="{{ setting('site_favicon') }}">
-    @endif
+    <link rel="icon" type="image/png" href="{{ site_favicon_url() }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/admin.css', 'resources/js/admin.js'])
     @stack('styles')
 </head>
 @php
@@ -33,8 +32,8 @@
     $userInitials = $currentUser ? strtoupper(mb_substr($currentUser->name, 0, 2)) : 'AD';
     $sosmedActive = request()->routeIs('admin.sosmed.*');
     $aiActive = request()->routeIs('admin.ai.*');
-    $siteName = setting('site_name', 'Andrew.DevLog');
-    $brandLogo = asset('assets/image/' . rawurlencode('Logo Modern Andrew.DevLog Studio.png'));
+    $siteName = setting('site_name') ?: 'Andrew.DevLog';
+    $brandLogo = asset('assets/image/optimized/logo-studio-288.webp');
 @endphp
 <body
     data-admin-shell="true"

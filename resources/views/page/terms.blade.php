@@ -57,7 +57,7 @@
                 </div>
                 <div class="flex flex-wrap gap-3">
                     <a href="{{ whatsapp_url('Halo Andrew.DevLog, saya ingin menanyakan mengenai Syarat & Ketentuan.') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
-                        <i class="fa-brands fa-whatsapp"></i>
+                        <x-brand-icon name="whatsapp" class="w-4 h-4" />
                         <span>Chat WhatsApp</span>
                     </a>
                     <a href="mailto:{{ site_email() }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-primary text-white text-xs font-semibold transition-colors">
