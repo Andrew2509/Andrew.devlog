@@ -36,6 +36,17 @@
     <form action="{{ route('admin.portfolio.store') }}" method="POST" enctype="multipart/form-data" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
 
+        <x-admin.ai-autofill
+            form-type="portfolio"
+            title="✨ Isi Form Portfolio Otomatis dengan AI"
+            description="Ceritakan singkat proyek yang telah dikerjakan. AI akan menyusun judul, kategori, deskripsi studi kasus, dan pengaturan featured secara otomatis."
+            placeholder="Proyek pembuatan website company profile dan katalog produk untuk klinik kecantikan di Surabaya menggunakan Laravel dan Tailwind CSS, jadikan proyek unggulan di beranda."
+            :examples="[
+                'Web Company Profile + Katalog' => 'Proyek pembuatan website company profile dan katalog produk untuk brand kopi lokal menggunakan Laravel, Tailwind CSS, dan optimasi SEO, tandai sebagai featured.',
+                'Sistem Manajemen Inventory' => 'Aplikasi web manajemen stok dan kasir untuk distributor bahan bangunan dengan laporan PDF/Excel dan multi-role admin.',
+            ]"
+        />
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             {{-- Left: Details --}}
             <div class="space-y-5">

@@ -34,6 +34,13 @@
     <form action="{{ route('admin.sosmed.about.update') }}" method="POST" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
 
+        <x-admin.ai-autofill
+            form-type="sosmed_about"
+            title="✨ Susun Profil & Biografi Otomatis dengan AI"
+            description="Ceritakan singkat identitas, spesialisasi, dan gaya komunikasi yang diinginkan. AI akan menyusun nama, tagline, lokasi, dan teks About Me halaman /me."
+            placeholder="Buat profil profesional untuk Andrew.DevLog Studio berbasis di Surabaya yang fokus pada pembuatan website modern, aplikasi mobile, dan solusi digital UMKM dengan gaya hangat dan terpercaya."
+        />
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
                 <label for="name" class="admin-label">Nama Lengkap <span class="text-red-500">*</span></label>

@@ -24,6 +24,14 @@
     <form action="{{ route('admin.joki.packages.store', $service) }}" method="POST" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
 
+        <x-admin.ai-autofill
+            form-type="joki_package"
+            title="✨ Isi Form Paket Joki Otomatis dengan AI"
+            description="Jelaskan paket pengerjaan untuk layanan {{ $service->title }}. AI akan menyusun nama paket, estimasi harga, deskripsi, dan daftar fitur otomatis."
+            placeholder="Buatkan paket menengah untuk sistem CRUD lengkap dengan login multi-role, dashboard statistik, dokumentasi instalasi, dan 2x revisi minor."
+            :context="['joki_service_id' => $service->id]"
+        />
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
                 <label for="title" class="admin-label">Nama Paket <span class="text-red-500">*</span></label>

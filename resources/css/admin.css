@@ -6,6 +6,7 @@
 @source '../views/layouts/admin.blade.php';
 @source '../views/auth/**/*.blade.php';
 @source '../js/admin.js';
+@source '../js/admin/**/*.js';
 
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -347,5 +348,40 @@ body {
     font-weight: 600;
     white-space: nowrap;
     box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.35);
+}
+
+/* AI Auto-Fill Visual Field Indicators */
+.ai-filled-field {
+    border-color: #3B82F6 !important;
+    background-color: #F5F9FF !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+}
+
+.ai-filled-card {
+    border-color: #60A5FA !important;
+    background-color: #EFF6FF !important;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1) !important;
+}
+
+.ai-field-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 9999px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    vertical-align: middle;
+}
+
+.ai-field-badge.is-edited {
+    background-color: #F1F5F9;
+    color: #475569;
+    border-color: #CBD5E1;
 }
 }

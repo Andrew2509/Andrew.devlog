@@ -102,6 +102,10 @@ Route::middleware(['admin'])->prefix('admin')->group(function () {
 
     // AI Customer Service Management
     Route::prefix('ai')->name('admin.ai.')->group(function () {
+        Route::post('/autofill', [App\Http\Controllers\Admin\AiAutofillController::class, 'generate'])
+            ->middleware('throttle:admin-ai-autofill')
+            ->name('autofill');
+
         Route::get('/settings', [App\Http\Controllers\Admin\AiAssistantController::class, 'settings'])->name('settings');
         Route::post('/settings', [App\Http\Controllers\Admin\AiAssistantController::class, 'updateSettings'])->name('settings.update');
         Route::post('/settings/test', [App\Http\Controllers\Admin\AiAssistantController::class, 'testConnection'])->name('settings.test');

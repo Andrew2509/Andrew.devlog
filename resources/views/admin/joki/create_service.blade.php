@@ -22,6 +22,17 @@
     <form action="{{ route('admin.joki.store') }}" method="POST" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
 
+        <x-admin.ai-autofill
+            form-type="joki_service"
+            title="✨ Isi Form Layanan Joki Otomatis dengan AI"
+            description="Jelaskan layanan joki coding atau tugas teknis yang ingin dibuat. AI akan mengisi judul, ikon, estimasi harga dasar, urutan, dan deskripsi secara otomatis."
+            placeholder="Layanan joki pembuatan tugas dan proyek aplikasi web Laravel untuk mahasiswa informatika, mencakup CRUD, autentikasi, export PDF, dan penjelasan alur kode."
+            :examples="[
+                'Joki Proyek Web Laravel' => 'Layanan joki tugas dan proyek website Laravel lengkap dengan CRUD, autentikasi, relasi database, dan panduan penjelasan kode.',
+                'Joki Debugging & Fix Error' => 'Layanan bantuan debugging error PHP, JavaScript, React, dan database dengan respon cepat dan garansi jalan.',
+            ]"
+        />
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
                 <label for="title" class="admin-label">Judul Layanan <span class="text-red-500">*</span></label>

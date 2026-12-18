@@ -22,6 +22,13 @@
     <form action="{{ route('admin.ai.knowledge.store') }}" method="POST" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
 
+        <x-admin.ai-autofill
+            form-type="ai_knowledge"
+            title="✨ Isi Knowledge Base Otomatis dengan AI"
+            description="Jelaskan topik SOP, kebijakan, atau FAQ studio yang ingin ditambahkan agar Andrew AI Assistant dapat menjawab pengunjung secara akurat."
+            placeholder="Tuliskan SOP alur pemesanan website dari konsultasi awal, DP 50%, preview desain, revisi, hingga pelunasan dan serah terima source code."
+        />
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div class="md:col-span-2">
                 <label for="title" class="admin-label">Judul Pengetahuan <span class="text-red-500">*</span></label>

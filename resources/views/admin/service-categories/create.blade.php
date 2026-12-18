@@ -22,6 +22,17 @@
     <form action="{{ route('admin.service_categories.store') }}" method="POST" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
 
+        <x-admin.ai-autofill
+            form-type="service_category"
+            title="✨ Isi Form Kategori Layanan Otomatis dengan AI"
+            description="Jelaskan kategori layanan yang ingin ditambahkan. AI akan mengisi nama, ikon, slug, deskripsi, SEO title/description, add-ons, dan FAQ secara otomatis."
+            placeholder="Kategori layanan Pembuatan Aplikasi Mobile Android & iOS menggunakan Flutter untuk startup dan bisnis UMKM, sertakan add-on upload Play Store dan 3 FAQ penting."
+            :examples="[
+                'Aplikasi Mobile Flutter' => 'Buat kategori layanan Aplikasi Mobile Android & iOS (Flutter) lengkap dengan SEO metadata, add-on publikasi Play Store & integrasi API, serta FAQ klien.',
+                'Website Sekolah & Pendidikan' => 'Buat kategori layanan Website Sekolah & Lembaga Pendidikan dengan fitur PPDB online, berita sekolah, dan profil guru.',
+            ]"
+        />
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
                 <label for="name" class="admin-label">Nama Kategori <span class="text-red-500">*</span></label>

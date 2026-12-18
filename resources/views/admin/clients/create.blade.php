@@ -36,6 +36,13 @@
     <form action="{{ route('admin.clients.store') }}" method="POST" enctype="multipart/form-data" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
 
+        <x-admin.ai-autofill
+            form-type="client"
+            title="✨ Isi Form Mitra / Teknologi Otomatis dengan AI"
+            description="Sebutkan nama teknologi atau perusahaan mitra yang ingin ditambahkan. AI akan memilih tipe, urutan, website resmi, dan status aktif secara otomatis."
+            placeholder="Tambahkan teknologi Tailwind CSS sebagai tech stack di marquee beranda beserta website resminya."
+        />
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
                 <label for="name" class="admin-label">Nama <span class="text-red-500">*</span></label>

@@ -54,5 +54,20 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perDay(max(60, $perMinute * 10))->by($key . ':day')->response($tooManyResponse),
             ];
         });
+
+        RateLimiter::for('admin-ai-autofill', function (Request $request) {
+            $userId = $request->user()?->getAuthIdentifier() ?? $request->ip() ?? 'unknown';
+            $key = 'admin-ai-autofill:' . sha1((string) $userId);
+
+            return [
+                Limit::perMinute(20)->by($key)->response(function () {
+                    return response()->json([
+                        'ok' => false,
+                        'error_code' => 'RATE_LIMITED',
+                        'message' => 'Terlalu banyak permintaan AI Auto-Fill dalam 1 menit. Tunggu beberapa detik lalu coba lagi.',
+                    ], 429);
+                }),
+            ];
+        });
     }
 }

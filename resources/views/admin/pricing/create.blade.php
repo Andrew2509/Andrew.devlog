@@ -22,6 +22,18 @@
     <form action="{{ route('admin.pricing.store') }}" method="POST" class="admin-card p-6 sm:p-8 space-y-6">
         @csrf
 
+        <x-admin.ai-autofill
+            form-type="pricing"
+            title="✨ Isi Form Otomatis dengan AI"
+            description="Jelaskan paket website yang ingin kamu buat. AI akan membantu menentukan harga dan mengisi seluruh kolom secara otomatis."
+            placeholder="Buatkan paket website Company Profile untuk UMKM dengan harga ekonomis. Memiliki 5 halaman, desain modern, responsive, integrasi WhatsApp, SEO dasar, dan garansi 30 hari."
+            :examples="[
+                'Company Profile UMKM Ekonomis' => 'Buatkan paket website Company Profile untuk UMKM dengan harga ekonomis. Memiliki 5 halaman, desain modern, responsive, integrasi WhatsApp, SEO dasar, dan garansi 30 hari.',
+                'Toko Online UMKM (AI Tentukan Harga)' => 'Buatkan paket website toko online sederhana untuk UMKM dengan katalog produk, keranjang, checkout WhatsApp, admin panel produk, desain responsif, dan garansi 30 hari.',
+                'Landing Page Konversi Populer' => 'Buatkan paket Landing Page fokus konversi iklan untuk bisnis jasa dengan harga Rp 950.000, tandai sebagai paket populer, pengerjaan 5 hari kerja, integrasi WhatsApp dan form leads.',
+            ]"
+        />
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-5">
                 <div>

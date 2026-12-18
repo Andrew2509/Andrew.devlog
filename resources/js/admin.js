@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { adminAiAutofill } from './admin/aiAutofill.js';
 import {
     createIcons,
     Activity,
@@ -249,6 +250,7 @@ const adminIconRegistry = {
 };
 
 window.Alpine = Alpine;
+window.adminAiAutofill = adminAiAutofill;
 
 window.lucide = {
     createIcons: (config = {}) =>

@@ -23,6 +23,14 @@
         @csrf
         @method('PUT')
 
+        <x-admin.ai-autofill
+            form-type="pricing"
+            title="✨ Perbarui & Isi Form Otomatis dengan AI"
+            description="Tuliskan pembaruan atau positioning baru paket ini. AI akan menyelaraskan rekomendasi harga dan seluruh kolom secara otomatis."
+            placeholder="Perbarui paket ini agar lebih menarik untuk UMKM, tambahkan fitur optimasi kecepatan dan garansi 30 hari."
+            :context="['mode' => 'edit', 'record_id' => $pricing->id]"
+        />
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="space-y-5">
                 <div>

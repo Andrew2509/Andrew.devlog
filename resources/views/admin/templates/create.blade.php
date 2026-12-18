@@ -57,14 +57,48 @@
                 return `https://s.wordpress.com/mshots/v1/${encodeURIComponent(this.contentValue)}?w=800`;
             }
             return '';
+        },
+        applyAiFields(fields) {
+            if (!fields || typeof fields !== 'object') return;
+            if (fields.content_type) {
+                this.contentType = String(fields.content_type);
+                this.imgLoaded = false;
+            }
+            if (Array.isArray(fields.tags)) {
+                this.tags = fields.tags.map((t) => String(t).trim()).filter(Boolean);
+            } else if (typeof fields.tags === 'string') {
+                try {
+                    const parsed = JSON.parse(fields.tags);
+                    if (Array.isArray(parsed)) this.tags = parsed;
+                } catch {}
+            }
+            if (fields.content !== undefined) {
+                this.contentValue = String(fields.content ?? '');
+                this.imgLoaded = false;
+            }
+            if (fields.thumbnail_url !== undefined) {
+                this.thumbUrl = String(fields.thumbnail_url ?? '');
+                this.imgLoaded = false;
+            }
         }
     }"
 >
-    <form action="{{ route('admin.templates.store') }}" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <form action="{{ route('admin.templates.store') }}" method="POST" @ai-autofill:applied="applyAiFields($event.detail.fields)" @ai-autofill:cleared="applyAiFields($event.detail.snapshot)" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         @csrf
 
         {{-- Left Main Form --}}
         <div class="lg:col-span-8 space-y-6">
+            <x-admin.ai-autofill
+                form-type="template"
+                title="✨ Isi Form Template Otomatis dengan AI"
+                description="Deskripsikan template website yang ingin ditambahkan. AI akan mengisi nama, kategori, tag, tipe konten, hingga kode HTML pratinjau secara otomatis."
+                placeholder="Buatkan template Landing Page modern untuk agensi kreatif dengan warna biru bersih, responsif, dan langsung sertakan kode HTML pratinjau yang rapi."
+                :examples="[
+                    'HTML Landing Page Agensi' => 'Buatkan template Landing Page modern untuk agensi kreatif dengan warna biru bersih, section hero, layanan, dan CTA WhatsApp dalam bentuk HTML pratinjau.',
+                    'Template Company Profile' => 'Template Company Profile minimalis untuk firma konsultasi bisnis dengan tag Modern, Corporate, Responsive dalam format HTML.',
+                ]"
+            />
+
             <div class="admin-card p-6 sm:p-8 space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>

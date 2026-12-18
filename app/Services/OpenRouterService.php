@@ -380,9 +380,10 @@ class OpenRouterService
     }
 
     /**
-     * Send chat completion request to OpenRouter using free-only models.
+     * Send chat completion request to the configured AI provider.
      *
      * @param  array<int, array{role: string, content: string}>  $messages
+     * @param  array{max_tokens?: int, temperature?: float, timeout?: int}  $options
      * @return array{
      *   ok: bool,
      *   reply: string,
@@ -392,10 +393,11 @@ class OpenRouterService
      *   total_tokens: int|null,
      *   latency_ms: int,
      *   status: string,
-     *   error_code: string|null
+     *   error_code: string|null,
+     *   admin_note?: string|null
      * }
      */
-    public function chat(array $messages): array
+    public function chat(array $messages, array $options = []): array
     {
         $startedAt = microtime(true);
         $isOpenRouter = $this->isOpenRouter();
@@ -412,7 +414,14 @@ class OpenRouterService
         }
 
         $endpoint = $this->getCompletionsEndpoint();
-        $timeout = max(5, min(45, (int) config('services.ai.timeout', config('services.openrouter.timeout', 25))));
+        $defaultTimeout = (int) config('services.ai.timeout', config('services.openrouter.timeout', 25));
+        $timeout = max(5, min(60, (int) ($options['timeout'] ?? $defaultTimeout)));
+        $temperature = isset($options['temperature'])
+            ? max(0.0, min(1.0, (float) $options['temperature']))
+            : $this->getTemperature();
+        $maxTokens = isset($options['max_tokens'])
+            ? max(120, min(3200, (int) $options['max_tokens']))
+            : $this->getMaxTokens();
 
         $headers = [
             'Content-Type' => 'application/json',
@@ -421,8 +430,8 @@ class OpenRouterService
 
         $requestPayload = [
             'messages' => $messages,
-            'temperature' => $this->getTemperature(),
-            'max_tokens' => $this->getMaxTokens(),
+            'temperature' => $temperature,
+            'max_tokens' => $maxTokens,
         ];
 
         if ($isOpenRouter) {
@@ -546,7 +555,22 @@ class OpenRouterService
             'latency_ms' => $latencyMs,
             'status' => 'completed',
             'error_code' => null,
+            'admin_note' => null,
         ];
+    }
+
+    /**
+     * Request a structured JSON generation tailored for admin form auto-fill.
+     *
+     * @param  array<int, array{role: string, content: string}>  $messages
+     */
+    public function generateJson(array $messages, int $maxTokens = 1800, float $temperature = 0.25): array
+    {
+        return $this->chat($messages, [
+            'max_tokens' => $maxTokens,
+            'temperature' => $temperature,
+            'timeout' => max(30, (int) config('services.ai.timeout', 30)),
+        ]);
     }
 
     public function testConnection(): array
@@ -590,6 +614,7 @@ class OpenRouterService
             'latency_ms' => $latencyMs,
             'status' => 'fallback',
             'error_code' => $errorCode,
+            'admin_note' => $adminNote,
         ];
     }
 

@@ -16,6 +16,14 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (!auth()->check()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'ok' => false,
+                    'error_code' => 'UNAUTHENTICATED',
+                    'message' => 'Akses ditolak. Silakan login sebagai admin terlebih dahulu.',
+                ], 401);
+            }
+
             return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 

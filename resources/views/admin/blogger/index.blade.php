@@ -63,6 +63,92 @@
     </div>
 @endif
 
+{{-- AI Blog Article Draft Generator (Ready to Copy into Blogger) --}}
+<div class="admin-card mb-6 overflow-hidden" x-data="{ openDraft: false, copiedField: '', copyText(id, label) { const el = document.getElementById(id); if (!el || !el.value) return; navigator.clipboard?.writeText(el.value); this.copiedField = label; setTimeout(() => { if (this.copiedField === label) this.copiedField = ''; }, 2000); } }">
+    <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-blue-50/70 via-white to-white border-b border-slate-100">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <div>
+                <h2 class="font-display text-sm font-bold text-slate-900">Draft Artikel Blog & SEO Otomatis dengan AI</h2>
+                <p class="text-xs text-slate-500">Buat judul, label, meta description, ringkasan, dan HTML artikel siap tempel ke editor Blogger dari satu prompt.</p>
+            </div>
+        </div>
+        <button type="button" @click="openDraft = !openDraft" class="admin-btn-secondary text-xs shrink-0">
+            <span x-text="openDraft ? 'Sembunyikan Editor Draft' : '✨ Buat Draft Artikel AI'"></span>
+        </button>
+    </div>
+
+    <div x-show="openDraft" x-cloak class="p-5 sm:p-6">
+        <form onsubmit="return false;" class="space-y-5">
+            <x-admin.ai-autofill
+                form-type="blog_article"
+                title="✨ Isi Draft Artikel Blog Otomatis dengan AI"
+                description="Tuliskan topik artikel yang ingin diterbitkan di Blogger. AI akan menyusun judul SEO, label, meta description, ringkasan, dan konten HTML terstruktur secara otomatis."
+                placeholder="Buatkan artikel blog SEO tentang 7 manfaat memiliki website Company Profile bagi UMKM di era digital, sertakan tips praktis memilih paket website dan CTA halus ke Andrew.DevLog Studio."
+                :examples="[
+                    'Tips Website untuk UMKM' => 'Buatkan artikel blog SEO tentang manfaat website Company Profile bagi UMKM, struktur halaman penting, dan tips meningkatkan kepercayaan pelanggan.',
+                    'Panduan Optimasi Kecepatan Web' => 'Tulis artikel edukasi teknis tentang cara meningkatkan skor Google PageSpeed Insights dan Core Web Vitals untuk website bisnis.',
+                ]"
+            />
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <label for="blog_title" class="admin-label">Judul Artikel</label>
+                        <button type="button" @click="copyText('blog_title', 'Judul')" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">
+                            <span x-text="copiedField === 'Judul' ? 'Tersalin!' : 'Salin'"></span>
+                        </button>
+                    </div>
+                    <input type="text" id="blog_title" name="title" class="admin-input" placeholder="Judul artikel SEO...">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between">
+                        <label for="blog_labels" class="admin-label">Label / Kategori Blogger</label>
+                        <button type="button" @click="copyText('blog_labels', 'Label')" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">
+                            <span x-text="copiedField === 'Label' ? 'Tersalin!' : 'Salin'"></span>
+                        </button>
+                    </div>
+                    <input type="text" id="blog_labels" name="labels" class="admin-input" placeholder="Web Development, UMKM, SEO">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="blog_meta_description" class="admin-label">Meta Description SEO</label>
+                    <input type="text" id="blog_meta_description" name="meta_description" class="admin-input" placeholder="Ringkasan 130–155 karakter untuk hasil pencarian Google...">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="blog_excerpt" class="admin-label">Ringkasan Pembuka</label>
+                    <textarea id="blog_excerpt" name="excerpt" rows="2" class="admin-textarea" placeholder="Ringkasan pembuka artikel..."></textarea>
+                </div>
+
+                <div class="md:col-span-2">
+                    <div class="flex items-center justify-between">
+                        <label for="blog_content_html" class="admin-label">Konten Artikel (HTML Siap Paste di Blogger)</label>
+                        <button type="button" @click="copyText('blog_content_html', 'HTML')" class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">
+                            <span x-text="copiedField === 'HTML' ? 'HTML Tersalin!' : 'Salin HTML Artikel'"></span>
+                        </button>
+                    </div>
+                    <textarea id="blog_content_html" name="content_html" rows="10" class="admin-textarea font-mono text-xs" placeholder="<h2>...</h2>"></textarea>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" @click="copyText('blog_content_html', 'HTML')" class="admin-btn-secondary text-xs">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span x-text="copiedField === 'HTML' ? 'HTML Berhasil Disalin' : 'Salin HTML untuk Blogger'"></span>
+                </button>
+                <a href="https://www.blogger.com/blog/posts/{{ $blogId }}" target="_blank" rel="noopener noreferrer" class="admin-btn-primary text-xs">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>Buka Editor Blogger</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
 {{-- Search Bar --}}
 <div class="admin-card mb-6 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <p class="text-xs text-slate-500">
