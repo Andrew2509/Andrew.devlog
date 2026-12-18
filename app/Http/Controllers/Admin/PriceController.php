@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Price;
 use App\Models\ServiceCategory;
 use App\Services\AiKnowledgeContextService;
+use App\Services\PricingAuditAutoFixService;
 use App\Services\PricingCatalogService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PriceController extends Controller
@@ -156,6 +158,17 @@ class PriceController extends Controller
         AiKnowledgeContextService::forgetCache();
 
         return redirect()->route('admin.pricing.index')->with('success', 'Paket harga berhasil dihapus.');
+    }
+
+    public function autoFixAudit(Request $request, PricingAuditAutoFixService $autoFix): JsonResponse
+    {
+        $validated = $request->validate([
+            'price_id' => 'nullable|integer|exists:prices,id',
+        ]);
+
+        $result = $autoFix->autoFix(isset($validated['price_id']) ? (int) $validated['price_id'] : null);
+
+        return response()->json($result, $result['ok'] ? 200 : 422);
     }
 
     private function validatePriceRequest(Request $request): array

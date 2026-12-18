@@ -48,6 +48,9 @@ Route::middleware(['admin'])->prefix('admin')->group(function () {
     Route::resource('portfolio', App\Http\Controllers\Admin\PortfolioController::class)->names('admin.portfolio');
     
     // Pricing CRUD
+    Route::post('pricing/audit/auto-fix', [App\Http\Controllers\Admin\PriceController::class, 'autoFixAudit'])
+        ->middleware('throttle:admin-ai-autofill')
+        ->name('admin.pricing.audit.autofix');
     Route::resource('pricing', App\Http\Controllers\Admin\PriceController::class)->names('admin.pricing');
     Route::post('pricing/{pricing}/toggle/{field}', [App\Http\Controllers\Admin\PriceController::class, 'toggleStatus'])->name('admin.pricing.toggle');
 
