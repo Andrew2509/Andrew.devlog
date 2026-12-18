@@ -422,6 +422,7 @@ class OpenRouterService
         $maxTokens = isset($options['max_tokens'])
             ? max(120, min(3200, (int) $options['max_tokens']))
             : $this->getMaxTokens();
+        $jsonMode = (bool) ($options['json_mode'] ?? false);
 
         $headers = [
             'Content-Type' => 'application/json',
@@ -433,6 +434,10 @@ class OpenRouterService
             'temperature' => $temperature,
             'max_tokens' => $maxTokens,
         ];
+
+        if ($jsonMode) {
+            $requestPayload['response_format'] = ['type' => 'json_object'];
+        }
 
         if ($isOpenRouter) {
             $headers['HTTP-Referer'] = $this->getSiteUrl();
@@ -469,6 +474,12 @@ class OpenRouterService
             // Some specialized OpenRouter :free models require reasoning enabled and reject effort=none with HTTP 400 (zero quota consumed).
             if ($isOpenRouter && $response->status() === 400 && isset($requestPayload['reasoning']) && str_contains(strtolower((string) $response->body()), 'reasoning')) {
                 unset($requestPayload['reasoning']);
+                $response = $http->post($endpoint, $requestPayload);
+            }
+
+            // Some proxies or free models reject response_format=json_object with HTTP 400/422 -> retry cleanly without it.
+            if ($jsonMode && in_array($response->status(), [400, 422], true) && isset($requestPayload['response_format'])) {
+                unset($requestPayload['response_format']);
                 $response = $http->post($endpoint, $requestPayload);
             }
         } catch (ConnectionException $e) {
@@ -523,6 +534,15 @@ class OpenRouterService
             $content = data_get($payload, 'content');
         }
 
+        // Last-resort fallback for reasoning models that emit JSON inside reasoning field when content is blank
+        if (($content === null || (is_string($content) && trim($content) === '')) && $jsonMode) {
+            $reasoning = data_get($payload, 'choices.0.message.reasoning')
+                ?? data_get($payload, 'choices.0.message.reasoning_content');
+            if (is_string($reasoning) && str_contains($reasoning, '{')) {
+                $content = $reasoning;
+            }
+        }
+
         if (is_array($content)) {
             $content = collect($content)
                 ->map(fn ($part) => is_array($part) ? ($part['text'] ?? '') : (string) $part)
@@ -564,12 +584,13 @@ class OpenRouterService
      *
      * @param  array<int, array{role: string, content: string}>  $messages
      */
-    public function generateJson(array $messages, int $maxTokens = 1800, float $temperature = 0.25): array
+    public function generateJson(array $messages, int $maxTokens = 1200, float $temperature = 0.2): array
     {
         return $this->chat($messages, [
             'max_tokens' => $maxTokens,
             'temperature' => $temperature,
-            'timeout' => max(30, (int) config('services.ai.timeout', 30)),
+            'timeout' => min(24, max(15, (int) config('services.ai.timeout', 22))),
+            'json_mode' => true,
         ]);
     }
 

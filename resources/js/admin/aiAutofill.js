@@ -130,7 +130,10 @@ export function adminAiAutofill(config) {
                     const validationMsg = data?.errors
                         ? Object.values(data.errors).flat()[0]
                         : null;
-                    this.error = validationMsg || data?.message || 'Gagal menghubungi layanan AI. Silakan coba lagi beberapa saat.';
+                    const gatewayFallback = (res.status === 502 || res.status === 504)
+                        ? `Server merespons HTTP ${res.status} (kemungkinan model AI terlalu lambat atau format tidak sesuai). Silakan klik Generate lagi atau pilih model yang lebih cepat di Konfigurasi AI.`
+                        : 'Gagal menghubungi layanan AI. Silakan coba lagi beberapa saat.';
+                    this.error = validationMsg || data?.message || gatewayFallback;
                     this.errorCode = data?.error_code || `HTTP_${res.status}`;
                     if (data?.settings_url) {
                         this.settingsUrl = data.settings_url;

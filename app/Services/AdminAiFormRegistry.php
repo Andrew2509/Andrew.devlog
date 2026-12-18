@@ -88,9 +88,9 @@ PROMPT;
         $userPrompt = "INSTRUKSI ADMIN:\n" . trim($prompt) . $currentNote;
 
         $maxTokens = match ($formType) {
-            'blog_article', 'template' => 2400,
-            'pricing', 'service_category' => 1800,
-            default => 1200,
+            'blog_article', 'template' => 1800,
+            'pricing', 'service_category' => 1100,
+            default => 900,
         };
 
         return [
@@ -204,21 +204,31 @@ PROMPT;
             ->orderBy('price')
             ->get(['id', 'service_category_id', 'service_name', 'title', 'price', 'price_type', 'billing_cycle', 'estimated_timeline', 'warranty_info', 'order']);
 
-        $jokiServices = JokiService::orderBy('order')
-            ->get(['id', 'title', 'slug'])
-            ->map(fn (JokiService $s) => ['id' => $s->id, 'title' => $s->title, 'slug' => $s->slug])
-            ->all();
+        $jokiServices = [];
+        try {
+            $jokiServices = JokiService::orderBy('order')
+                ->get(['id', 'title', 'slug'])
+                ->map(fn (JokiService $s) => ['id' => $s->id, 'title' => $s->title, 'slug' => $s->slug])
+                ->all();
+        } catch (\Throwable) {
+            $jokiServices = [];
+        }
 
-        $pricingKnowledge = AiKnowledgeItem::active()
-            ->whereIn('category', ['Harga', 'Layanan'])
-            ->orderBy('sort_order')
-            ->limit(6)
-            ->get(['title', 'content'])
-            ->map(fn (AiKnowledgeItem $item) => [
-                'title' => $item->title,
-                'content' => Str::limit(trim((string) $item->content), 320),
-            ])
-            ->all();
+        $pricingKnowledge = [];
+        try {
+            $pricingKnowledge = AiKnowledgeItem::active()
+                ->whereIn('category', ['Harga', 'Layanan'])
+                ->orderBy('sort_order')
+                ->limit(4)
+                ->get(['title', 'content'])
+                ->map(fn (AiKnowledgeItem $item) => [
+                    'title' => $item->title,
+                    'content' => Str::limit(trim((string) $item->content), 220),
+                ])
+                ->all();
+        } catch (\Throwable) {
+            $pricingKnowledge = [];
+        }
 
         $pricesByCategory = $prices->groupBy('service_category_id');
 
@@ -321,63 +331,82 @@ PROMPT;
 
     private function pricingPromptBlock(array $ctx): string
     {
-        $categoriesJson = json_encode($ctx['categories'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-        $benchmarksJson = json_encode($ctx['catalog_benchmarks'], JSON_UNESCAPED_UNICODE);
+        $compactCategories = array_map(static fn (array $c) => array_filter([
+            'id' => $c['id'],
+            'name' => $c['name'],
+            'slug' => $c['slug'],
+            'min' => $c['min_price'] ?? null,
+            'max' => $c['max_price'] ?? null,
+        ], static fn ($v) => $v !== null), $ctx['categories'] ?? []);
+
+        $compactBenchmarks = array_map(static fn (array $b) => [
+            'cat' => $b['category'],
+            'name' => $b['name'],
+            'price' => $b['price'],
+        ], array_slice($ctx['catalog_benchmarks'] ?? [], 0, 10));
+
+        $categoriesJson = json_encode($compactCategories, JSON_UNESCAPED_UNICODE);
+        $benchmarksJson = json_encode($compactBenchmarks, JSON_UNESCAPED_UNICODE);
         $jokiJson = json_encode($ctx['joki_services'], JSON_UNESCAPED_UNICODE);
         $knowledgeJson = json_encode($ctx['pricing_knowledge'], JSON_UNESCAPED_UNICODE);
         $costConfig = $ctx['internal_cost_config'] !== ''
             ? $ctx['internal_cost_config']
-            : 'BELUM TERSEDIA (gunakan katalog paket studio jika relevan, atau estimasi pasar Indonesia yang kompetitif dan tandai needs_admin_review=true).';
+            : 'BELUM TERSEDIA (gunakan katalog studio atau estimasi pasar Indonesia dan set needs_admin_review=true).';
 
         return <<<BLOCK
 TARGET FORM: Tambah / Edit Paket Harga (Andrew.DevLog Studio)
 
-DAFTAR KATEGORI LAYANAN DI DATABASE (WAJIB pilih salah satu `id` yang paling sesuai; jika daftar kosong gunakan `""`):
+KATEGORI LAYANAN DI DATABASE (WAJIB pilih 1 `id` yang paling sesuai; jika kosong gunakan ""):
 {$categoriesJson}
 
-KATALOG PAKET HARGA INTERNAL STUDIO SAAT INI (Referensi benchmark harga & positioning):
+REFERENSI KATALOG HARGA STUDIO:
 {$benchmarksJson}
 
-ATURAN / KNOWLEDGE HARGA INTERNAL:
+KNOWLEDGE HARGA INTERNAL:
 {$knowledgeJson}
 
-KONFIGURASI BIAYA INTERNAL STUDIO:
+KONFIGURASI BIAYA INTERNAL:
 {$costConfig}
 
-LAYANAN JOKI TERSEDIA (hanya jika `is_joki` = true):
+LAYANAN JOKI (hanya jika is_joki=true):
 {$jokiJson}
 
-ATURAN PRICING INTELLIGENCE (WAJIB):
-- Jika admin MENYEBUTKAN harga spesifik di prompt (misal "Rp 1.250.000", "750rb", "2 juta"), WAJIB gunakan angka harga tersebut TANPA menggantinya, dan set `meta.pricing_analysis.price_source = "admin_specified"` serta `needs_admin_review = false`.
-- Jika admin TIDAK menyebutkan harga:
-  1. Identifikasi jenis website/layanan, tingkat kompleksitas (`Dasar`, `Menengah`, atau `Kompleks`), dan jumlah fitur/halaman.
-  2. Hitung estimasi waktu pengerjaan, beban kerja development, serta margin studio yang sehat dan kompetitif untuk pasar Indonesia.
-  3. Selaraskan dengan katalog paket harga internal studio di atas (bila ada kategori/paket pembanding). Bulatkan ke kelipatan Rp 50.000 yang rapi (misal 750000, 1250000, 2500000).
-  4. Set `price_source = "catalog_benchmark"` jika mengacu ke katalog/aturan internal, atau `"market_estimate"` jika konfigurasi biaya internal belum tersedia, dan set `needs_admin_review = true`.
+ATURAN PRICING INTELLIGENCE:
+- Jika admin menyebut harga spesifik di prompt, WAJIB gunakan angka persis tersebut, set price_source="admin_specified" dan needs_admin_review=false.
+- Jika admin TIDAK menyebut harga: analisis jenis website, kompleksitas, fitur, estimasi kerja, margin sehat, dan katalog studio di atas; bulatkan ke kelipatan Rp 50.000; set price_source="catalog_benchmark" atau "market_estimate" dan needs_admin_review=true.
 
-ATURAN CHECKBOX & DEFAULT:
-- `is_popular`: default `false`. Set `true` HANYA jika prompt menyebut populer/unggulan/best seller/rekomendasi utama.
-- `is_visible_home`: default `true`. Set `false` HANYA jika prompt meminta sembunyikan dari beranda/homepage.
-- `is_visible_pricing`: default `true`. Set `false` HANYA jika prompt meminta sembunyikan dari halaman harga.
-- `is_joki`: default `false`. Set `true` HANYA jika prompt jelas merupakan layanan/alur joki tugas/coding.
+ENUM VALID:
+- price_type: "starting", "fixed", atau "custom"
+- billing_cycle: "", "one_time", "monthly", "yearly", atau "per_project"
+- complexity: "Dasar", "Menengah", atau "Kompleks"
+- price_source: "admin_specified", "catalog_benchmark", atau "market_estimate"
+- Checkbox default: is_popular=false, is_visible_home=true, is_visible_pricing=true, is_joki=false (ubah HANYA jika diminta prompt).
 
-SKEMA JSON WAJIB:
+CONTOH FORMAT JSON VALID YANG HARUS DIIKUTI:
 {
   "fields": {
     "service_category_id": 1,
-    "service_name": "string wajib (maks 255)",
-    "short_description": "string ringkas 1-2 kalimat manfaat paket (maks 500)",
+    "service_name": "Company Profile UMKM Ekonomis",
+    "short_description": "Website profil perusahaan modern dan hemat untuk UMKM.",
     "price": 1250000,
-    "price_type": "starting | fixed | custom",
-    "billing_cycle": "" | "one_time" | "monthly" | "yearly" | "per_project",
-    "badge": "string singkat opsional maks 30 char misal Rekomendasi / Hemat UMKM / Terlaris atau \"\"",
+    "price_type": "starting",
+    "billing_cycle": "one_time",
+    "badge": "Hemat UMKM",
     "order": 0,
-    "estimated_timeline": "string misal 7–10 Hari Kerja (maks 120)",
-    "warranty_info": "string misal Garansi Bug 30 Hari (maks 120)",
-    "button_text": "string CTA wajib misal Pesan Sekarang / Konsultasi Gratis",
+    "estimated_timeline": "7 Hari Kerja",
+    "warranty_info": "Garansi Bug 30 Hari",
+    "button_text": "Pesan Sekarang",
     "button_link": "/pesan",
-    "features": ["minimal 4-8 fitur konkret tanpa tanda strip di awal"],
-    "exclusions": ["2-4 poin batasan paket yang jujur & transparan misal Belum termasuk biaya domain & hosting"],
+    "features": [
+      "5 Halaman Utama Responsif",
+      "Integrasi Tombol WhatsApp",
+      "Optimasi SEO Dasar",
+      "Desain Modern Mobile-First"
+    ],
+    "exclusions": [
+      "Belum termasuk domain",
+      "Belum termasuk hosting"
+    ],
     "is_popular": false,
     "is_visible_home": true,
     "is_visible_pricing": true,
@@ -386,12 +415,12 @@ SKEMA JSON WAJIB:
   },
   "meta": {
     "pricing_analysis": {
-      "price_source": "admin_specified | catalog_benchmark | market_estimate",
+      "price_source": "market_estimate",
       "needs_admin_review": true,
-      "complexity": "Dasar | Menengah | Kompleks",
-      "estimated_effort": "Ringkasan estimasi jam/hari kerja & kompleksitas fitur",
-      "benchmark_reference": "Acuan paket studio atau kisaran pasar yang dipakai",
-      "rationale": "Alasan ringkas 1-2 kalimat bagaimana harga direkomendasikan"
+      "complexity": "Dasar",
+      "estimated_effort": "5-7 Hari Kerja",
+      "benchmark_reference": "Estimasi kompetitif pasar UMKM Indonesia",
+      "rationale": "Alasan singkat rekomendasi harga berdasarkan fitur dan kompleksitas."
     }
   }
 }

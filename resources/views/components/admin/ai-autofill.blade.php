@@ -127,7 +127,7 @@
             </div>
         </div>
         <a
-            x-show="errorCode === 'MISSING_API_KEY' || errorCode === 'HTTP_401_UNAUTHORIZED' || errorCode === 'HTTP_402_PAYMENT_REQUIRED'"
+            x-show="['MISSING_API_KEY', 'INVALID_JSON_OUTPUT', 'CONNECTION_TIMEOUT', 'HTTP_401_UNAUTHORIZED', 'HTTP_402_PAYMENT_REQUIRED', 'HTTP_404_MODEL_UNAVAILABLE', 'HTTP_429_RATE_LIMITED', 'HTTP_502', 'HTTP_504'].includes(errorCode)"
             :href="settingsUrl"
             class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-red-200 text-red-700 hover:bg-red-100 font-semibold whitespace-nowrap shrink-0"
         >

@@ -391,7 +391,7 @@ class AdminAiAutofillTest extends TestCase
             ->assertJsonPath('error_code', 'MISSING_API_KEY')
             ->assertJsonStructure(['ok', 'error_code', 'message', 'settings_url']);
 
-        // Non-JSON response -> HTTP 502 INVALID_JSON_OUTPUT
+        // Non-JSON response -> HTTP 422 INVALID_JSON_OUTPUT (never 502 so hosting/CDN proxies don't replace JSON body)
         $this->configureTestAiProvider();
         Http::fake([
             'https://partner.api-github.com/v1/chat/completions' => Http::response([
@@ -403,8 +403,39 @@ class AdminAiAutofillTest extends TestCase
         $this->actingAs($admin)->postJson(route('admin.ai.autofill'), [
             'form_type' => 'pricing',
             'prompt' => 'Buatkan paket landing page UMKM ekonomis.',
-        ])->assertStatus(502)
+        ])->assertStatus(422)
             ->assertJsonPath('ok', false)
             ->assertJsonPath('error_code', 'INVALID_JSON_OUTPUT');
+    }
+
+    public function test_autofill_repairs_think_tags_raw_newlines_truncated_json_and_response_format_400(): void
+    {
+        $this->configureTestAiProvider();
+        $admin = $this->createAdmin();
+
+        $compro = ServiceCategory::create(['name' => 'Company Profile', 'slug' => 'company-profile', 'order' => 1, 'is_active' => true]);
+
+        // Simulate provider rejecting response_format with HTTP 400, then returning <think> + raw newline + truncated closing brace
+        Http::fake([
+            'https://partner.api-github.com/v1/chat/completions' => Http::sequence()
+                ->push(['error' => ['message' => 'response_format is not supported by this model']], 400)
+                ->push([
+                    'model' => 'sonnet-55',
+                    'choices' => [[
+                        'message' => [
+                            'content' => "<think>Drafting {\"test\": 1} before final answer...</think>\n{\"fields\": {\"service_category_id\": {$compro->id}, \"service_name\": \"Company Profile UMKM\", \"short_description\": \"Website modern\nuntuk UMKM.\", \"price\": 1200000, \"features\": [\"5 Halaman\", \"WhatsApp\",",
+                        ],
+                    ]],
+                ], 200),
+        ]);
+
+        $this->actingAs($admin)->postJson(route('admin.ai.autofill'), [
+            'form_type' => 'pricing',
+            'prompt' => 'Buatkan paket website company profile UMKM ekonomis.',
+        ])->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('fields.service_category_id', (string) $compro->id)
+            ->assertJsonPath('fields.service_name', 'Company Profile UMKM')
+            ->assertJsonPath('fields.price', 1200000);
     }
 }
