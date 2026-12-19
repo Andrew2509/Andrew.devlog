@@ -11,130 +11,22 @@
 @endsection
 
 @section('admin_content')
-@php
-    $isUrl = str_starts_with((string) $portfolio->image, 'http');
-    $initialType = old('image_type', $isUrl ? 'url' : 'file');
-@endphp
-
 <x-admin.page-header
     title="Edit Project Portfolio"
-    :subtitle="'Slug: ' . $portfolio->slug"
+    :subtitle="'Slug publik: /portofolio/' . $portfolio->slug"
     :backUrl="route('admin.portfolio.index')"
     backLabel="Kembali ke Portfolio"
-/>
-
-<div
-    class="max-w-4xl"
-    x-data="{
-        imageType: @js($initialType),
-        filePreview: @js(!$isUrl && $portfolio->image_url ? $portfolio->image_url : ''),
-        urlPreview: @js(old('image_url', $isUrl ? $portfolio->image : '')),
-        onFileChange(e) {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => { this.filePreview = ev.target.result; };
-            reader.readAsDataURL(file);
-        }
-    }"
 >
-    <form action="{{ route('admin.portfolio.update', $portfolio) }}" method="POST" enctype="multipart/form-data" class="admin-card p-6 sm:p-8 space-y-6">
-        @csrf
-        @method('PUT')
+    <x-slot:actions>
+        <a href="{{ route('portfolio.show', $portfolio->slug) }}" target="_blank" rel="noopener noreferrer" class="admin-btn-secondary">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+            <span>Pratinjau Halaman Detail</span>
+        </a>
+    </x-slot:actions>
+</x-admin.page-header>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="space-y-5">
-                <div>
-                    <label for="title" class="admin-label">Judul Proyek <span class="text-red-500">*</span></label>
-                    <input type="text" name="title" id="title" required value="{{ old('title', $portfolio->title) }}"
-                           class="admin-input @error('title') is-invalid @enderror">
-                    @error('title')<p class="admin-error">{{ $message }}</p>@enderror
-                </div>
-
-                <div>
-                    <label for="category" class="admin-label">Kategori <span class="text-red-500">*</span></label>
-                    <input type="text" name="category" id="category" required value="{{ old('category', $portfolio->category) }}"
-                           class="admin-input @error('category') is-invalid @enderror">
-                    @error('category')<p class="admin-error">{{ $message }}</p>@enderror
-                </div>
-
-                <div>
-                    <label for="link" class="admin-label">Live Demo URL <span class="text-slate-400 font-normal">(Opsional)</span></label>
-                    <input type="url" name="link" id="link" value="{{ old('link', $portfolio->link) }}"
-                           class="admin-input @error('link') is-invalid @enderror"
-                           placeholder="https://example.com">
-                    @error('link')<p class="admin-error">{{ $message }}</p>@enderror
-                </div>
-            </div>
-
-            <div class="space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                    <label class="admin-label mb-0">Gambar Preview</label>
-                    <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200">
-                        <button type="button" @click="imageType = 'file'"
-                                :class="imageType === 'file' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
-                                class="px-3 py-1 rounded-md text-xs font-semibold transition-all">Upload File</button>
-                        <button type="button" @click="imageType = 'url'"
-                                :class="imageType === 'url' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
-                                class="px-3 py-1 rounded-md text-xs font-semibold transition-all">Link URL</button>
-                    </div>
-                    <input type="hidden" name="image_type" :value="imageType">
-                </div>
-
-                <div x-show="imageType === 'file'">
-                    <label for="image" class="relative flex flex-col items-center justify-center w-full aspect-[4/3] rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100/70 hover:border-blue-400 transition-colors cursor-pointer overflow-hidden group">
-                        <template x-if="filePreview">
-                            <img :src="filePreview" alt="Preview" class="absolute inset-0 w-full h-full object-cover">
-                        </template>
-                        <div x-show="!filePreview" class="text-center p-4">
-                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2.5">
-                                <i data-lucide="upload" class="w-5 h-5"></i>
-                            </div>
-                            <p class="text-xs font-semibold text-slate-700">Klik untuk ganti gambar</p>
-                            <p class="text-[11px] text-slate-400 mt-1">Biarkan kosong untuk mempertahankan gambar lama</p>
-                        </div>
-                        <input type="file" name="image" id="image" class="hidden" accept="image/*" @change="onFileChange($event)">
-                    </label>
-                    @error('image')<p class="admin-error">{{ $message }}</p>@enderror
-                </div>
-
-                <div x-show="imageType === 'url'" x-cloak class="space-y-3">
-                    <input type="url" name="image_url" id="image_url" x-model="urlPreview"
-                           class="admin-input @error('image_url') is-invalid @enderror"
-                           placeholder="https://example.com/screenshot.jpg">
-                    <div x-show="urlPreview" class="w-full aspect-[4/3] rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
-                        <img :src="urlPreview" alt="URL Preview" class="w-full h-full object-cover" x-on:error="$el.style.display='none'" x-on:load="$el.style.display='block'">
-                    </div>
-                    @error('image_url')<p class="admin-error">{{ $message }}</p>@enderror
-                </div>
-            </div>
-        </div>
-
-        <div>
-            <label for="description" class="admin-label">Deskripsi Proyek <span class="text-red-500">*</span></label>
-            <textarea name="description" id="description" required rows="4"
-                      class="admin-textarea @error('description') is-invalid @enderror">{{ old('description', $portfolio->description) }}</textarea>
-            @error('description')<p class="admin-error">{{ $message }}</p>@enderror
-        </div>
-
-        <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div>
-                <p class="text-sm font-semibold text-slate-900">Tandai sebagai Project Utama (Featured)</p>
-                <p class="text-xs text-slate-500 mt-0.5">Proyek featured akan diprioritaskan pada showcase halaman beranda.</p>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                <input type="checkbox" name="is_featured" id="is_featured" value="1" class="sr-only peer" {{ old('is_featured', $portfolio->is_featured) ? 'checked' : '' }}>
-                <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
-            </label>
-        </div>
-
-        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-            <a href="{{ route('admin.portfolio.index') }}" class="admin-btn-secondary">Batal</a>
-            <button type="submit" class="admin-btn-primary">
-                <i data-lucide="save" class="w-4 h-4"></i>
-                <span>Simpan Perubahan</span>
-            </button>
-        </div>
-    </form>
-</div>
+@include('admin.portfolio._form', [
+    'action' => route('admin.portfolio.update', $portfolio),
+    'portfolio' => $portfolio,
+])
 @endsection

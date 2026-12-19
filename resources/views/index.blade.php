@@ -460,14 +460,8 @@
 
         @if($featuredHeroProject)
             @php
-                $heroPayload = [
-                    'title' => $featuredHeroProject->title,
-                    'category' => $featuredHeroProject->category ?: 'Aplikasi Web',
-                    'description' => $featuredHeroProject->description,
-                    'image_url' => $featuredHeroProject->image_url,
-                    'link' => $featuredHeroProject->resolved_link,
-                    'date' => $featuredHeroProject->created_at ? $featuredHeroProject->created_at->format('M Y') : '',
-                ];
+                $heroCategory = $featuredHeroProject->normalized_category;
+                $heroDetailUrl = !empty($featuredHeroProject->slug) ? route('portfolio.show', $featuredHeroProject->slug) : route('portfolio');
             @endphp
 
             <!-- Large Featured Project Showcase -->
@@ -477,7 +471,7 @@
                      data-cursor="Detail"
                      class="mb-7 rounded-3xl bg-white border border-[#E5E7EB] overflow-hidden shadow-[0_14px_40px_-24px_rgba(15,23,42,0.12)] group">
                 <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-                    <div class="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto min-h-[260px] bg-[#F8FAFC] border-b lg:border-b-0 lg:border-r border-[#E5E7EB] overflow-hidden">
+                    <a href="{{ $heroDetailUrl }}" class="lg:col-span-7 relative block aspect-[16/10] lg:aspect-auto min-h-[260px] bg-[#F8FAFC] border-b lg:border-b-0 lg:border-r border-[#E5E7EB] overflow-hidden">
                         @if($featuredHeroProject->image_url)
                             <img src="{{ $featuredHeroProject->image_url }}"
                                  alt="{{ $featuredHeroProject->title }}"
@@ -489,43 +483,44 @@
                         @else
                             @include('component.project-preview', [
                                 'title' => $featuredHeroProject->title,
-                                'category' => $featuredHeroProject->category ?: 'Aplikasi Web',
+                                'category' => $heroCategory,
                                 'slug' => $featuredHeroProject->slug ?: $featuredHeroProject->title,
                             ])
                         @endif
-                    </div>
+                    </a>
 
                     <div class="lg:col-span-5 p-7 sm:p-9 flex flex-col justify-between gap-6">
                         <div class="space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex items-center gap-2">
                                     <span class="px-2.5 py-1 rounded-md bg-[#EFF6FF] text-[#2563EB] font-mono text-[11px] font-semibold">
-                                        {{ $featuredHeroProject->category ?: 'Aplikasi Web' }}
+                                        {{ $heroCategory }}
                                     </span>
                                     <span class="px-2 py-1 rounded-md bg-[#080B12] text-white font-mono text-[10px] font-semibold uppercase tracking-wider">
                                         Featured
                                     </span>
                                 </div>
-                                @if($featuredHeroProject->created_at)
+                                @if($featuredHeroProject->completion_date)
+                                    <span class="font-mono text-xs text-[#737373]">{{ $featuredHeroProject->completion_date }}</span>
+                                @elseif($featuredHeroProject->created_at)
                                     <span class="font-mono text-xs text-[#737373]">{{ $featuredHeroProject->created_at->format('M Y') }}</span>
                                 @endif
                             </div>
 
                             <h3 class="font-display text-2xl sm:text-3xl font-bold text-[#111111] tracking-tight group-hover:text-[#2563EB] transition-colors">
-                                {{ $featuredHeroProject->title }}
+                                <a href="{{ $heroDetailUrl }}">{{ $featuredHeroProject->title }}</a>
                             </h3>
                             <p class="text-sm sm:text-base text-[#737373] leading-relaxed">
-                                {{ $featuredHeroProject->description }}
+                                {{ $featuredHeroProject->summary }}
                             </p>
                         </div>
 
                         <div class="pt-5 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
-                            <button type="button"
-                                    @click='activeProject = @json($heroPayload)'
-                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#080B12] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors cursor-pointer">
+                            <a href="{{ $heroDetailUrl }}"
+                               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#080B12] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors">
                                 <span>Lihat Detail Proyek</span>
                                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                            </button>
+                            </a>
 
                             @if($featuredHeroProject->resolved_link)
                                 <a href="{{ $featuredHeroProject->resolved_link }}"
@@ -533,6 +528,14 @@
                                    rel="noopener noreferrer"
                                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline">
                                     <span>Kunjungi Live Site</span>
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                </a>
+                            @elseif($featuredHeroProject->resolved_figma_url)
+                                <a href="{{ $featuredHeroProject->resolved_figma_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline">
+                                    <span>Prototipe Figma</span>
                                     <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                                 </a>
                             @else
@@ -552,21 +555,15 @@
                 <div data-stagger-group class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach($otherProjects as $portfolio)
                         @php
-                            $projectPayload = [
-                                'title' => $portfolio->title,
-                                'category' => $portfolio->category ?: 'Aplikasi Web',
-                                'description' => $portfolio->description,
-                                'image_url' => $portfolio->image_url,
-                                'link' => $portfolio->resolved_link,
-                                'date' => $portfolio->created_at ? $portfolio->created_at->format('M Y') : '',
-                            ];
+                            $cardCategory = $portfolio->normalized_category;
+                            $cardDetailUrl = !empty($portfolio->slug) ? route('portfolio.show', $portfolio->slug) : route('portfolio');
                         @endphp
                         <article data-stagger-item
                                  data-tilt
                                  data-tilt-max="4.5"
                                  data-cursor="Detail"
                                  class="rounded-2xl bg-white border border-[#E5E7EB] hover:border-[#2563EB]/35 overflow-hidden flex flex-col group shadow-2xs hover:shadow-[0_18px_40px_-24px_rgba(37,99,235,0.25)] transition-all">
-                            <div class="relative aspect-[16/10] bg-[#F8FAFC] border-b border-[#E5E7EB] overflow-hidden">
+                            <a href="{{ $cardDetailUrl }}" class="relative block aspect-[16/10] bg-[#F8FAFC] border-b border-[#E5E7EB] overflow-hidden">
                                 @if($portfolio->image_url)
                                     <img src="{{ $portfolio->image_url }}"
                                          alt="{{ $portfolio->title }}"
@@ -578,17 +575,17 @@
                                 @else
                                     @include('component.project-preview', [
                                         'title' => $portfolio->title,
-                                        'category' => $portfolio->category ?: 'Aplikasi Web',
+                                        'category' => $cardCategory,
                                         'slug' => $portfolio->slug ?: $portfolio->title,
                                     ])
                                 @endif
-                            </div>
+                            </a>
 
                             <div class="p-6 flex-1 flex flex-col">
                                 <div class="flex items-center justify-between gap-2 mb-3">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="px-2.5 py-1 rounded-md bg-[#EFF6FF] text-[#2563EB] font-mono text-[11px] font-medium">
-                                            {{ $portfolio->category ?: 'Aplikasi Web' }}
+                                            {{ $cardCategory }}
                                         </span>
                                         @if($portfolio->is_featured)
                                             <span class="px-2 py-1 rounded-md bg-[#080B12] text-white font-mono text-[10px] font-medium uppercase tracking-wider">
@@ -596,25 +593,26 @@
                                             </span>
                                         @endif
                                     </div>
-                                    @if($portfolio->created_at)
+                                    @if($portfolio->completion_date)
+                                        <span class="font-mono text-[11px] text-[#737373]">{{ $portfolio->completion_date }}</span>
+                                    @elseif($portfolio->created_at)
                                         <span class="font-mono text-[11px] text-[#737373]">{{ $portfolio->created_at->format('M Y') }}</span>
                                     @endif
                                 </div>
 
                                 <h3 class="font-display text-lg font-bold text-[#111111] tracking-tight mb-2 group-hover:text-[#2563EB] transition-colors">
-                                    {{ $portfolio->title }}
+                                    <a href="{{ $cardDetailUrl }}">{{ $portfolio->title }}</a>
                                 </h3>
                                 <p class="text-sm text-[#737373] line-clamp-2 mb-5 flex-1">
-                                    {{ $portfolio->description }}
+                                    {{ $portfolio->summary }}
                                 </p>
 
                                 <div class="pt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
-                                    <button type="button"
-                                            @click='activeProject = @json($projectPayload)'
-                                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:text-[#2563EB] transition-colors cursor-pointer">
+                                    <a href="{{ $cardDetailUrl }}"
+                                       class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111111] hover:text-[#2563EB] transition-colors">
                                         <span>Detail Proyek</span>
                                         <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                                    </button>
+                                    </a>
 
                                     @if($portfolio->resolved_link)
                                         <a href="{{ $portfolio->resolved_link }}"
@@ -622,6 +620,14 @@
                                            rel="noopener noreferrer"
                                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline">
                                             <span>Live Site</span>
+                                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                        </a>
+                                    @elseif($portfolio->resolved_figma_url)
+                                        <a href="{{ $portfolio->resolved_figma_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline">
+                                            <span>Figma</span>
                                             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                                         </a>
                                     @else

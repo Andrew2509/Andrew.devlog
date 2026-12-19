@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Portfolio;
 use App\Models\ServiceCategory;
 use App\Services\BloggerService;
 
@@ -44,6 +45,19 @@ class SitemapController extends Controller
                 'priority' => $page['priority'],
                 'changefreq' => $page['changefreq'],
             ];
+        }
+
+        // Dynamic Published Portfolios (/portofolio/{slug})
+        $portfolios = Portfolio::published()->ordered()->get();
+        foreach ($portfolios as $project) {
+            if (!empty($project->slug)) {
+                $urls[] = [
+                    'loc' => route('portfolio.show', $project->slug),
+                    'lastmod' => $project->updated_at ? $project->updated_at->format('Y-m-d') : now()->format('Y-m-d'),
+                    'priority' => $project->is_featured ? '0.8' : '0.7',
+                    'changefreq' => 'monthly',
+                ];
+            }
         }
 
         // Dynamic Service Categories (/harga/{slug})

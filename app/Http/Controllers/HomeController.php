@@ -7,6 +7,7 @@ use App\Models\Price;
 use App\Models\ServiceCategory;
 use App\Models\Template;
 use App\Models\JokiService;
+use App\Services\PortfolioCatalogService;
 use App\Services\PricingCatalogService;
 use Illuminate\Http\Request;
 
@@ -14,8 +15,8 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $portfolios = Portfolio::orderByDesc('is_featured')
-            ->latest()
+        $portfolios = Portfolio::published()
+            ->ordered()
             ->take(6)
             ->get();
 
@@ -29,7 +30,7 @@ class HomeController extends Controller
             $prices = Price::orderBy('order')->orderBy('price')->take(3)->get();
         }
 
-        $portfolioCount = Portfolio::count();
+        $portfolioCount = Portfolio::published()->count();
         $allClients = \App\Models\Client::where('is_active', true)
             ->whereIn('type', ['partner', 'tech'])
             ->orderBy('order')
@@ -42,10 +43,42 @@ class HomeController extends Controller
         return view('index', compact('portfolios', 'portfolioCount', 'prices', 'partners', 'techs', 'googleReviewsIframe'));
     }
 
-    public function portfolio()
+    public function portfolio(PortfolioCatalogService $catalog)
     {
-        $portfolios = Portfolio::orderByDesc('is_featured')->latest()->get();
-        return view('page.portofolio', compact('portfolios'));
+        $portfolios = $catalog->getPublishedProjects();
+        $presentedProjects = $portfolios
+            ->map(fn (Portfolio $p) => $catalog->presentProject($p))
+            ->values()
+            ->all();
+        $featuredModel = $catalog->resolveFeaturedProject($portfolios);
+        $featuredProject = $featuredModel ? $catalog->presentProject($featuredModel) : null;
+        $stats = $catalog->computeStats($portfolios);
+        $filterCategories = $catalog->getAvailableFilterCategories($portfolios);
+
+        return view('page.portofolio', compact(
+            'portfolios',
+            'presentedProjects',
+            'featuredProject',
+            'stats',
+            'filterCategories'
+        ));
+    }
+
+    public function portfolioShow(string $slug, PortfolioCatalogService $catalog)
+    {
+        $query = Portfolio::where('slug', $slug);
+        if (!auth()->check()) {
+            $query->published();
+        }
+
+        $portfolio = $query->firstOrFail();
+        $presented = $catalog->presentProject($portfolio);
+        $relatedProjects = $catalog->getRelatedProjects($portfolio, 3)
+            ->map(fn (Portfolio $p) => $catalog->presentProject($p))
+            ->values()
+            ->all();
+
+        return view('page.portofolio-detail', compact('portfolio', 'presented', 'relatedProjects'));
     }
 
     public function templates()

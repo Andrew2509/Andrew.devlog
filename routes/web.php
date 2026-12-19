@@ -8,6 +8,7 @@ Route::get('/media/brand/{type}', [App\Http\Controllers\MediaController::class, 
     ->whereIn('type', ['logo', 'footer-logo', 'favicon'])
     ->name('media.brand');
 Route::get('/portofolio', [App\Http\Controllers\HomeController::class, 'portfolio'])->name('portfolio');
+Route::get('/portofolio/{slug}', [App\Http\Controllers\HomeController::class, 'portfolioShow'])->name('portfolio.show');
 Route::get('/templates', [App\Http\Controllers\HomeController::class, 'templates'])->name('templates');
 
 // Template Live Preview Routes
@@ -46,6 +47,7 @@ Route::middleware(['admin'])->prefix('admin')->group(function () {
 
     // Portfolio CRUD
     Route::resource('portfolio', App\Http\Controllers\Admin\PortfolioController::class)->names('admin.portfolio');
+    Route::post('portfolio/{portfolio}/toggle/{field}', [App\Http\Controllers\Admin\PortfolioController::class, 'toggleStatus'])->name('admin.portfolio.toggle');
     
     // Pricing CRUD
     Route::post('pricing/audit/auto-fix', [App\Http\Controllers\Admin\PriceController::class, 'autoFixAudit'])

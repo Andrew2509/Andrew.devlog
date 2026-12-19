@@ -89,7 +89,7 @@ PROMPT;
 
         $maxTokens = match ($formType) {
             'blog_article', 'template' => 1800,
-            'pricing', 'service_category' => 1100,
+            'pricing', 'service_category', 'portfolio' => 1300,
             default => 900,
         };
 
@@ -150,6 +150,8 @@ PROMPT;
         return match ($formType) {
             'pricing' => $this->loadPricingContext(),
             'portfolio' => [
+                'standard_categories' => Portfolio::STANDARD_CATEGORIES,
+                'statuses' => Portfolio::PROJECT_STATUSES,
                 'existing_categories' => Portfolio::select('category')
                     ->whereNotNull('category')
                     ->distinct()
@@ -429,22 +431,45 @@ BLOCK;
 
     private function portfolioPromptBlock(array $ctx): string
     {
-        $cats = json_encode($ctx['existing_categories'], JSON_UNESCAPED_UNICODE);
+        $standardCats = json_encode($ctx['standard_categories'] ?? Portfolio::STANDARD_CATEGORIES, JSON_UNESCAPED_UNICODE);
+        $statuses = json_encode($ctx['statuses'] ?? Portfolio::PROJECT_STATUSES, JSON_UNESCAPED_UNICODE);
 
         return <<<BLOCK
-TARGET FORM: Tambah / Edit Project Portfolio (Andrew.DevLog Studio)
+TARGET FORM: Tambah / Edit Studi Kasus Portfolio (Andrew.DevLog Studio)
 
-KATEGORI PORTFOLIO YANG SUDAH ADA DI DATABASE (utamakan konsistensi jika cocok):
-{$cats}
+KATEGORI STANDAR WAJIB PILIH SALAH SATU:
+{$standardCats}
+
+STATUS PROYEK VALID:
+{$statuses}
 
 SKEMA JSON WAJIB:
 {
   "fields": {
     "title": "Judul proyek yang kuat & profesional (maks 255)",
-    "category": "Kategori singkat misal Web Development / Company Profile / E-Commerce / Mobile App / UI/UX",
-    "link": "URL https:// valid HANYA jika disebut di prompt, selain itu \"\"",
-    "description": "Deskripsi studi kasus 2-4 kalimat mencakup ruang lingkup, tantangan teknis, teknologi, dan dampak bisnis",
-    "is_featured": false
+    "slug": "slug-kebab-case-valid",
+    "category": "Web Development | Mobile Application | UI/UX Design | API & Integration | Dashboard & Business Systems",
+    "short_description": "Ringkasan kartu proyek 2 kalimat padat & jelas (maks 220 karakter)",
+    "description": "Deskripsi lengkap 3-4 kalimat tentang proyek, pengguna target, dan ruang lingkup implementasi",
+    "technologies": ["Daftar teknologi yang benar-benar relevan, misal Laravel, PHP, MySQL, Tailwind CSS atau Flutter, Dart, REST API"],
+    "completion_date": "Tahun selesai misal 2026 (atau \"\" jika tidak disebut)",
+    "project_status": "live | completed | prototype | in_progress | archived",
+    "link": "URL Live Demo https:// valid HANYA jika disebut di prompt, selain itu \"\"",
+    "figma_url": "URL Figma https:// valid HANYA jika disebut di prompt, selain itu \"\"",
+    "problem_description": "Masalah utama yang ingin diselesaikan oleh proyek ini (2 kalimat)",
+    "objectives": "Tujuan pengembangan proyek yang ingin dicapai (2 kalimat)",
+    "solution_description": "Solusi teknis & desain yang dibangun oleh Andrew.DevLog Studio (2-3 kalimat)",
+    "main_features": ["4-6 fitur utama proyek yang terverifikasi sesuai prompt"],
+    "development_process": [
+      "Analisis & Perencanaan | Memetakan kebutuhan pengguna dan struktur sistem",
+      "Desain UI/UX | Menyusun wireframe dan tampilan responsif",
+      "Implementasi & Pengujian | Membangun fitur inti dan pengujian alur pengguna"
+    ],
+    "contribution": "Peran & kontribusi pengembangan Andrew.DevLog Studio (1-2 kalimat akurat)",
+    "seo_title": "Judul SEO maksimal 65 karakter",
+    "seo_description": "Meta description SEO 120-155 karakter",
+    "is_featured": false,
+    "is_published": true
   },
   "meta": {
     "notes": "Ringkasan singkat fokus proyek"
@@ -452,7 +477,10 @@ SKEMA JSON WAJIB:
 }
 ATURAN:
 - `is_featured` default `false` kecuali admin menyebut proyek utama/featured/unggulan/tampil beranda.
-- Jangan mengarang URL live demo jika tidak diberikan admin.
+- `is_published` default `true` kecuali admin meminta draft/sembunyikan.
+- `development_process` array 3-4 string berformat `Judul Tahap | Deskripsi singkat`.
+- Jangan mengarang URL live demo atau Figma jika tidak diberikan admin.
+- Jangan mengklaim fitur/statistik/sertifikasi yang tidak disebut admin.
 BLOCK;
     }
 
@@ -943,14 +971,62 @@ BLOCK;
     private function sanitizePortfolio(array $raw, string $prompt, array $ctx): array
     {
         $promptLower = mb_strtolower($prompt);
+        $title = $this->cleanText($raw['title'] ?? '', 255) ?: 'Proyek Digital Baru';
+        $rawCategory = $this->cleanText($raw['category'] ?? '', 255);
+        $category = Portfolio::normalizeCategory($rawCategory ?: ($ctx['standard_categories'][0] ?? 'Web Development'));
         $link = $this->cleanOptionalUrl($raw['link'] ?? '', $prompt);
+        $figmaUrl = $this->cleanOptionalUrl($raw['figma_url'] ?? '', $prompt);
+
+        if ($link !== '' && str_contains(mb_strtolower($link), 'figma.com')) {
+            if ($figmaUrl === '') {
+                $figmaUrl = $link;
+            }
+            $link = '';
+        }
+
+        $validStatuses = array_keys(Portfolio::PROJECT_STATUSES);
+        $status = strtolower(trim((string) ($raw['project_status'] ?? 'completed')));
+        if (!in_array($status, $validStatuses, true)) {
+            $status = $link !== '' ? 'live' : ($figmaUrl !== '' ? 'prototype' : 'completed');
+        }
+
+        $technologies = array_slice($this->cleanList($raw['technologies'] ?? []), 0, 12);
+        $mainFeatures = array_slice($this->cleanList($raw['main_features'] ?? []), 0, 10);
+        $processLines = [];
+        foreach (is_array($raw['development_process'] ?? null) ? $raw['development_process'] : [] as $item) {
+            if (is_string($item) && trim($item) !== '') {
+                $processLines[] = trim($item);
+            } elseif (is_array($item)) {
+                $stepTitle = trim((string) ($item['title'] ?? ''));
+                $stepDesc = trim((string) ($item['desc'] ?? $item['description'] ?? ''));
+                if ($stepTitle !== '' || $stepDesc !== '') {
+                    $processLines[] = $stepDesc !== '' ? "{$stepTitle} | {$stepDesc}" : $stepTitle;
+                }
+            }
+        }
+
+        $slug = Str::slug($this->cleanText($raw['slug'] ?? $title, 255)) ?: Str::slug($title);
 
         return [
             'fields' => [
-                'title' => $this->cleanText($raw['title'] ?? '', 255) ?: 'Proyek Digital Baru',
-                'category' => $this->cleanText($raw['category'] ?? '', 255) ?: ($ctx['existing_categories'][0] ?? 'Web Development'),
-                'link' => $link,
+                'title' => $title,
+                'slug' => $slug,
+                'category' => $category,
+                'short_description' => $this->cleanText($raw['short_description'] ?? '', 300),
                 'description' => $this->cleanMultilineText($raw['description'] ?? '', 2500),
+                'technologies' => $technologies,
+                'completion_date' => $this->cleanText($raw['completion_date'] ?? '', 40),
+                'project_status' => $status,
+                'link' => $link,
+                'figma_url' => $figmaUrl,
+                'problem_description' => $this->cleanMultilineText($raw['problem_description'] ?? '', 1500),
+                'objectives' => $this->cleanMultilineText($raw['objectives'] ?? '', 1500),
+                'solution_description' => $this->cleanMultilineText($raw['solution_description'] ?? '', 1800),
+                'main_features' => $mainFeatures,
+                'development_process' => array_slice($processLines, 0, 6),
+                'contribution' => $this->cleanMultilineText($raw['contribution'] ?? '', 1000),
+                'seo_title' => $this->cleanText($raw['seo_title'] ?? '', 255),
+                'seo_description' => $this->cleanText($raw['seo_description'] ?? '', 500),
                 'is_featured' => $this->resolveCheckboxWithPromptGuard(
                     $raw['is_featured'] ?? null,
                     false,
@@ -958,13 +1034,35 @@ BLOCK;
                     ['featured', 'utama', 'unggulan', 'beranda', 'highlight'],
                     ['tidak featured', 'bukan featured', 'non featured']
                 ),
+                'is_published' => $this->resolveCheckboxWithPromptGuard(
+                    $raw['is_published'] ?? null,
+                    true,
+                    $promptLower,
+                    ['publikasikan', 'publish', 'tampilkan'],
+                    ['draft', 'sembunyikan', 'arsip', 'belum publik']
+                ),
             ],
             'field_labels' => [
                 'title' => 'Judul Proyek',
+                'slug' => 'Slug URL',
                 'category' => 'Kategori',
+                'short_description' => 'Ringkasan Singkat',
+                'description' => 'Deskripsi Lengkap',
+                'technologies' => 'Teknologi',
+                'completion_date' => 'Tahun / Waktu Selesai',
+                'project_status' => 'Status Proyek',
                 'link' => 'Live Demo URL',
-                'description' => 'Deskripsi Proyek',
+                'figma_url' => 'URL Prototipe Figma',
+                'problem_description' => 'Permasalahan',
+                'objectives' => 'Tujuan Proyek',
+                'solution_description' => 'Solusi yang Dibangun',
+                'main_features' => 'Fitur Utama',
+                'development_process' => 'Proses Pengembangan',
+                'contribution' => 'Kontribusi Pengembangan',
+                'seo_title' => 'SEO Title',
+                'seo_description' => 'SEO Meta Description',
                 'is_featured' => 'Project Utama (Featured)',
+                'is_published' => 'Status Publikasi',
             ],
             'pricing_analysis' => null,
             'warnings' => [],

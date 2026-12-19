@@ -141,9 +141,9 @@ PROMPT;
 
     private function buildPortfolioSection(): string
     {
-        $portfolios = Portfolio::orderByDesc('is_featured')
-            ->latest()
-            ->limit(6)
+        $portfolios = Portfolio::published()
+            ->ordered()
+            ->limit(8)
             ->get();
 
         if ($portfolios->isEmpty()) {
@@ -152,8 +152,12 @@ PROMPT;
 
         $lines = ['PORTOFOLIO TERVERIFIKASI (/portofolio):'];
         foreach ($portfolios as $item) {
-            $desc = Str::limit(trim((string) $item->description), 80);
-            $lines[] = "- {$item->title} ({$item->category}): {$desc}";
+            $desc = Str::limit(trim((string) $item->summary), 95);
+            $tech = is_array($item->technologies) && !empty($item->technologies)
+                ? ' [' . implode(', ', array_slice($item->technologies, 0, 4)) . ']'
+                : '';
+            $path = !empty($item->slug) ? " (/portofolio/{$item->slug})" : '';
+            $lines[] = "- {$item->title} ({$item->normalized_category}){$tech}{$path}: {$desc}";
         }
 
         return implode("\n", $lines);

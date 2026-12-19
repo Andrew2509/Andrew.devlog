@@ -92,20 +92,28 @@ class SearchController extends Controller
 
         $services = $categories->concat($prices)->concat($joki)->take(6)->values();
 
-        // 2. Search Portfolio
-        $portfolio = Portfolio::where('title', 'like', "%{$query}%")
-            ->orWhere('category', 'like', "%{$query}%")
-            ->orWhere('description', 'like', "%{$query}%")
+        // 2. Search Portfolio (Published only)
+        $portfolio = Portfolio::published()
+            ->where(function ($q) use ($query) {
+                $q->where('title', 'like', "%{$query}%")
+                    ->orWhere('category', 'like', "%{$query}%")
+                    ->orWhere('short_description', 'like', "%{$query}%")
+                    ->orWhere('description', 'like', "%{$query}%")
+                    ->orWhere('technologies', 'like', "%{$query}%");
+            })
+            ->ordered()
             ->limit(5)
             ->get()
             ->map(function ($item) {
                 return [
                     'id' => $item->id,
                     'title' => $item->title,
-                    'type' => $item->category ?: 'Portofolio',
+                    'type' => $item->normalized_category ?: 'Portofolio',
                     'icon' => 'briefcase',
                     'image' => $item->image_url,
-                    'url' => route('portfolio') . '#project-' . $item->id,
+                    'url' => !empty($item->slug)
+                        ? route('portfolio.show', $item->slug)
+                        : route('portfolio') . '#project-' . $item->id,
                 ];
             });
 
