@@ -32,6 +32,7 @@
     $userInitials = $currentUser ? strtoupper(mb_substr($currentUser->name, 0, 2)) : 'AD';
     $sosmedActive = request()->routeIs('admin.sosmed.*');
     $aiActive = request()->routeIs('admin.ai.*');
+    $affiliateActive = request()->routeIs('admin.affiliate.*');
     $siteName = setting('site_name') ?: 'Andrew.DevLog';
     $brandLogo = asset('assets/image/optimized/logo-studio-288.webp');
 @endphp
@@ -41,8 +42,23 @@
     x-data="adminShell({
         sosmedOpen: {{ $sosmedActive ? 'true' : 'false' }},
         aiOpen: {{ $aiActive ? 'true' : 'false' }},
+        affiliateOpen: {{ $affiliateActive ? 'true' : 'false' }},
         searchItems: @js([
             ['label' => 'Dashboard Overview', 'group' => 'Overview', 'url' => route('admin.dashboard'), 'icon' => 'fa-solid fa-chart-pie'],
+            ['label' => 'Domain Management (Hostinger)', 'group' => 'Marketplace', 'url' => route('admin.domains.index'), 'icon' => 'fa-solid fa-globe'],
+            ['label' => 'Hosting Packages (Hostinger)', 'group' => 'Marketplace', 'url' => route('admin.hosting.index'), 'icon' => 'fa-solid fa-server'],
+            ['label' => 'Affiliate Settings', 'group' => 'Affiliate', 'url' => route('admin.affiliate.settings'), 'icon' => 'fa-solid fa-sliders'],
+            ['label' => 'Affiliate Links & Banner', 'group' => 'Affiliate', 'url' => route('admin.affiliate.links.index'), 'icon' => 'fa-solid fa-link'],
+            ['label' => 'Campaign Management', 'group' => 'Affiliate', 'url' => route('admin.affiliate.campaigns.index'), 'icon' => 'fa-solid fa-bullhorn'],
+            ['label' => 'Click Analytics (Internal)', 'group' => 'Affiliate', 'url' => route('admin.affiliate.analytics'), 'icon' => 'fa-solid fa-chart-line'],
+            ['label' => 'Commission Reports', 'group' => 'Affiliate', 'url' => route('admin.affiliate.reports.index'), 'icon' => 'fa-solid fa-coins'],
+            ['label' => 'Digital Services (Andrew.DevLog)', 'group' => 'Jasa Digital', 'url' => route('admin.digital_services.index'), 'icon' => 'fa-solid fa-code'],
+            ['label' => 'Service Orders', 'group' => 'Jasa Digital', 'url' => route('admin.service_orders.index'), 'icon' => 'fa-solid fa-bag-shopping'],
+            ['label' => 'Customers', 'group' => 'Jasa Digital', 'url' => route('admin.customers.index'), 'icon' => 'fa-solid fa-users'],
+            ['label' => 'Payment Management', 'group' => 'Jasa Digital', 'url' => route('admin.payments.index'), 'icon' => 'fa-solid fa-wallet'],
+            ['label' => 'SEO Management', 'group' => 'Sistem', 'url' => route('admin.seo.index'), 'icon' => 'fa-solid fa-magnifying-glass-chart'],
+            ['label' => 'API Settings', 'group' => 'Sistem', 'url' => route('admin.api_settings.index'), 'icon' => 'fa-solid fa-key'],
+            ['label' => 'System & API Logs', 'group' => 'Sistem', 'url' => route('admin.system_logs.index'), 'icon' => 'fa-solid fa-list'],
             ['label' => 'AI Assistant — Konfigurasi', 'group' => 'AI Assistant', 'url' => route('admin.ai.settings'), 'icon' => 'fa-solid fa-robot'],
             ['label' => 'AI Assistant — Knowledge Base', 'group' => 'AI Assistant', 'url' => route('admin.ai.knowledge.index'), 'icon' => 'fa-solid fa-book'],
             ['label' => 'AI Assistant — Riwayat Chat', 'group' => 'AI Assistant', 'url' => route('admin.ai.conversations.index'), 'icon' => 'fa-solid fa-comments'],
@@ -52,7 +68,6 @@
             ['label' => 'Kategori Layanan', 'group' => 'Konten', 'url' => route('admin.service_categories.index'), 'icon' => 'fa-solid fa-layer-group'],
             ['label' => 'Tambah Kategori Layanan', 'group' => 'Aksi Cepat', 'url' => route('admin.service_categories.create'), 'icon' => 'fa-solid fa-plus'],
             ['label' => 'Pricing & Paket Harga', 'group' => 'Konten', 'url' => route('admin.pricing.index'), 'icon' => 'fa-solid fa-tags'],
-            ['label' => 'Domain Management (Hostinger)', 'group' => 'Konten', 'url' => route('admin.domains.index'), 'icon' => 'fa-solid fa-globe'],
             ['label' => 'Tambah Paket Harga', 'group' => 'Aksi Cepat', 'url' => route('admin.pricing.create'), 'icon' => 'fa-solid fa-plus'],
             ['label' => 'Manajemen Template', 'group' => 'Konten', 'url' => route('admin.templates.index'), 'icon' => 'fa-solid fa-file-code'],
             ['label' => 'Tambah Template Baru', 'group' => 'Aksi Cepat', 'url' => route('admin.templates.create'), 'icon' => 'fa-solid fa-plus'],
@@ -140,7 +155,97 @@
                             :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''"
                         >
                             <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] shrink-0"></i>
-                            <span x-show="!collapsed || mobileOpen" class="truncate">Dashboard</span>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">Overview</span>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- 1B. Domain, Hosting & Affiliate Marketplace --}}
+                <div>
+                    <p x-show="!collapsed || mobileOpen" class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Marketplace &amp; Affiliate
+                    </p>
+                    <div class="space-y-0.5">
+                        <a
+                            href="{{ route('admin.domains.index') }}"
+                            @mouseenter="showTooltip($event, 'Domain Management')"
+                            @mouseleave="hideTooltip()"
+                            class="admin-nav-link {{ request()->routeIs('admin.domains.*') ? 'is-active' : '' }}"
+                            :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''"
+                        >
+                            <i data-lucide="globe" class="w-[18px] h-[18px] shrink-0"></i>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">Domain Management</span>
+                        </a>
+
+                        <a
+                            href="{{ route('admin.hosting.index') }}"
+                            @mouseenter="showTooltip($event, 'Hosting Packages')"
+                            @mouseleave="hideTooltip()"
+                            class="admin-nav-link {{ request()->routeIs('admin.hosting.*') ? 'is-active' : '' }}"
+                            :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''"
+                        >
+                            <i data-lucide="server" class="w-[18px] h-[18px] shrink-0"></i>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">Hosting Packages</span>
+                        </a>
+
+                        <div>
+                            <button
+                                type="button"
+                                @click="if (collapsed && !mobileOpen) { collapsed = false; localStorage.setItem('admin_sidebar_collapsed', '0'); affiliateOpen = true; } else { affiliateOpen = !affiliateOpen; }"
+                                @mouseenter="showTooltip($event, 'Hostinger Affiliate')"
+                                @mouseleave="hideTooltip()"
+                                class="admin-nav-link w-full justify-between {{ $affiliateActive ? 'is-active' : '' }}"
+                                :class="collapsed && !mobileOpen ? '!justify-center px-0' : ''"
+                                :aria-expanded="affiliateOpen"
+                            >
+                                <span class="flex items-center gap-[0.7rem] min-w-0">
+                                    <i data-lucide="trending-up" class="w-[18px] h-[18px] shrink-0"></i>
+                                    <span x-show="!collapsed || mobileOpen" class="truncate">Hostinger Affiliate</span>
+                                </span>
+                                <i
+                                    x-show="!collapsed || mobileOpen"
+                                    data-lucide="chevron-down"
+                                    class="w-4 h-4 shrink-0 transition-transform duration-150"
+                                    :class="affiliateOpen ? 'rotate-180' : ''"
+                                ></i>
+                            </button>
+
+                            <div
+                                x-show="affiliateOpen && (!collapsed || mobileOpen)"
+                                x-cloak
+                                class="mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5"
+                            >
+                                <a href="{{ route('admin.affiliate.settings') }}" class="block px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors {{ request()->routeIs('admin.affiliate.settings*') ? 'text-blue-600 bg-blue-50/80 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }}">Affiliate Settings</a>
+                                <a href="{{ route('admin.affiliate.links.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors {{ request()->routeIs('admin.affiliate.links.*') ? 'text-blue-600 bg-blue-50/80 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }}">Affiliate Links</a>
+                                <a href="{{ route('admin.affiliate.campaigns.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors {{ request()->routeIs('admin.affiliate.campaigns.*') ? 'text-blue-600 bg-blue-50/80 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }}">Campaign Management</a>
+                                <a href="{{ route('admin.affiliate.analytics') }}" class="block px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors {{ request()->routeIs('admin.affiliate.analytics*') ? 'text-blue-600 bg-blue-50/80 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }}">Click Analytics</a>
+                                <a href="{{ route('admin.affiliate.reports.index') }}" class="block px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors {{ request()->routeIs('admin.affiliate.reports.*') ? 'text-blue-600 bg-blue-50/80 font-semibold' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }}">Commission Reports</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 1C. Jasa Digital & Orders (Andrew.DevLog) --}}
+                <div>
+                    <p x-show="!collapsed || mobileOpen" class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                        Jasa Digital &amp; Order
+                    </p>
+                    <div class="space-y-0.5">
+                        <a href="{{ route('admin.digital_services.index') }}" @mouseenter="showTooltip($event, 'Digital Services')" @mouseleave="hideTooltip()" class="admin-nav-link {{ request()->routeIs('admin.digital_services.*') ? 'is-active' : '' }}" :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''">
+                            <i data-lucide="code-2" class="w-[18px] h-[18px] shrink-0"></i>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">Digital Services</span>
+                        </a>
+                        <a href="{{ route('admin.service_orders.index') }}" @mouseenter="showTooltip($event, 'Service Orders')" @mouseleave="hideTooltip()" class="admin-nav-link {{ request()->routeIs('admin.service_orders.*') ? 'is-active' : '' }}" :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''">
+                            <i data-lucide="shopping-bag" class="w-[18px] h-[18px] shrink-0"></i>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">Service Orders</span>
+                        </a>
+                        <a href="{{ route('admin.customers.index') }}" @mouseenter="showTooltip($event, 'Customers')" @mouseleave="hideTooltip()" class="admin-nav-link {{ request()->routeIs('admin.customers.*') ? 'is-active' : '' }}" :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''">
+                            <i data-lucide="users" class="w-[18px] h-[18px] shrink-0"></i>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">Customers</span>
+                        </a>
+                        <a href="{{ route('admin.payments.index') }}" @mouseenter="showTooltip($event, 'Payment Management')" @mouseleave="hideTooltip()" class="admin-nav-link {{ request()->routeIs('admin.payments.*') ? 'is-active' : '' }}" :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''">
+                            <i data-lucide="wallet" class="w-[18px] h-[18px] shrink-0"></i>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">Payment Management</span>
                         </a>
                     </div>
                 </div>
@@ -182,17 +287,6 @@
                         >
                             <i data-lucide="credit-card" class="w-[18px] h-[18px] shrink-0"></i>
                             <span x-show="!collapsed || mobileOpen" class="truncate">Paket Harga</span>
-                        </a>
-
-                        <a
-                            href="{{ route('admin.domains.index') }}"
-                            @mouseenter="showTooltip($event, 'Domain Management')"
-                            @mouseleave="hideTooltip()"
-                            class="admin-nav-link {{ request()->routeIs('admin.domains.*') ? 'is-active' : '' }}"
-                            :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''"
-                        >
-                            <i data-lucide="globe" class="w-[18px] h-[18px] shrink-0"></i>
-                            <span x-show="!collapsed || mobileOpen" class="truncate">Domain Management</span>
                         </a>
 
                         <a
@@ -378,9 +472,24 @@
                 {{-- 5. System --}}
                 <div>
                     <p x-show="!collapsed || mobileOpen" class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Sistem
+                        SEO, API &amp; Sistem
                     </p>
                     <div class="space-y-0.5">
+                        <a href="{{ route('admin.seo.index') }}" @mouseenter="showTooltip($event, 'SEO Management')" @mouseleave="hideTooltip()" class="admin-nav-link {{ request()->routeIs('admin.seo.*') ? 'is-active' : '' }}" :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''">
+                            <i data-lucide="search-check" class="w-[18px] h-[18px] shrink-0"></i>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">SEO Management</span>
+                        </a>
+
+                        <a href="{{ route('admin.api_settings.index') }}" @mouseenter="showTooltip($event, 'API Settings')" @mouseleave="hideTooltip()" class="admin-nav-link {{ request()->routeIs('admin.api_settings.*') ? 'is-active' : '' }}" :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''">
+                            <i data-lucide="key-round" class="w-[18px] h-[18px] shrink-0"></i>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">API Settings</span>
+                        </a>
+
+                        <a href="{{ route('admin.system_logs.index') }}" @mouseenter="showTooltip($event, 'System Logs')" @mouseleave="hideTooltip()" class="admin-nav-link {{ request()->routeIs('admin.system_logs.*') ? 'is-active' : '' }}" :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''">
+                            <i data-lucide="activity" class="w-[18px] h-[18px] shrink-0"></i>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">System Logs</span>
+                        </a>
+
                         <a
                             href="{{ route('admin.settings.index') }}"
                             @mouseenter="showTooltip($event, 'Pengaturan')"
@@ -809,6 +918,7 @@
                 mobileOpen: false,
                 sosmedOpen: Boolean(config.sosmedOpen),
                 aiOpen: Boolean(config.aiOpen),
+                affiliateOpen: Boolean(config.affiliateOpen),
                 quickMenuOpen: false,
                 notifOpen: false,
                 profileOpen: false,

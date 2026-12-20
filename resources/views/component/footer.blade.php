@@ -88,13 +88,15 @@
             <div class="lg:col-span-2">
                 <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-400 mb-4">Navigasi</h3>
                 <ul class="space-y-2.5 text-sm">
-                    <li><a href="{{ route('portfolio') }}" class="hover:text-white transition-colors">Portofolio</a></li>
-                    <li><a href="{{ route('templates') }}" class="hover:text-white transition-colors">Katalog Template</a></li>
-                    <li><a href="{{ route('harga') }}" class="hover:text-white transition-colors">Daftar Harga</a></li>
+                    <li><a href="{{ route('marketplace.index') }}" class="hover:text-white transition-colors">Domain &amp; Hosting</a></li>
+                    <li><a href="{{ route('hosting.index') }}" class="hover:text-white transition-colors">Paket Hosting</a></li>
                     <li><a href="{{ route('domain.checker') }}" class="hover:text-white transition-colors">Domain Checker</a></li>
+                    <li><a href="{{ route('jasa.website') }}" class="hover:text-white transition-colors">Jasa Digital &amp; Setup</a></li>
+                    <li><a href="{{ route('client.area') }}" class="hover:text-white transition-colors">Client Area</a></li>
+                    <li><a href="{{ route('portfolio') }}" class="hover:text-white transition-colors">Portofolio</a></li>
+                    <li><a href="{{ route('harga') }}" class="hover:text-white transition-colors">Daftar Harga</a></li>
                     <li><a href="{{ route('joki') }}" class="hover:text-white transition-colors">Joki Coding</a></li>
                     <li><a href="{{ route('blog') }}" class="hover:text-white transition-colors">Blog &amp; Artikel</a></li>
-                    <li><a href="{{ route('sosmed') }}" class="hover:text-white transition-colors">Profil &amp; Tautan</a></li>
                 </ul>
             </div>
 

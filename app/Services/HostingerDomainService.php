@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ApiLog;
 use App\Models\DomainExtension;
 use App\Models\DomainSearchLog;
 use Illuminate\Http\Client\ConnectionException;
@@ -50,6 +51,20 @@ class HostingerDomainService
     public function hasApiToken(): bool
     {
         return $this->getApiToken() !== null;
+    }
+
+    public function getMaskedToken(): ?string
+    {
+        $token = $this->getApiToken();
+        if (!$token) {
+            return null;
+        }
+        $len = strlen($token);
+        if ($len <= 8) {
+            return str_repeat('•', $len);
+        }
+
+        return substr($token, 0, 4) . str_repeat('•', min(12, $len - 8)) . substr($token, -4);
     }
 
     public function getTokenSource(): string
@@ -403,6 +418,17 @@ class HostingerDomainService
         }
 
         $latencyMs = (int) round((microtime(true) - $startedAt) * 1000);
+
+        ApiLog::record(
+            'hostinger',
+            '/api/billing/v1/catalog?category=DOMAIN',
+            'GET',
+            $response->status(),
+            $response->successful(),
+            $latencyMs,
+            $response->successful() ? null : ('HTTP_' . $response->status()),
+            $response->successful() ? 'Sinkronisasi katalog domain berhasil.' : 'Gagal sinkronisasi katalog domain.'
+        );
 
         if ($response->status() === 401 || $response->status() === 403) {
             return [
@@ -973,6 +999,17 @@ class HostingerDomainService
 
         $latencyMs = (int) round((microtime(true) - $startedAt) * 1000);
 
+        ApiLog::record(
+            'hostinger',
+            '/api/billing/v1/catalog?category=DOMAIN&name=.COM*',
+            'GET',
+            $res->status(),
+            $res->successful(),
+            $latencyMs,
+            $res->successful() ? null : ('HTTP_' . $res->status()),
+            $res->successful() ? 'Uji koneksi Hostinger API berhasil.' : 'Uji koneksi Hostinger API gagal.'
+        );
+
         if ($res->status() === 401 || $res->status() === 403) {
             return [
                 'ok' => false,
@@ -1046,6 +1083,18 @@ class HostingerDomainService
             ];
         }
 
+        $isSuccess = $response->successful();
+        ApiLog::record(
+            'hostinger',
+            '/api/domains/v1/availability',
+            'POST',
+            $response->status(),
+            $isSuccess,
+            null,
+            $isSuccess ? null : ('HTTP_' . $response->status()),
+            $isSuccess ? "Cek ketersediaan domain ({$sld})." : 'Gagal mengecek ketersediaan domain.'
+        );
+
         if ($response->status() === 401 || $response->status() === 403) {
             Log::warning('Hostinger API rejected token', ['status' => $response->status()]);
 
@@ -1117,6 +1166,15 @@ class HostingerDomainService
         ?string $restriction,
         array $pricing
     ): array {
+        $affiliateUrl = null;
+        if ($isAvailable) {
+            try {
+                $affiliateUrl = route('affiliate.go.product', ['type' => 'domain', 'ref' => $domain]);
+            } catch (Throwable) {
+                $affiliateUrl = $this->buildPurchaseUrl($domain);
+            }
+        }
+
         return [
             'domain' => $domain,
             'sld' => $sld,
@@ -1130,6 +1188,7 @@ class HostingerDomainService
             'restriction_label' => $restriction ? (self::RESTRICTION_LABELS[$restriction] ?? 'Memerlukan persyaratan registrasi khusus dari registri.') : null,
             'pricing' => $pricing,
             'purchase_url' => $isAvailable ? $this->buildPurchaseUrl($domain) : null,
+            'affiliate_url' => $affiliateUrl,
             'hostinger_domains_url' => $this->getDomainsLandingUrl(),
         ];
     }

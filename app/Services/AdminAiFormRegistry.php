@@ -24,6 +24,8 @@ class AdminAiFormRegistry
         'ai_knowledge',
         'client',
         'sosmed_about',
+        'hosting_package',
+        'digital_service',
     ];
 
     /**
@@ -135,6 +137,8 @@ PROMPT;
             'ai_knowledge' => $this->sanitizeAiKnowledge($rawFields),
             'client' => $this->sanitizeClient($rawFields, $prompt),
             'sosmed_about' => $this->sanitizeSosmedAbout($rawFields),
+            'hosting_package' => $this->sanitizeHostingPackage($rawFields, $prompt),
+            'digital_service' => $this->sanitizeDigitalService($rawFields, $prompt),
             default => ['fields' => [], 'field_labels' => [], 'pricing_analysis' => null, 'warnings' => []],
         };
     }
@@ -327,6 +331,8 @@ PROMPT;
             'ai_knowledge' => $this->aiKnowledgePromptBlock($liveContext),
             'client' => $this->clientPromptBlock(),
             'sosmed_about' => $this->sosmedAboutPromptBlock(),
+            'hosting_package' => $this->hostingPackagePromptBlock(),
+            'digital_service' => $this->digitalServicePromptBlock(),
             default => '',
         };
     }
@@ -1383,6 +1389,152 @@ BLOCK;
                 'tagline' => 'Tagline / Profesi',
                 'location' => 'Lokasi',
                 'about' => 'Teks Biografi (About Me)',
+            ],
+            'pricing_analysis' => null,
+            'warnings' => [],
+        ];
+    }
+
+    private function hostingPackagePromptBlock(): string
+    {
+        return <<<BLOCK
+TARGET FORM: Tambah / Edit Paket Hosting Hostinger Affiliate (Andrew.DevLog)
+
+KATEGORI VALID: shared | cloud | vps | wordpress | business
+
+SKEMA JSON WAJIB:
+{
+  "fields": {
+    "name": "Nama paket hosting resmi (maks 150)",
+    "category": "shared | cloud | vps | wordpress | business",
+    "tagline": "Tagline singkat 1 kalimat (maks 200)",
+    "description": "Deskripsi jujur & jelas tentang paket hosting dan kecocokannya (2-3 kalimat)",
+    "storage": "Kapasitas penyimpanan HANYA jika disebutkan di prompt, selain itu \"\"",
+    "bandwidth": "Bandwidth HANYA jika disebutkan di prompt, selain itu \"\"",
+    "websites_limit": "Jumlah website HANYA jika disebutkan di prompt, selain itu \"\"",
+    "ssl_info": "Informasi SSL jika disebutkan di prompt, misal SSL Gratis",
+    "backup_info": "Informasi backup jika disebutkan di prompt",
+    "use_case_summary": "Ringkasan rekomendasi penggunaan untuk target pengguna",
+    "features": ["3-6 fitur utama berdasarkan instruksi admin (jangan mengarang spesifikasi)"],
+    "seo_title": "SEO Title maksimal 65 karakter",
+    "seo_description": "Meta description 120-155 karakter"
+  },
+  "meta": {
+    "notes": "Ringkasan posisi paket hosting"
+  }
+}
+ATURAN: Jangan mengarang harga atau spesifikasi teknis yang tidak diberikan admin.
+BLOCK;
+    }
+
+    private function digitalServicePromptBlock(): string
+    {
+        return <<<BLOCK
+TARGET FORM: Tambah / Edit Layanan Jasa Digital Andrew.DevLog
+
+KATEGORI VALID: website | wordpress | domain-setup | hosting-setup | migration | speed-optimization | maintenance | consultation
+
+SKEMA JSON WAJIB:
+{
+  "fields": {
+    "name": "Nama layanan profesional Andrew.DevLog (maks 160)",
+    "category": "website | wordpress | domain-setup | hosting-setup | migration | speed-optimization | maintenance | consultation",
+    "short_description": "Deskripsi singkat 1-2 kalimat untuk kartu layanan (maks 280)",
+    "description": "Penjelasan detail layanan 2-4 kalimat (tegaskan jasa Andrew.DevLog terpisah dari produk Hostinger)",
+    "price": 350000,
+    "price_label": "Rp350.000 atau Mulai Rp1.500.000",
+    "estimated_days": "1–3 Hari Kerja",
+    "deliverables": ["4-6 hasil kerja konkret yang diterima klien"],
+    "requirements": ["2-3 kebutuhan awal dari klien"],
+    "seo_title": "SEO Title maksimal 65 karakter",
+    "seo_description": "Meta description 120-155 karakter"
+  },
+  "meta": {
+    "notes": "Ringkasan cakupan jasa digital"
+  }
+}
+BLOCK;
+    }
+
+    private function sanitizeHostingPackage(array $raw, string $prompt): array
+    {
+        $validCats = ['shared', 'cloud', 'vps', 'wordpress', 'business'];
+        $cat = strtolower(trim((string) ($raw['category'] ?? 'shared')));
+        if (!in_array($cat, $validCats, true)) {
+            $cat = 'shared';
+        }
+
+        return [
+            'fields' => [
+                'name' => $this->cleanText($raw['name'] ?? '', 150) ?: 'Paket Hosting Baru',
+                'category' => $cat,
+                'tagline' => $this->cleanText($raw['tagline'] ?? '', 200),
+                'description' => $this->cleanMultilineText($raw['description'] ?? '', 2000),
+                'storage' => $this->cleanText($raw['storage'] ?? '', 120),
+                'bandwidth' => $this->cleanText($raw['bandwidth'] ?? '', 120),
+                'websites_limit' => $this->cleanText($raw['websites_limit'] ?? '', 120),
+                'ssl_info' => $this->cleanText($raw['ssl_info'] ?? '', 120),
+                'backup_info' => $this->cleanText($raw['backup_info'] ?? '', 120),
+                'use_case_summary' => $this->cleanText($raw['use_case_summary'] ?? '', 255),
+                'features' => array_slice($this->cleanList($raw['features'] ?? []), 0, 8),
+                'seo_title' => $this->cleanText($raw['seo_title'] ?? '', 255),
+                'seo_description' => $this->cleanText($raw['seo_description'] ?? '', 500),
+            ],
+            'field_labels' => [
+                'name' => 'Nama Paket',
+                'category' => 'Kategori Hosting',
+                'tagline' => 'Tagline',
+                'description' => 'Deskripsi Paket',
+                'storage' => 'Penyimpanan',
+                'bandwidth' => 'Bandwidth',
+                'websites_limit' => 'Jumlah Website',
+                'ssl_info' => 'SSL',
+                'backup_info' => 'Backup',
+                'use_case_summary' => 'Rekomendasi Penggunaan',
+                'features' => 'Fitur Unggulan',
+                'seo_title' => 'SEO Title',
+                'seo_description' => 'SEO Description',
+            ],
+            'pricing_analysis' => null,
+            'warnings' => [],
+        ];
+    }
+
+    private function sanitizeDigitalService(array $raw, string $prompt): array
+    {
+        $validCats = ['website', 'wordpress', 'domain-setup', 'hosting-setup', 'migration', 'speed-optimization', 'maintenance', 'consultation'];
+        $cat = strtolower(trim((string) ($raw['category'] ?? 'website')));
+        if (!in_array($cat, $validCats, true)) {
+            $cat = 'website';
+        }
+        $price = $this->cleanInt($raw['price'] ?? 350000, 0, 500000000, 350000);
+
+        return [
+            'fields' => [
+                'name' => $this->cleanText($raw['name'] ?? '', 160) ?: 'Layanan Digital Andrew.DevLog',
+                'category' => $cat,
+                'short_description' => $this->cleanText($raw['short_description'] ?? '', 300),
+                'description' => $this->cleanMultilineText($raw['description'] ?? '', 2500),
+                'price' => $price,
+                'price_label' => $this->cleanText($raw['price_label'] ?? ('Rp' . number_format($price, 0, ',', '.')), 80),
+                'estimated_days' => $this->cleanText($raw['estimated_days'] ?? '1–3 Hari Kerja', 80),
+                'deliverables' => array_slice($this->cleanList($raw['deliverables'] ?? []), 0, 8),
+                'requirements' => array_slice($this->cleanList($raw['requirements'] ?? []), 0, 6),
+                'seo_title' => $this->cleanText($raw['seo_title'] ?? '', 255),
+                'seo_description' => $this->cleanText($raw['seo_description'] ?? '', 500),
+            ],
+            'field_labels' => [
+                'name' => 'Nama Layanan',
+                'category' => 'Kategori Layanan',
+                'short_description' => 'Ringkasan Singkat',
+                'description' => 'Deskripsi Lengkap',
+                'price' => 'Harga (IDR)',
+                'price_label' => 'Label Harga',
+                'estimated_days' => 'Estimasi Pengerjaan',
+                'deliverables' => 'Hasil Kerja (Deliverables)',
+                'requirements' => 'Kebutuhan Awal Klien',
+                'seo_title' => 'SEO Title',
+                'seo_description' => 'SEO Description',
             ],
             'pricing_analysis' => null,
             'warnings' => [],

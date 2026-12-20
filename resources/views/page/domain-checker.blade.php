@@ -357,8 +357,8 @@
 
                             <!-- CTA Buttons -->
                             <div class="flex flex-col gap-2.5 min-w-[210px]">
-                                <template x-if="primaryResult.status === 'AVAILABLE' && primaryResult.purchase_url">
-                                    <a :href="primaryResult.purchase_url"
+                                <template x-if="primaryResult.status === 'AVAILABLE' && (primaryResult.affiliate_url || primaryResult.purchase_url)">
+                                    <a :href="primaryResult.affiliate_url || primaryResult.purchase_url"
                                        target="_blank"
                                        rel="noopener noreferrer"
                                        class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold shadow-sm shadow-blue-600/25 transition-colors">
@@ -451,7 +451,7 @@
                                 </div>
 
                                 <div class="pt-3 border-t border-slate-100 space-y-2">
-                                    <a :href="alt.purchase_url"
+                                    <a :href="alt.affiliate_url || alt.purchase_url"
                                        target="_blank"
                                        rel="noopener noreferrer"
                                        class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-colors">
@@ -558,8 +558,8 @@
 
                             <!-- Card Footer Actions -->
                             <div class="pt-3 border-t border-slate-100 space-y-2">
-                                <template x-if="item.status === 'AVAILABLE' && item.purchase_url">
-                                    <a :href="item.purchase_url"
+                                <template x-if="item.status === 'AVAILABLE' && (item.affiliate_url || item.purchase_url)">
+                                    <a :href="item.affiliate_url || item.purchase_url"
                                        target="_blank"
                                        rel="noopener noreferrer"
                                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#2563EB] text-white text-xs font-bold transition-colors">
@@ -740,7 +740,8 @@
 
     <!-- 5. CLOSING CTA -->
     <section class="py-14 sm:py-18 bg-[#F8FAFC]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            @include('component.affiliate-disclosure')
             <div class="rounded-3xl bg-[#0F172A] text-white p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8 border border-slate-800 relative overflow-hidden">
                 <div aria-hidden="true" class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#2563EB]/25 blur-3xl pointer-events-none"></div>
                 <div class="max-w-2xl space-y-2.5 relative z-10">

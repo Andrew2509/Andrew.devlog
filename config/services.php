@@ -66,9 +66,21 @@ return [
         'timeout' => (int) env('HOSTINGER_API_TIMEOUT', 15),
         'purchase_base_url' => env('HOSTINGER_DOMAIN_PURCHASE_URL', 'https://www.hostinger.com/domain-name-search'),
         'domains_url' => 'https://www.hostinger.com/domains',
+        'hosting_url' => 'https://www.hostinger.com/web-hosting',
+        'affiliate_url' => env('HOSTINGER_AFFILIATE_URL'),
+        'affiliate_id' => env('HOSTINGER_AFFILIATE_ID'),
         'availability_cache_ttl' => (int) env('HOSTINGER_AVAILABILITY_CACHE_TTL', 180),
         'pricing_cache_ttl' => (int) env('HOSTINGER_PRICING_CACHE_TTL', 3600),
         'max_tlds_per_request' => (int) env('HOSTINGER_MAX_TLDS_PER_REQUEST', 16),
+    ],
+
+    'payment' => [
+        'mode' => env('PAYMENT_GATEWAY_MODE', 'sandbox'),
+        'default_gateway' => env('PAYMENT_DEFAULT_GATEWAY', 'manual_transfer'),
+        'webhook_secret' => env('PAYMENT_WEBHOOK_SECRET'),
+        'midtrans_server_key' => env('MIDTRANS_SERVER_KEY'),
+        'midtrans_client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'xendit_callback_token' => env('XENDIT_CALLBACK_TOKEN'),
     ],
 
 ];

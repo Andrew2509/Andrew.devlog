@@ -10,6 +10,40 @@ Route::get('/media/brand/{type}', [App\Http\Controllers\MediaController::class, 
 Route::get('/portofolio', [App\Http\Controllers\HomeController::class, 'portfolio'])->name('portfolio');
 Route::get('/portofolio/{slug}', [App\Http\Controllers\HomeController::class, 'portfolioShow'])->name('portfolio.show');
 Route::get('/domain-checker', [App\Http\Controllers\DomainCheckerController::class, 'index'])->name('domain.checker');
+
+// Domain, Hosting & Digital Services Marketplace (Hostinger Affiliate + Internal Services)
+Route::get('/domain-hosting', [App\Http\Controllers\MarketplaceController::class, 'index'])->name('marketplace.index');
+Route::get('/hosting', [App\Http\Controllers\MarketplaceController::class, 'hosting'])->name('hosting.index');
+Route::get('/hosting/paket/{slug}', [App\Http\Controllers\MarketplaceController::class, 'hostingPackageShow'])->name('hosting.package.show');
+Route::get('/hosting/{category}', [App\Http\Controllers\MarketplaceController::class, 'hosting'])
+    ->whereIn('category', ['shared', 'cloud', 'vps', 'wordpress', 'business'])
+    ->name('hosting.category');
+Route::get('/domain', [App\Http\Controllers\MarketplaceController::class, 'domainHub'])->name('domain.index');
+Route::get('/domain/{tld}', [App\Http\Controllers\MarketplaceController::class, 'domainExtension'])
+    ->where('tld', '[a-zA-Z0-9.-]+')
+    ->name('domain.extension');
+
+// Track B: Andrew.DevLog Digital Services Checkout & Client Area
+Route::get('/jasa-website', [App\Http\Controllers\DigitalServiceCheckoutController::class, 'index'])->name('jasa.website');
+Route::get('/jasa-digital/{slug}/checkout', [App\Http\Controllers\DigitalServiceCheckoutController::class, 'checkoutForm'])->name('jasa.checkout');
+Route::post('/jasa-digital/checkout', [App\Http\Controllers\DigitalServiceCheckoutController::class, 'storeOrder'])->name('jasa.checkout.store');
+Route::get('/client-area', [App\Http\Controllers\DigitalServiceCheckoutController::class, 'clientArea'])->name('client.area');
+Route::get('/client-area/order/{orderCode}', [App\Http\Controllers\DigitalServiceCheckoutController::class, 'showOrder'])->name('client.order.show');
+Route::post('/client-area/order/{orderCode}/confirm-proof', [App\Http\Controllers\DigitalServiceCheckoutController::class, 'submitPaymentProof'])->name('client.order.proof');
+
+// Track A: Hostinger Affiliate Tracked Redirects (302 -> Official Hostinger Referral URL)
+Route::get('/go/hostinger/{type}/{ref?}', [App\Http\Controllers\AffiliateRedirectController::class, 'goProduct'])
+    ->where('ref', '.*')
+    ->name('affiliate.go.product');
+Route::get('/go/{slug}', [App\Http\Controllers\AffiliateRedirectController::class, 'go'])->name('affiliate.go');
+
+// AI Hosting Recommendation & Payment Gateway Callback APIs
+Route::post('/api/hosting/recommend', [App\Http\Controllers\MarketplaceController::class, 'recommendHosting'])
+    ->middleware('throttle:hosting-recommend')
+    ->name('api.hosting.recommend');
+Route::post('/api/payments/callback/{gateway}', [App\Http\Controllers\DigitalServiceCheckoutController::class, 'paymentCallback'])
+    ->name('api.payments.callback');
+
 Route::get('/templates', [App\Http\Controllers\HomeController::class, 'templates'])->name('templates');
 
 // Template Live Preview Routes
@@ -83,6 +117,63 @@ Route::middleware(['admin'])->prefix('admin')->group(function () {
         Route::post('/extensions/{extension}/toggle', [App\Http\Controllers\Admin\DomainManagementController::class, 'toggleExtension'])->name('extensions.toggle');
         Route::delete('/logs/{log}', [App\Http\Controllers\Admin\DomainManagementController::class, 'destroyLog'])->name('logs.destroy');
     });
+
+    // Hosting Packages Marketplace Management
+    Route::post('/hosting/sync', [App\Http\Controllers\Admin\HostingPackageController::class, 'syncCatalog'])->name('admin.hosting.sync');
+    Route::post('/hosting/{hosting}/toggle/{field}', [App\Http\Controllers\Admin\HostingPackageController::class, 'toggle'])->name('admin.hosting.toggle');
+    Route::resource('hosting', App\Http\Controllers\Admin\HostingPackageController::class)->names('admin.hosting');
+
+    // Hostinger Affiliate Settings, Links, Campaigns, Click Analytics & Commission Reports
+    Route::prefix('affiliate')->name('admin.affiliate.')->group(function () {
+        Route::get('/settings', [App\Http\Controllers\Admin\AffiliateController::class, 'settings'])->name('settings');
+        Route::post('/settings', [App\Http\Controllers\Admin\AffiliateController::class, 'updateSettings'])->name('settings.update');
+
+        Route::get('/links', [App\Http\Controllers\Admin\AffiliateController::class, 'linksIndex'])->name('links.index');
+        Route::post('/links', [App\Http\Controllers\Admin\AffiliateController::class, 'storeLink'])->name('links.store');
+        Route::put('/links/{link}', [App\Http\Controllers\Admin\AffiliateController::class, 'updateLink'])->name('links.update');
+        Route::post('/links/{link}/toggle', [App\Http\Controllers\Admin\AffiliateController::class, 'toggleLink'])->name('links.toggle');
+        Route::delete('/links/{link}', [App\Http\Controllers\Admin\AffiliateController::class, 'destroyLink'])->name('links.destroy');
+
+        Route::get('/campaigns', [App\Http\Controllers\Admin\AffiliateController::class, 'campaignsIndex'])->name('campaigns.index');
+        Route::post('/campaigns', [App\Http\Controllers\Admin\AffiliateController::class, 'storeCampaign'])->name('campaigns.store');
+        Route::put('/campaigns/{campaign}', [App\Http\Controllers\Admin\AffiliateController::class, 'updateCampaign'])->name('campaigns.update');
+        Route::post('/campaigns/{campaign}/toggle', [App\Http\Controllers\Admin\AffiliateController::class, 'toggleCampaign'])->name('campaigns.toggle');
+        Route::delete('/campaigns/{campaign}', [App\Http\Controllers\Admin\AffiliateController::class, 'destroyCampaign'])->name('campaigns.destroy');
+
+        Route::get('/analytics', [App\Http\Controllers\Admin\AffiliateController::class, 'analytics'])->name('analytics');
+        Route::get('/analytics/export', [App\Http\Controllers\Admin\AffiliateController::class, 'exportAnalyticsCsv'])->name('analytics.export');
+
+        Route::get('/reports', [App\Http\Controllers\Admin\AffiliateController::class, 'reportsIndex'])->name('reports.index');
+        Route::post('/reports', [App\Http\Controllers\Admin\AffiliateController::class, 'storeReport'])->name('reports.store');
+        Route::post('/reports/import', [App\Http\Controllers\Admin\AffiliateController::class, 'importReportsCsv'])->name('reports.import');
+        Route::get('/reports/export', [App\Http\Controllers\Admin\AffiliateController::class, 'exportReportsCsv'])->name('reports.export');
+        Route::delete('/reports/{report}', [App\Http\Controllers\Admin\AffiliateController::class, 'destroyReport'])->name('reports.destroy');
+    });
+
+    // Digital Services, Service Orders, Customers & Payment Management
+    Route::post('/digital-services/{digitalService}/toggle', [App\Http\Controllers\Admin\DigitalServiceAdminController::class, 'toggleService'])->name('admin.digital_services.toggle');
+    Route::resource('digital-services', App\Http\Controllers\Admin\DigitalServiceAdminController::class)
+        ->parameters(['digital-services' => 'digitalService'])
+        ->names('admin.digital_services');
+
+    Route::get('/service-orders', [App\Http\Controllers\Admin\DigitalServiceAdminController::class, 'ordersIndex'])->name('admin.service_orders.index');
+    Route::get('/service-orders/export', [App\Http\Controllers\Admin\DigitalServiceAdminController::class, 'exportOrdersCsv'])->name('admin.service_orders.export');
+    Route::get('/service-orders/{order}', [App\Http\Controllers\Admin\DigitalServiceAdminController::class, 'orderShow'])->name('admin.service_orders.show');
+    Route::put('/service-orders/{order}/status', [App\Http\Controllers\Admin\DigitalServiceAdminController::class, 'updateOrderStatus'])->name('admin.service_orders.update_status');
+
+    Route::get('/customers', [App\Http\Controllers\Admin\DigitalServiceAdminController::class, 'customersIndex'])->name('admin.customers.index');
+
+    Route::get('/payments', [App\Http\Controllers\Admin\DigitalServiceAdminController::class, 'paymentsIndex'])->name('admin.payments.index');
+    Route::post('/payments/settings', [App\Http\Controllers\Admin\DigitalServiceAdminController::class, 'updatePaymentSettings'])->name('admin.payments.settings.update');
+    Route::put('/payments/{payment}/status', [App\Http\Controllers\Admin\DigitalServiceAdminController::class, 'updatePaymentStatus'])->name('admin.payments.update_status');
+
+    // SEO Management, API Settings & System Logs
+    Route::get('/seo', [App\Http\Controllers\Admin\MarketplaceOpsController::class, 'seoIndex'])->name('admin.seo.index');
+    Route::post('/seo', [App\Http\Controllers\Admin\MarketplaceOpsController::class, 'seoStore'])->name('admin.seo.store');
+    Route::put('/seo/{seoPage}', [App\Http\Controllers\Admin\MarketplaceOpsController::class, 'seoUpdate'])->name('admin.seo.update');
+    Route::get('/api-settings', [App\Http\Controllers\Admin\MarketplaceOpsController::class, 'apiSettings'])->name('admin.api_settings.index');
+    Route::get('/system-logs', [App\Http\Controllers\Admin\MarketplaceOpsController::class, 'systemLogs'])->name('admin.system_logs.index');
+    Route::delete('/system-logs/clear', [App\Http\Controllers\Admin\MarketplaceOpsController::class, 'clearApiLogs'])->name('admin.system_logs.clear');
 
     // Website Settings
     Route::get('/settings', [App\Http\Controllers\Admin\SettingController::class, 'index'])->name('admin.settings.index');

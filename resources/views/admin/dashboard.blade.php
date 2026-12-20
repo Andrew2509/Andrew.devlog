@@ -76,6 +76,56 @@
     />
 </div>
 
+{{-- Secondary Marketplace & Affiliate Telemetry Strip --}}
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <a href="{{ route('admin.affiliate.analytics') }}" class="admin-card-interactive px-5 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Klik Affiliate (30 Hari)</p>
+                <p class="text-sm font-bold text-slate-900 tabular-nums">
+                    {{ number_format($stats['affiliate_clicks_30d'] ?? 0) }} Klik
+                    <span class="text-xs font-normal text-slate-400">({{ ($integrations['hostinger_affiliate_configured'] ?? false) ? 'Affiliate Aktif' : 'Perlu Referral URL' }})</span>
+                </p>
+            </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+    </a>
+
+    <a href="{{ route('admin.hosting.index') }}" class="admin-card-interactive px-5 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <i data-lucide="server" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Katalog Hosting &amp; Jasa</p>
+                <p class="text-sm font-bold text-slate-900 tabular-nums">
+                    {{ $stats['hosting_packages_active'] ?? 0 }} Hosting · {{ $stats['digital_services_active'] ?? 0 }} Jasa
+                </p>
+            </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+    </a>
+
+    <a href="{{ route('admin.service_orders.index') }}" class="admin-card-interactive px-5 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Pesanan Jasa Digital</p>
+                <p class="text-sm font-bold text-slate-900 tabular-nums">
+                    {{ $stats['service_orders_total'] ?? 0 }} Order
+                    <span class="text-xs font-normal text-slate-400">({{ $stats['service_orders_pending'] ?? 0 }} pending bayar)</span>
+                </p>
+            </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+    </a>
+</div>
+
 {{-- Secondary Studio Inventory Strip --}}
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
     <a href="{{ route('admin.templates.index') }}" class="admin-card-interactive px-5 py-4 flex items-center justify-between gap-4">

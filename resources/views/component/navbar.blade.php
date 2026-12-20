@@ -1,11 +1,11 @@
 @php
     $navLinks = [
         ['label' => 'Beranda', 'url' => route('home'), 'active' => Request::is('/')],
+        ['label' => 'Domain & Hosting', 'url' => route('marketplace.index'), 'active' => Request::is('domain-hosting*') || Request::is('hosting*') || Request::is('domain') || Request::is('domain/*') || Request::is('domain-checker*')],
+        ['label' => 'Jasa Website', 'url' => route('jasa.website'), 'active' => Request::is('jasa-website*') || Request::is('jasa-digital*') || Request::is('client-area*')],
         ['label' => 'Portofolio', 'url' => route('portfolio'), 'active' => Request::is('portofolio*')],
-        ['label' => 'Template', 'url' => route('templates'), 'active' => Request::is('templates*')],
         ['label' => 'Harga', 'url' => route('harga'), 'active' => Request::is('harga*')],
-        ['label' => 'Cek Domain', 'url' => route('domain.checker'), 'active' => Request::is('domain-checker*')],
-        ['label' => 'Joki', 'url' => route('joki'), 'active' => Request::is('joki*')],
+        ['label' => 'Template', 'url' => route('templates'), 'active' => Request::is('templates*')],
         ['label' => 'Blog', 'url' => route('blog'), 'active' => Request::is('blog*')],
     ];
     $siteName = setting('site_name') ?: 'Andrew.DevLog';
@@ -124,6 +124,18 @@
                                 <i data-lucide="arrow-right" class="w-4 h-4 {{ $link['active'] ? 'text-primary' : 'text-zinc-400' }}"></i>
                             </a>
                         @endforeach
+                        <a href="{{ route('joki') }}"
+                           @click="mobileMenuOpen = false"
+                           class="flex items-center justify-between px-3.5 py-3 rounded-xl text-base font-semibold {{ Request::is('joki*') ? 'bg-primary-50 text-primary' : 'text-zinc-800 hover:bg-zinc-100' }}">
+                            <span>Joki Coding</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-zinc-400"></i>
+                        </a>
+                        <a href="{{ route('client.area') }}"
+                           @click="mobileMenuOpen = false"
+                           class="flex items-center justify-between px-3.5 py-3 rounded-xl text-base font-semibold {{ Request::is('client-area*') ? 'bg-primary-50 text-primary' : 'text-zinc-800 hover:bg-zinc-100' }}">
+                            <span>Client Area (Lacak Pesanan)</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-zinc-400"></i>
+                        </a>
                         <a href="{{ route('sosmed') }}"
                            @click="mobileMenuOpen = false"
                            class="flex items-center justify-between px-3.5 py-3 rounded-xl text-base font-semibold {{ Request::is('me*') ? 'bg-primary-50 text-primary' : 'text-zinc-800 hover:bg-zinc-100' }}">

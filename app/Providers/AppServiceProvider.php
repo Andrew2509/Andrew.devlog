@@ -87,5 +87,23 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perDay(250)->by($key . ':day')->response($tooMany),
             ];
         });
+
+        RateLimiter::for('hosting-recommend', function (Request $request) {
+            $ip = $request->ip() ?? 'unknown';
+            $key = 'hosting-recommend:' . sha1($ip);
+
+            $tooMany = function () {
+                return response()->json([
+                    'ok' => false,
+                    'error_code' => 'RATE_LIMITED',
+                    'message' => 'Terlalu banyak permintaan rekomendasi hosting. Mohon tunggu sebentar lalu coba lagi.',
+                ], 429);
+            };
+
+            return [
+                Limit::perMinute(15)->by($key)->response($tooMany),
+                Limit::perDay(120)->by($key . ':day')->response($tooMany),
+            ];
+        });
     }
 }
