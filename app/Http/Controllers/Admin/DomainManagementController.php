@@ -58,6 +58,9 @@ class DomainManagementController extends Controller
         $apiConfigured = $service->hasApiToken();
         $tokenSource = $service->getTokenSource();
         $hasSettingsToken = trim((string) setting('hostinger_api_token', '')) !== '';
+        $hasEnvToken = trim((string) config('services.hostinger.api_token', '')) !== '';
+        $apiBaseUrl = $service->getBaseUrl();
+        $apiTimeout = $service->getTimeout();
         $purchaseBaseUrl = setting('hostinger_purchase_base_url')
             ?: config('services.hostinger.purchase_base_url', 'https://www.hostinger.com/domain-name-search');
         $categories = DomainExtension::CATEGORIES;
@@ -71,6 +74,9 @@ class DomainManagementController extends Controller
             'apiConfigured',
             'tokenSource',
             'hasSettingsToken',
+            'hasEnvToken',
+            'apiBaseUrl',
+            'apiTimeout',
             'purchaseBaseUrl',
             'categories'
         ));
@@ -103,6 +109,8 @@ class DomainManagementController extends Controller
     {
         $request->validate([
             'hostinger_api_token' => 'nullable|string|max:500',
+            'hostinger_api_base_url' => 'nullable|url|max:500',
+            'hostinger_api_timeout' => 'nullable|integer|min:5|max:30',
             'hostinger_purchase_base_url' => 'nullable|url|max:1000',
         ]);
 
@@ -113,6 +121,21 @@ class DomainManagementController extends Controller
             $cleanToken = preg_replace('/^Authorization:\s*/i', '', $cleanToken);
             $cleanToken = preg_replace('/^Bearer\s+/i', '', (string) $cleanToken);
             Setting::setValue('hostinger_api_token', trim((string) $cleanToken), 'hostinger');
+        }
+
+        if ($request->has('hostinger_api_base_url')) {
+            Setting::setValue(
+                'hostinger_api_base_url',
+                rtrim(trim((string) $request->input('hostinger_api_base_url')), '/'),
+                'hostinger'
+            );
+        }
+
+        if ($request->has('hostinger_api_timeout')) {
+            $timeoutVal = $request->filled('hostinger_api_timeout')
+                ? (string) max(5, min(30, (int) $request->input('hostinger_api_timeout')))
+                : '';
+            Setting::setValue('hostinger_api_timeout', $timeoutVal, 'hostinger');
         }
 
         if ($request->has('hostinger_purchase_base_url')) {
@@ -126,7 +149,7 @@ class DomainManagementController extends Controller
         Setting::clearCache();
         HostingerDomainService::forgetPricingCache();
 
-        return redirect()->route('admin.domains.index')->with('success', 'Konfigurasi integrasi Hostinger berhasil disimpan.');
+        return redirect()->route('admin.domains.index')->with('success', 'Konfigurasi provider Hostinger API berhasil disimpan.');
     }
 
     public function storeExtension(Request $request)

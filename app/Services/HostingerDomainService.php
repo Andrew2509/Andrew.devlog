@@ -30,11 +30,6 @@ class HostingerDomainService
 
     public function getApiToken(): ?string
     {
-        $envToken = trim((string) config('services.hostinger.api_token', ''));
-        if ($envToken !== '') {
-            return $this->stripBearerPrefix($envToken);
-        }
-
         try {
             $settingToken = trim((string) setting('hostinger_api_token', ''));
             if ($settingToken !== '') {
@@ -42,6 +37,11 @@ class HostingerDomainService
             }
         } catch (Throwable) {
             // Settings table may not be migrated yet in early CLI boot
+        }
+
+        $envToken = trim((string) config('services.hostinger.api_token', ''));
+        if ($envToken !== '') {
+            return $this->stripBearerPrefix($envToken);
         }
 
         return null;
@@ -54,10 +54,6 @@ class HostingerDomainService
 
     public function getTokenSource(): string
     {
-        if (trim((string) config('services.hostinger.api_token', '')) !== '') {
-            return 'env';
-        }
-
         try {
             if (trim((string) setting('hostinger_api_token', '')) !== '') {
                 return 'settings';
@@ -66,16 +62,38 @@ class HostingerDomainService
             // ignore
         }
 
+        if (trim((string) config('services.hostinger.api_token', '')) !== '') {
+            return 'env';
+        }
+
         return 'none';
     }
 
     public function getBaseUrl(): string
     {
+        try {
+            $custom = trim((string) setting('hostinger_api_base_url', ''));
+            if ($custom !== '' && filter_var($custom, FILTER_VALIDATE_URL)) {
+                return rtrim($custom, '/');
+            }
+        } catch (Throwable) {
+            // ignore
+        }
+
         return rtrim((string) config('services.hostinger.base_url', 'https://developers.hostinger.com'), '/');
     }
 
     public function getTimeout(): int
     {
+        try {
+            $custom = setting('hostinger_api_timeout');
+            if ($custom !== null && $custom !== '' && is_numeric($custom)) {
+                return max(5, min(30, (int) $custom));
+            }
+        } catch (Throwable) {
+            // ignore
+        }
+
         return max(5, min(30, (int) config('services.hostinger.timeout', 15)));
     }
 

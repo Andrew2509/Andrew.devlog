@@ -13,6 +13,15 @@
         testing: false,
         testResult: null,
         editingExt: null,
+        showTokenInput: false,
+        providerBaseUrl: @js(old('hostinger_api_base_url', $apiBaseUrl)),
+        providerTimeout: @js(old('hostinger_api_timeout', $apiTimeout)),
+        providerPurchaseUrl: @js(old('hostinger_purchase_base_url', $purchaseBaseUrl)),
+        resetProviderDefaults() {
+            this.providerBaseUrl = 'https://developers.hostinger.com';
+            this.providerTimeout = 15;
+            this.providerPurchaseUrl = 'https://www.hostinger.com/domain-name-search';
+        },
         async runConnectionTest() {
             this.testing = true;
             this.testResult = null;
@@ -79,25 +88,34 @@
         </div>
     </div>
 
-    {{-- 2. CONNECTION STATUS & API CONFIGURATION --}}
+    {{-- 2. PROVIDER CONFIGURATION & API CONNECTION STATUS --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
         <div class="lg:col-span-7 admin-card p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                <div>
-                    <h2 class="text-base font-bold text-slate-900">Status Koneksi Hostinger API</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Token disimpan aman di backend (<code class="font-mono">HOSTINGER_API_TOKEN</code>) dan tidak pernah dikirim ke browser pengunjung.</p>
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="globe" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-base font-bold text-slate-900">Provider Domain API — Hostinger</h2>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[10px] font-semibold text-slate-600">OpenAPI v10.1.3</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Atur kredensial dan endpoint Hostinger langsung dari Admin Panel tanpa perlu edit file <code class="font-mono">.env</code>.</p>
+                    </div>
                 </div>
                 <div class="flex items-center gap-2">
                     @if($apiConfigured)
                         <x-admin.status-badge variant="success" dot>
-                            Token Aktif ({{ $tokenSource === 'env' ? '.env' : 'Settings DB' }})
+                            {{ $tokenSource === 'settings' ? 'Aktif (Admin Panel)' : 'Aktif (Fallback .env)' }}
                         </x-admin.status-badge>
                     @else
-                        <x-admin.status-badge variant="warning" dot>Belum Dikonfigurasi</x-admin.status-badge>
+                        <x-admin.status-badge variant="warning" dot>Belum Diisi</x-admin.status-badge>
                     @endif
                 </div>
             </div>
 
+            {{-- Sync & Connection Strip --}}
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs">
                 <div class="space-y-0.5">
                     <p class="font-semibold text-slate-800">Sinkronisasi Katalog Harga Terakhir:</p>
@@ -117,41 +135,115 @@
                 <span x-text="testResult?.message"></span>
             </div>
 
+            {{-- Full 4-Field Provider Configuration Form --}}
             <form action="{{ route('admin.domains.settings.update') }}" method="POST" class="space-y-4">
                 @csrf
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="hostinger_api_token" class="admin-label">
-                            Fallback API Token (Opsional jika belum diset di <code class="font-mono">.env</code>)
+
+                {{-- 1. HOSTINGER_API_TOKEN --}}
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <label for="hostinger_api_token" class="admin-label mb-0 flex items-center gap-1.5">
+                            <span>Hostinger API Token</span>
+                            <code class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-mono text-slate-600">HOSTINGER_API_TOKEN</code>
                         </label>
-                        <input type="password"
+                        <a href="https://hpanel.hostinger.com/profile/api" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
+                            <span>Ambil Token di hPanel</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                    <div class="relative">
+                        <input :type="showTokenInput ? 'text' : 'password'"
                                name="hostinger_api_token"
                                id="hostinger_api_token"
                                autocomplete="new-password"
-                               class="admin-input text-xs"
-                               placeholder="{{ $hasSettingsToken ? '•••••••••••• (tersimpan — kosongkan untuk mempertahankan)' : 'Tempel token API Hostinger (opsional)' }}">
+                               class="admin-input pr-11 text-xs font-mono @error('hostinger_api_token') is-invalid @enderror"
+                               placeholder="{{ $hasSettingsToken ? '•••••••••••• (tersimpan di Admin Panel — kosongkan untuk mempertahankan)' : ($hasEnvToken ? '•••••••••••• (menggunakan fallback .env — isi di sini untuk override)' : 'Masukkan token API Hostinger (boleh dengan atau tanpa Bearer)') }}">
+                        <button type="button"
+                                @click="showTokenInput = !showTokenInput"
+                                aria-label="Tampilkan atau sembunyikan input token"
+                                class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 flex items-center justify-center absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer">
+                            <i :data-lucide="showTokenInput ? 'eye-off' : 'eye'" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    @error('hostinger_api_token')<p class="admin-error">{{ $message }}</p>@enderror
+                    <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                        <span>Disimpan aman di backend &amp; tidak pernah dikirim ke browser pengunjung.</span>
                         @if($hasSettingsToken)
-                            <label class="inline-flex items-center gap-1.5 mt-1.5 text-[11px] text-rose-600 cursor-pointer">
+                            <label class="inline-flex items-center gap-1.5 text-rose-600 font-medium cursor-pointer">
                                 <input type="checkbox" name="clear_hostinger_api_token" value="1" class="rounded border-rose-300">
-                                <span>Hapus token tersimpan di database</span>
+                                <span>Hapus token Admin Panel</span>
                             </label>
                         @endif
                     </div>
+                </div>
 
-                    <div>
-                        <label for="hostinger_purchase_base_url" class="admin-label">URL Pembelian Hostinger Resmi</label>
+                {{-- 2 & 3. HOSTINGER_API_BASE_URL + HOSTINGER_API_TIMEOUT --}}
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <div class="sm:col-span-8">
+                        <label for="hostinger_api_base_url" class="admin-label flex items-center gap-1.5">
+                            <span>Base URL API</span>
+                            <code class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-mono text-slate-600">HOSTINGER_API_BASE_URL</code>
+                        </label>
                         <input type="url"
-                               name="hostinger_purchase_base_url"
-                               id="hostinger_purchase_base_url"
-                               value="{{ old('hostinger_purchase_base_url', $purchaseBaseUrl) }}"
-                               class="admin-input text-xs"
-                               placeholder="https://www.hostinger.com/domain-name-search">
+                               name="hostinger_api_base_url"
+                               id="hostinger_api_base_url"
+                               x-model="providerBaseUrl"
+                               required
+                               class="admin-input text-xs font-mono @error('hostinger_api_base_url') is-invalid @enderror"
+                               placeholder="https://developers.hostinger.com">
+                        @error('hostinger_api_base_url')<p class="admin-error">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="sm:col-span-4">
+                        <label for="hostinger_api_timeout" class="admin-label flex items-center gap-1.5">
+                            <span>Timeout (detik)</span>
+                            <code class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-mono text-slate-600">TIMEOUT</code>
+                        </label>
+                        <input type="number"
+                               name="hostinger_api_timeout"
+                               id="hostinger_api_timeout"
+                               x-model="providerTimeout"
+                               min="5"
+                               max="30"
+                               required
+                               class="admin-input text-xs font-mono @error('hostinger_api_timeout') is-invalid @enderror"
+                               placeholder="15">
+                        @error('hostinger_api_timeout')<p class="admin-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
-                <div class="flex justify-end">
-                    <button type="submit" class="admin-btn-primary py-2 px-4 text-xs">
+
+                {{-- 4. HOSTINGER_DOMAIN_PURCHASE_URL --}}
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <label for="hostinger_purchase_base_url" class="admin-label mb-0 flex items-center gap-1.5">
+                            <span>URL Pembelian Hostinger</span>
+                            <code class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-mono text-slate-600">HOSTINGER_DOMAIN_PURCHASE_URL</code>
+                        </label>
+                        <div class="flex items-center gap-1.5 text-[10px]">
+                            <button type="button" @click="providerPurchaseUrl = 'https://www.hostinger.com/domain-name-search'" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 font-semibold cursor-pointer">Global (.com)</button>
+                            <button type="button" @click="providerPurchaseUrl = 'https://www.hostinger.com/id/domain-murah'" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 font-semibold cursor-pointer">Indonesia (/id)</button>
+                        </div>
+                    </div>
+                    <input type="url"
+                           name="hostinger_purchase_base_url"
+                           id="hostinger_purchase_base_url"
+                           x-model="providerPurchaseUrl"
+                           required
+                           class="admin-input text-xs font-mono @error('hostinger_purchase_base_url') is-invalid @enderror"
+                           placeholder="https://www.hostinger.com/domain-name-search">
+                    @error('hostinger_purchase_base_url')<p class="admin-error">{{ $message }}</p>@enderror
+                    <p class="text-[11px] text-slate-500 mt-1">Nama domain yang tersedia otomatis diteruskan ke parameter <code class="font-mono">?domain=...</code> saat pengunjung klik tombol Beli Domain.</p>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button"
+                            @click="resetProviderDefaults()"
+                            class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+                        Reset Endpoint Default
+                    </button>
+                    <button type="submit" class="admin-btn-primary py-2.5 px-5 text-xs">
                         <i data-lucide="save" class="w-3.5 h-3.5"></i>
-                        <span>Simpan Konfigurasi</span>
+                        <span>Simpan Konfigurasi Provider</span>
                     </button>
                 </div>
             </form>

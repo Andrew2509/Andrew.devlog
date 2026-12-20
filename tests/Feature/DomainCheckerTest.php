@@ -409,19 +409,45 @@ class DomainCheckerTest extends TestCase
             ->assertJsonPath('ok', true)
             ->assertJsonPath('status', 'connected');
 
-        // Save fallback token in settings & ensure page NEVER echoes it
+        // Save all 4 provider fields in Admin Panel & ensure they override .env cleanly while never echoing token
         $this->actingAs($admin)->post(route('admin.domains.settings.update'), [
             'hostinger_api_token' => 'Bearer SECRET-DB-TOKEN-12345',
-            'hostinger_purchase_base_url' => 'https://www.hostinger.com/domain-name-search',
+            'hostinger_api_base_url' => 'https://developers.hostinger.com/',
+            'hostinger_api_timeout' => 20,
+            'hostinger_purchase_base_url' => 'https://www.hostinger.com/id/domain-murah',
         ])->assertRedirect(route('admin.domains.index'));
 
         $this->assertSame('SECRET-DB-TOKEN-12345', Setting::getValue('hostinger_api_token'));
+        $this->assertSame('https://developers.hostinger.com', Setting::getValue('hostinger_api_base_url'));
+        $this->assertSame('20', Setting::getValue('hostinger_api_timeout'));
+        $this->assertSame('https://www.hostinger.com/id/domain-murah', Setting::getValue('hostinger_purchase_base_url'));
+
+        $service = app(HostingerDomainService::class);
+        $this->assertSame('settings', $service->getTokenSource());
+        $this->assertSame('SECRET-DB-TOKEN-12345', $service->getApiToken());
+        $this->assertSame('https://developers.hostinger.com', $service->getBaseUrl());
+        $this->assertSame(20, $service->getTimeout());
+        $this->assertSame('https://www.hostinger.com/id/domain-murah?domain=andrewdevlog.com', $service->buildPurchaseUrl('andrewdevlog.com'));
 
         $adminPage = $this->actingAs($admin)->get(route('admin.domains.index'));
         $adminPage->assertOk()
-            ->assertSee('Domain Management (Hostinger API)')
+            ->assertSee('Provider Domain API — Hostinger')
+            ->assertSee('HOSTINGER_API_TOKEN')
+            ->assertSee('HOSTINGER_API_BASE_URL')
+            ->assertSee('HOSTINGER_DOMAIN_PURCHASE_URL')
             ->assertDontSee(self::SECRET_TEST_TOKEN)
             ->assertDontSee('SECRET-DB-TOKEN-12345');
+
+        // Clearing DB token cleanly falls back to .env
+        $this->actingAs($admin)->post(route('admin.domains.settings.update'), [
+            'clear_hostinger_api_token' => '1',
+            'hostinger_api_base_url' => 'https://developers.hostinger.com',
+            'hostinger_api_timeout' => 15,
+            'hostinger_purchase_base_url' => 'https://www.hostinger.com/domain-name-search',
+        ])->assertRedirect(route('admin.domains.index'));
+
+        $this->assertSame('env', $service->getTokenSource());
+        $this->assertSame(self::SECRET_TEST_TOKEN, $service->getApiToken());
 
         // Toggle extension & update manual fallback price
         $this->actingAs($admin)
