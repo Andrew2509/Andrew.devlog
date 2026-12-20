@@ -91,6 +91,7 @@
                     <li><a href="{{ route('portfolio') }}" class="hover:text-white transition-colors">Portofolio</a></li>
                     <li><a href="{{ route('templates') }}" class="hover:text-white transition-colors">Katalog Template</a></li>
                     <li><a href="{{ route('harga') }}" class="hover:text-white transition-colors">Daftar Harga</a></li>
+                    <li><a href="{{ route('domain.checker') }}" class="hover:text-white transition-colors">Domain Checker</a></li>
                     <li><a href="{{ route('joki') }}" class="hover:text-white transition-colors">Joki Coding</a></li>
                     <li><a href="{{ route('blog') }}" class="hover:text-white transition-colors">Blog &amp; Artikel</a></li>
                     <li><a href="{{ route('sosmed') }}" class="hover:text-white transition-colors">Profil &amp; Tautan</a></li>

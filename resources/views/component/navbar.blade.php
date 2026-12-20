@@ -4,6 +4,7 @@
         ['label' => 'Portofolio', 'url' => route('portfolio'), 'active' => Request::is('portofolio*')],
         ['label' => 'Template', 'url' => route('templates'), 'active' => Request::is('templates*')],
         ['label' => 'Harga', 'url' => route('harga'), 'active' => Request::is('harga*')],
+        ['label' => 'Cek Domain', 'url' => route('domain.checker'), 'active' => Request::is('domain-checker*')],
         ['label' => 'Joki', 'url' => route('joki'), 'active' => Request::is('joki*')],
         ['label' => 'Blog', 'url' => route('blog'), 'active' => Request::is('blog*')],
     ];

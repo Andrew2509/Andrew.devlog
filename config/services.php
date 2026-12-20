@@ -60,4 +60,15 @@ return [
         'timeout' => (int) env('OPENROUTER_TIMEOUT', 25),
     ],
 
+    'hostinger' => [
+        'api_token' => env('HOSTINGER_API_TOKEN'),
+        'base_url' => env('HOSTINGER_API_BASE_URL', 'https://developers.hostinger.com'),
+        'timeout' => (int) env('HOSTINGER_API_TIMEOUT', 15),
+        'purchase_base_url' => env('HOSTINGER_DOMAIN_PURCHASE_URL', 'https://www.hostinger.com/domain-name-search'),
+        'domains_url' => 'https://www.hostinger.com/domains',
+        'availability_cache_ttl' => (int) env('HOSTINGER_AVAILABILITY_CACHE_TTL', 180),
+        'pricing_cache_ttl' => (int) env('HOSTINGER_PRICING_CACHE_TTL', 3600),
+        'max_tlds_per_request' => (int) env('HOSTINGER_MAX_TLDS_PER_REQUEST', 16),
+    ],
+
 ];

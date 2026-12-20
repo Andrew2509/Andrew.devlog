@@ -28,6 +28,7 @@ class SitemapController extends Controller
 
         $staticPages = [
             ['path' => '/portofolio', 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['path' => '/domain-checker', 'priority' => '0.9', 'changefreq' => 'daily'],
             ['path' => '/templates', 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['path' => '/harga', 'priority' => '0.9', 'changefreq' => 'weekly'],
             ['path' => '/joki', 'priority' => '0.8', 'changefreq' => 'weekly'],

@@ -9,6 +9,7 @@ Route::get('/media/brand/{type}', [App\Http\Controllers\MediaController::class, 
     ->name('media.brand');
 Route::get('/portofolio', [App\Http\Controllers\HomeController::class, 'portfolio'])->name('portfolio');
 Route::get('/portofolio/{slug}', [App\Http\Controllers\HomeController::class, 'portfolioShow'])->name('portfolio.show');
+Route::get('/domain-checker', [App\Http\Controllers\DomainCheckerController::class, 'index'])->name('domain.checker');
 Route::get('/templates', [App\Http\Controllers\HomeController::class, 'templates'])->name('templates');
 
 // Template Live Preview Routes
@@ -28,6 +29,18 @@ Route::get('/privacy', function () { return view('page.privacy'); })->name('priv
 Route::get('/terms', function () { return view('page.terms'); })->name('terms');
 Route::post('/inquiry', [App\Http\Controllers\InquiryController::class, 'store'])->name('inquiry.store');
 Route::get('/api/search', [App\Http\Controllers\SearchController::class, 'index'])->name('api.search');
+
+// Domain Checker & Hostinger Pricing Public API (Rate Limited)
+Route::prefix('api/domain')->name('api.domain.')->group(function () {
+    Route::match(['get', 'post'], '/check', [App\Http\Controllers\DomainCheckerController::class, 'check'])
+        ->middleware('throttle:domain-checker')
+        ->name('check');
+    Route::get('/pricing', [App\Http\Controllers\DomainCheckerController::class, 'pricing'])
+        ->name('pricing');
+    Route::get('/suggestions', [App\Http\Controllers\DomainCheckerController::class, 'suggestions'])
+        ->middleware('throttle:domain-checker')
+        ->name('suggestions');
+});
 
 // AI Customer Service Public API (Session-bound + CSRF + Rate Limited)
 Route::get('/api/ai-chat/history', [App\Http\Controllers\AiChatController::class, 'history'])->name('api.ai_chat.history');
@@ -58,6 +71,18 @@ Route::middleware(['admin'])->prefix('admin')->group(function () {
 
     // Service Categories
     Route::resource('service-categories', App\Http\Controllers\Admin\ServiceCategoryController::class)->names('admin.service_categories');
+
+    // Domain Management (Hostinger API)
+    Route::prefix('domains')->name('admin.domains.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\DomainManagementController::class, 'index'])->name('index');
+        Route::post('/sync-pricing', [App\Http\Controllers\Admin\DomainManagementController::class, 'syncPricing'])->name('sync_pricing');
+        Route::post('/test-connection', [App\Http\Controllers\Admin\DomainManagementController::class, 'testConnection'])->name('test_connection');
+        Route::post('/settings', [App\Http\Controllers\Admin\DomainManagementController::class, 'updateSettings'])->name('settings.update');
+        Route::post('/extensions', [App\Http\Controllers\Admin\DomainManagementController::class, 'storeExtension'])->name('extensions.store');
+        Route::put('/extensions/{extension}', [App\Http\Controllers\Admin\DomainManagementController::class, 'updateExtension'])->name('extensions.update');
+        Route::post('/extensions/{extension}/toggle', [App\Http\Controllers\Admin\DomainManagementController::class, 'toggleExtension'])->name('extensions.toggle');
+        Route::delete('/logs/{log}', [App\Http\Controllers\Admin\DomainManagementController::class, 'destroyLog'])->name('logs.destroy');
+    });
 
     // Website Settings
     Route::get('/settings', [App\Http\Controllers\Admin\SettingController::class, 'index'])->name('admin.settings.index');

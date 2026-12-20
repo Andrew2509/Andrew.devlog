@@ -52,6 +52,7 @@
             ['label' => 'Kategori Layanan', 'group' => 'Konten', 'url' => route('admin.service_categories.index'), 'icon' => 'fa-solid fa-layer-group'],
             ['label' => 'Tambah Kategori Layanan', 'group' => 'Aksi Cepat', 'url' => route('admin.service_categories.create'), 'icon' => 'fa-solid fa-plus'],
             ['label' => 'Pricing & Paket Harga', 'group' => 'Konten', 'url' => route('admin.pricing.index'), 'icon' => 'fa-solid fa-tags'],
+            ['label' => 'Domain Management (Hostinger)', 'group' => 'Konten', 'url' => route('admin.domains.index'), 'icon' => 'fa-solid fa-globe'],
             ['label' => 'Tambah Paket Harga', 'group' => 'Aksi Cepat', 'url' => route('admin.pricing.create'), 'icon' => 'fa-solid fa-plus'],
             ['label' => 'Manajemen Template', 'group' => 'Konten', 'url' => route('admin.templates.index'), 'icon' => 'fa-solid fa-file-code'],
             ['label' => 'Tambah Template Baru', 'group' => 'Aksi Cepat', 'url' => route('admin.templates.create'), 'icon' => 'fa-solid fa-plus'],
@@ -181,6 +182,17 @@
                         >
                             <i data-lucide="credit-card" class="w-[18px] h-[18px] shrink-0"></i>
                             <span x-show="!collapsed || mobileOpen" class="truncate">Paket Harga</span>
+                        </a>
+
+                        <a
+                            href="{{ route('admin.domains.index') }}"
+                            @mouseenter="showTooltip($event, 'Domain Management')"
+                            @mouseleave="hideTooltip()"
+                            class="admin-nav-link {{ request()->routeIs('admin.domains.*') ? 'is-active' : '' }}"
+                            :class="collapsed && !mobileOpen ? 'justify-center px-0' : ''"
+                        >
+                            <i data-lucide="globe" class="w-[18px] h-[18px] shrink-0"></i>
+                            <span x-show="!collapsed || mobileOpen" class="truncate">Domain Management</span>
                         </a>
 
                         <a

@@ -5,6 +5,7 @@ import {
     Activity,
     AlertCircle,
     AlertOctagon,
+    AlertTriangle,
     ArrowDown,
     ArrowLeft,
     ArrowRight,
@@ -72,6 +73,7 @@ import {
     Phone,
     Plus,
     Presentation,
+    RefreshCw,
     Rocket,
     RotateCcw,
     Search,
@@ -91,6 +93,7 @@ import {
     Tag,
     Target,
     Terminal,
+    Trash2,
     TrendingUp,
     Users,
     Wallet,
@@ -99,17 +102,20 @@ import {
     Wind,
     Wrench,
     X,
+    XCircle,
     Zap,
     ZoomIn,
 } from 'lucide';
 import { isFinePointerDesktop, prefersReducedMotion } from './motion/capabilities.js';
 import { andrewAiChat } from './components/aiChat.js';
+import { domainCheckerApp } from './components/domainChecker.js';
 import { initSearchModal } from './components/searchModal.js';
 
 const iconRegistry = {
     Activity,
     AlertCircle,
     AlertOctagon,
+    AlertTriangle,
     ArrowDown,
     ArrowLeft,
     ArrowRight,
@@ -180,6 +186,7 @@ const iconRegistry = {
     Phone,
     Plus,
     Presentation,
+    RefreshCw,
     Rocket,
     RotateCcw,
     Search,
@@ -199,6 +206,7 @@ const iconRegistry = {
     Tag,
     Target,
     Terminal,
+    Trash2,
     TrendingUp,
     Users,
     Wallet,
@@ -207,12 +215,14 @@ const iconRegistry = {
     Wind,
     Wrench,
     X,
+    XCircle,
     Zap,
     ZoomIn,
 };
 
 window.Alpine = Alpine;
 window.andrewAiChat = andrewAiChat;
+window.domainCheckerApp = domainCheckerApp;
 
 window.lucide = {
     createIcons: (config = {}) =>

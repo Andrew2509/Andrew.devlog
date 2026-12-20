@@ -69,5 +69,23 @@ class AppServiceProvider extends ServiceProvider
                 }),
             ];
         });
+
+        RateLimiter::for('domain-checker', function (Request $request) {
+            $ip = $request->ip() ?? 'unknown';
+            $key = 'domain-checker:' . sha1($ip);
+
+            $tooMany = function () {
+                return response()->json([
+                    'ok' => false,
+                    'error_code' => 'RATE_LIMITED',
+                    'message' => 'Terlalu banyak permintaan pengecekan domain dalam waktu singkat. Mohon tunggu sebentar lalu coba lagi.',
+                ], 429);
+            };
+
+            return [
+                Limit::perMinute(25)->by($key)->response($tooMany),
+                Limit::perDay(250)->by($key . ':day')->response($tooMany),
+            ];
+        });
     }
 }
